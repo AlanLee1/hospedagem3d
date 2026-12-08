@@ -1,3 +1,62 @@
+### Parecer QA F1-FE · ciclo 2
+- Resultado: **APROVADO COM RESSALVAS** (nenhum S1/S2 aberto; ressalvas: D05, S3 na pendência P4, e o novo D08, S4)
+- Data: 2026-12-08 · Relatório analisado: entrega do ciclo 2 do Frontend (D01, D02, D03, D04, D06, D07 corrigidos; D05 na P4) · commit `85f94b0`
+- Escopo verificado: reteste de D01–D07 + regressão completa (typecheck, lint, test e build dos 7 workspaces de front; suíte `tests/e2e` nos 3 projetos; exploratório com axe completo em 390 px, 1440 px e sem WebGL); C6 continua em v0.2.0 (só comentário novo no changelog)
+- Ambiente: local, Windows 11, Node 26 / npm 11; `vite preview` do build demo (MSW) · commit `85f94b0`
+- Evidências: logs por workspace (todos exit 0: tooling 4, domain 33, api-client 6, scene 18, ui 7, i18n 7, guest 21 testes); `npm test -w tests/e2e` → 10 passaram, 2 pularam (guarda de WebGL fora do `sem-webgl`), 0 falha; relatório em `tests/e2e/playwright-report/`
+- Quebras propositais (todas revertidas, `git status` limpo no código do Frontend):
+  1. `import('three')`, `` import(`three/examples/jsm/x.js`) `` e `import('@react-three/fiber')` em `apps/guest/src` → 3 erros `no-restricted-syntax` + o estático continua com erro `no-restricted-imports` (exit 1). D02 ok.
+  2. Linha extra em `packages/api-client/src/generated/guest/types.gen.ts` → `npm run lint -w packages/api-client` falha (exit 1) no `generate:check`. D06 ok.
+  3. Volta do `aria-label` antigo do botão de idioma ("Idioma: Português") → o teste de axe da suíte (agora sem exclusão) falha no `desktop-chrome` com `label-content-name-mismatch`. Prova de que a retirada da exclusão do D01 vale.
+- Ajustes na suíte e2e (dono: QA): passo 3 de `specs/s1-smoke.spec.ts` agora segue a variante do C2. Em lg+ (≥ 1024 px) confere os segmentos `3D` e `Planta 2D` e abre a lista pelo botão "Ver em lista" do header; em sm/md confere `Planta`, `3D`, `Lista`. O teste de axe também exige exatamente um `h1`. `KNOWN_AXE_DEFECTS` está vazio. Antes do ajuste, com o commit `85f94b0`, a suíte falhava só no `desktop-chrome`, no passo 3 (segmento "Lista" ausente): regressão esperada da correção do D07, não defeito do Frontend.
+- Checklist: Frontend (5.3) · itens ok 8 · não verificados 3 (GPU 5×, NVDA, `prefers-reduced-motion`; mesmos motivos do ciclo 1)
+
+#### Reteste dos defeitos
+| ID | Sev. | Verificação no ciclo 2 | Status |
+|---|---|---|---|
+| F1-FE-D01 | S2 | axe com **todas** as regras (não só as tags WCAG) em planta, lista e 3D, nos 3 perfis: 0 violação. Botão de idioma: "PT, Idioma: Português" (es: "ES, Idioma: Español"; en: "EN, Language: English"). Quarto: "A-403, R$ 2.518, Quarto A-403, Suíte Master, disponível, R$ 2.518 por noite" | reteste ok |
+| F1-FE-D02 | S3 | Quebra proposital 1 | reteste ok |
+| F1-FE-D03 | S3 | `AnalyticsEvent = AnalyticsEventBase & { name; properties }`, sobre o tipo gerado do C9 reexportado pelo `api-client`; nenhum campo redeclarado à mão | reteste ok |
+| F1-FE-D04 | S3 | Um `h1` ("Resort Demo", nome do resort no header) nos 3 perfis; `page-has-heading-one` não aparece mais; agora coberto pelo e2e | reteste ok |
+| F1-FE-D05 | S3 | `logo.svg` em `resort-demo.localhost` ainda falha, com erro no console (o header cai no texto alternativo) | backlog (P4, Backend + Frontend) |
+| F1-FE-D06 | S4 | `generate:check` entrou no `lint`; `test`/`typecheck`/`build` não regeneram mais (quebra proposital 2) | reteste ok |
+| F1-FE-D07 | S4 | 1440 px: segmentos `3D` e `Planta 2D` + "Ver em lista" no header; 390 px e sem WebGL: `Planta`, `3D`, `Lista` | reteste ok |
+| F1-FE-D08 | S4 | Novo: o nome acessível do quarto repete o número e o preço ("A-403, R$ 2.518, Quarto A-403, …, R$ 2.518 por noite"); verboso no leitor de tela | aberto (polimento) |
+
+#### Regressão
+| Verificação | 390 px | 1440 px | Sem WebGL |
+|---|---|---|---|
+| Fumaça e2e (abrir, planta, quarto, lista, 3D/aviso, recarregar) | ok | ok | ok |
+| Teclado na planta (setas + Enter selecionam A-403) | ok | — | ok |
+| es / en: preço e sem chave crua | ok (`794 R$/noche`, `R$794/night`) | — | — |
+| JS inicial e bundle | sem mudança de dependência no ciclo; build ok | | |
+
+#### Defeitos
+| ID | Severidade | Título | Status |
+|---|---|---|---|
+| F1-FE-D01 | S2 | Rótulo no nome acessível (WCAG 2.5.3) | reteste ok |
+| F1-FE-D02 | S3 | Lint não pegava `import('three')` dinâmico | reteste ok |
+| F1-FE-D03 | S3 | `AnalyticsEvent` escrito à mão | reteste ok |
+| F1-FE-D04 | S3 | Página sem `h1` | reteste ok |
+| F1-FE-D05 | S3 | `logoUrl` das fixtures quebra | backlog (P4) |
+| F1-FE-D06 | S4 | Drift dos tipos gerados fora do pipeline | reteste ok |
+| F1-FE-D07 | S4 | Seletor de visão em lg+ fora do C2 | reteste ok |
+| F1-FE-D08 | S4 | Nome acessível do quarto redundante | aberto (backlog) |
+
+#### Métricas
+| Meta | Perfil | Medido | Limiar | Baseline | Situação |
+|---|---|---|---|---|---|
+| axe serious/critical | 390, 1440, sem WebGL; planta, lista, 3D | 0 (0 em qualquer impacto) | 0 | ciclo 1: 1 regra, 11 nós | ok |
+| E2E fumaça S1 | `android-mid`, `desktop-chrome`, `sem-webgl` | 10/10 (2 pulados por desenho) | 100 % | — | ok |
+| JS inicial gzip sem o 3D | build demo/API | 109 KB (ciclo 1; nenhuma dependência nova) | ≤ 200 KB | 109,3 KB | ok |
+
+- Ressalvas e itens para o backlog: D05 segue na P4 (regravar fixtures com logo em caminho relativo/storage). D08 é polimento: sugestão de nome "A-403, R$ 2.518 por noite, Suíte Master, disponível". As ressalvas do ciclo 1 sobre "Térreo" abrir sem quarto livre, "Acessível Térreo" esgotada (P1) e preço sem centavos continuam valendo.
+- Observação de processo: o commit `85f94b0` do Frontend inclui `apps/guest/Dockerfile` e `apps/guest/Dockerfile.dockerignore`, que são do DevOps (posse de pastas do `f1-tarefas.md`). Não afeta o parecer; o Orquestrador confirma com o DevOps que são a versão dele.
+- Riscos de qualidade observados: os mesmos do ciclo 1 (datas fixas do mock; métricas oficiais só no CI). Como o `npm test` da raiz não roda mais o e2e (`npm run test:e2e`), o CI precisa chamar `test:e2e` explicitamente.
+- Próximo passo: encaminhado ao Orquestrador. A baseline de bundle (109,3 KB) passa a valer quando este parecer for aceito.
+
+---
+
 ### Parecer QA F1-FE · ciclo 1
 - Resultado: **REPROVADO** (1 defeito S2 aberto: F1-FE-D01, acessibilidade; o restante está aprovado e só precisa de reteste do D01 + regressão)
 - Data: 2026-12-08 · Relatório analisado: relatório de entrega do Frontend para F1-FE (via Orquestrador), commit `2994451`

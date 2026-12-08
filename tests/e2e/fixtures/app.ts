@@ -33,11 +33,10 @@ export async function analyticsNames(page: Page): Promise<string[]> {
 
 /**
  * Regras axe com defeito aberto e registrado (estrategia.md 2: só com ID de defeito).
- * Cada entrada sai daqui quando o defeito for corrigido.
+ * Cada entrada sai daqui quando o defeito for corrigido. Vazio desde o F1-FE ciclo 2
+ * (`label-content-name-mismatch`, F1-FE-D01, corrigido e retestado em 2026-12-08).
  */
-export const KNOWN_AXE_DEFECTS: Record<string, string> = {
-  'label-content-name-mismatch': 'F1-FE-D01',
-};
+export const KNOWN_AXE_DEFECTS: Record<string, string> = {};
 
 /** axe com as tags WCAG 2.2 AA da estratégia (6.3); devolve só violações serious/critical. */
 export async function seriousAxeViolations(page: Page) {

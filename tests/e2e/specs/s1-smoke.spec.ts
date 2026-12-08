@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { type Page, expect, test } from '@playwright/test';
 import { DS01, DS02, FREE_ROOM, SLUG, resortUrl } from '../fixtures/scenarios';
 import { MARKS, analyticsNames, expectPlanInteractive, seriousAxeViolations, waitForMark, webglContexts } from '../fixtures/app';
 
@@ -7,6 +7,8 @@ import { MARKS, analyticsNames, expectPlanInteractive, seriousAxeViolations, wai
  * e planta oculta quando o 3D está pronto. No projeto sem-webgl, o mesmo fluxo termina no 2D + lista.
  */
 const isNoWebgl = (projectName: string) => projectName.startsWith('sem-webgl');
+/** Breakpoint lg do C1/C2 (≥ 1024 px). */
+const isLg = (page: Page) => (page.viewportSize()?.width ?? 0) >= 1024;
 
 test.describe('S1 · fumaça', () => {
   test('perfil sem-webgl realmente não tem WebGL (teste de guarda)', async ({ page }, info) => {
@@ -45,8 +47,16 @@ test.describe('S1 · fumaça', () => {
     }
 
     // 3. Lista: categorias com preço por noite e total visíveis sem clique.
+    // C2 ViewModeSwitch: variante `three` em sm/md (Planta, 3D, Lista); `two` em lg+ (3D, Planta 2D) com a
+    // Lista no link "Ver em lista" do header.
     const views = page.getByRole('radiogroup', { name: 'Como ver o resort' });
-    await views.getByRole('radio', { name: 'Lista' }).click();
+    if (isLg(page)) {
+      await expect(views.getByRole('radio')).toHaveText(['3D', 'Planta 2D']);
+      await page.getByRole('banner').getByRole('button', { name: 'Ver em lista' }).click();
+    } else {
+      await expect(views.getByRole('radio')).toHaveText([/Planta/, /3D/, 'Lista']);
+      await views.getByRole('radio', { name: 'Lista' }).click();
+    }
     await expect(page).toHaveURL(/[?&]view=list(&|$)/);
     const cards = page.locator('[data-testid^="category-"]');
     await expect(cards.first()).toBeVisible();
@@ -88,6 +98,8 @@ test.describe('S1 · fumaça', () => {
   test('axe: sem violações serious/critical na planta e na lista', async ({ page }) => {
     await page.goto(resortUrl(DS01, { view: 'plan' }));
     await expectPlanInteractive(page);
+    // F1-FE-D04: a página tem um único h1 (nome do resort).
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
     expect(await seriousAxeViolations(page), 'planta').toEqual([]);
     await page.goto(resortUrl(DS01, { view: 'list' }));
     await expect(page.locator('[data-testid^="category-"]').first()).toBeVisible();
