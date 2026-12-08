@@ -1,0 +1,51 @@
+{
+  "name": "@resort3d/api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "API do Resort 3D (monólito modular NestJS): catálogo espacial, disponibilidade e handoff para o motor de reservas.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/main.js",
+    "dev": "tsx watch src/main.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint . && npm run lint:openapi && npm run lint:arch",
+    "lint:openapi": "redocly lint --config redocly.yaml ../../contracts/api/guest.openapi.yaml ../../contracts/api/admin.openapi.yaml",
+    "lint:arch": "depcruise src --config .dependency-cruiser.cjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "seed:manifest": "tsx scripts/generate-scene-manifests.ts"
+  },
+  "dependencies": {
+    "@nestjs/common": "^12.6.3",
+    "@nestjs/core": "^12.6.3",
+    "@nestjs/platform-express": "^12.6.3",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@redocly/cli": "^2.87.0",
+    "@swc/core": "^1.16.30",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
+    "@types/supertest": "^7.2.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "dependency-cruiser": "^18.9.0",
+    "eslint": "^10.16.0",
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "unplugin-swc": "^2.0.0",
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
+  }
+}

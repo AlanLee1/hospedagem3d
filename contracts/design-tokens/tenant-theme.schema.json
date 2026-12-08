@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "contracts/design-tokens/tenant-theme.schema.json",
+  "title": "C1 · Tema do tenant (resort) · v0.2.0",
+  "description": "Só estes campos podem mudar: brand.primary, brand.accent, font.display, font.body, logo e radius.scale (opcional). tenantId e version são metadados. Estados do 3D, cores de feedback, neutros, espaçamento e movimento são do SaaS e não são sobrescrevíveis (additionalProperties: false em todos os níveis).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["tenantId", "version", "brand", "font", "logo"],
+  "properties": {
+    "tenantId": { "type": "string", "format": "uuid" },
+    "version": { "type": "integer", "minimum": 1, "description": "Incrementa a cada publicação do tema no painel." },
+    "brand": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primary", "accent"],
+      "properties": {
+        "primary": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$", "description": "Cor principal: fundo de botão primário, chips ativos, títulos e links. Precisa de 4.5:1 com #FFFFFF e com color.surface.base." },
+        "accent": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$", "description": "Cor de destaque: ilustração e texto >= 24px. A cor do botão de ação (color.action.cta) é derivada dela até 4.5:1 com #FFFFFF." }
+      }
+    },
+    "font": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["display", "body"],
+      "properties": {
+        "display": { "type": "string", "minLength": 1, "maxLength": 60, "description": "Família para títulos (Google Fonts ou enviada pelo resort). Fallback: Fraunces, Georgia, serif." },
+        "body": { "type": "string", "minLength": 1, "maxLength": 60, "description": "Família para UI, legível em 13px. Fallback: Manrope, system-ui, sans-serif." }
+      }
+    },
+    "logo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "alt"],
+      "properties": {
+        "url": { "type": "string", "format": "uri", "description": "SVG ou PNG; altura de exibição 28px (celular) e 32px (desktop)." },
+        "alt": { "type": "string", "minLength": 1, "maxLength": 80, "description": "Nome do resort, lido por leitores de tela." }
+      }
+    },
+    "radius": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scale": { "type": "number", "enum": [0.5, 1, 1.5], "description": "Multiplica radius.sm/md/lg/sheet. 0.5 retos, 1 suaves (padrão), 1.5 redondos. radius.pill não muda." }
+      }
+    }
+  },
+  "x-contrast-rule": {
+    "description": "Aplicada pelo Backend ao salvar (devolve avisos ao painel, não bloqueia) e pelo Frontend ao renderizar (usa as cores efetivas). Implementação de referência: docs/design/tools/contrast.py (função resolve_theme).",
+    "metric": "Contraste WCAG 2.x, truncado em 2 casas (4.499 não vira 4.5).",
+    "pairs": [
+      { "color": "brand.primary", "against": "#FFFFFF", "min": 4.5 },
+      { "color": "brand.primary", "against": "color.surface.base (#F4EFE6)", "min": 4.5 },
+      { "color": "action.cta (derivado de brand.accent)", "against": "#FFFFFF", "min": 4.5 }
+    ],
+    "algorithm": "Se o par falhar: converter a cor para OKLCH e reduzir L em passos de 0.02 (mantendo croma e matiz; se sair do gamut sRGB, reduzir o croma em 5% até caber) até passar. O primeiro valor que passa é a cor efetiva. A cor original continua salva e é exibida no painel ao lado da efetiva.",
+    "cta": "Se brand.accent for igual ao accent padrão do SaaS (#C8662B), usa-se o token fixo color.action.cta (#A9521F). Caso contrário, cta = accent ajustado pela regra acima; cta-hover = cta com L - 0.06.",
+    "warningCodes": ["THEME_PRIMARY_CONTRAST", "THEME_ACCENT_CONTRAST"],
+    "examples": ["examples/tenant-theme.valid.json", "examples/tenant-theme.bad-contrast.json (resultado esperado em examples/tenant-theme.bad-contrast.expected.json)"]
+  }
+}

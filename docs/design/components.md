@@ -1,0 +1,197 @@
+# C2 · Componentes da fatia S1
+
+> v0.2.0 · formato do prompt 02. Tokens = nomes do C1 (`contracts/design-tokens/base.tokens.json`). Chaves i18n = `i18n-s1.md`.
+> Breakpoints: `sm` < 768, `md` 768–1023, `lg` ≥ 1024, `xl` ≥ 1440. Alvo de toque mínimo `size.touch-min` (44 px) em tudo que é clicável.
+> Estados comuns a todo controle (não repetidos abaixo, salvo exceção): **hover** = fundo um passo mais escuro ou sublinhado (só com ponteiro fino); **focus** = `shadow.focus` (`shadow.focus-on-dark` sobre `color.surface.scene` ou `brand.primary`), só com `:focus-visible`; **pressed** = mesmo visual do hover + `motion.fast`; **disabled** = `aria-disabled="true"`, texto `color.text.secondary`, sem opacidade abaixo de 4,5:1 e com motivo explicado (tooltip/descrição); **loading** = spinner 20 px no lugar do ícone, rótulo mantido, `aria-busy="true"`; **error** = descrito por componente.
+> Com `prefers-reduced-motion`, toda transição usa `motion.reduced` / `motion.reduced-fade`.
+
+Índice: [Button](#button) · [AppHeader](#appheader) · [LanguageSwitcher](#languageswitcher) · [SearchSummary](#searchsummary) · [ViewModeSwitch](#viewmodeswitch) · [PlaceChips](#placechips) · [FloorSelector](#floorselector) · [FloorPlan2D](#floorplan2d) · [RoomMarker](#roommarker) · [SceneViewport](#sceneviewport) · [SceneControls](#scenecontrols) · [RoomStateLegend](#roomstatelegend) · [SelectionActionBar](#selectionactionbar) · [CategoryListItem](#categorylistitem) · [StatusBanner](#statusbanner) · [StateView](#stateview) · [Skeleton e LoadProgress](#skeleton-e-loadprogress)
+
+---
+
+## Button
+- Objetivo: ação única e clara; base de todos os botões das telas.
+- Anatomia: contêiner, ícone opcional (20 px, à esquerda), rótulo, linha secundária opcional (só `cta` na barra de ação).
+- Variantes: `cta` (fundo `color.action.cta`, texto `color.text.on-dark`; **uma por tela**), `primary` (fundo `color.action.primary`), `secondary` (contorno 1,5 px `color.brand.primary`, fundo `color.surface.raised`, texto `color.brand.primary`), `link` (texto `color.text.link`, sublinhado), `icon` (44×44, círculo, contorno `color.border.control`). Tamanhos: `md` 48 px (`size.control`), `sm` 44 px.
+- Estados: default, hover (`cta` → `color.action.cta-hover`; `primary` → L−0,06 do primary efetivo), focus, pressed (= hover), disabled, loading. Sem estado de erro próprio.
+- Tokens usados: `color.action.cta`, `color.action.cta-hover`, `color.action.primary`, `color.brand.primary`, `color.text.on-dark`, `color.text.link`, `color.border.control`, `typography.button`, `radius.md` × `radius.scale` (icon: `radius.pill`), `size.control`, `size.touch-min`, `shadow.focus`, `motion.fast`.
+- Comportamento responsivo: largura total em `sm` quando é a ação principal de um StateView; largura do conteúdo nos demais.
+- Acessibilidade: `<button>` (ou `<a>` quando navega); `icon` exige `aria-label`; contraste do texto 5,36:1 (cta), 7,07:1 (cta-hover), 12,47:1 (primary padrão). Teclado: Enter/Espaço.
+- Conteúdo: rótulo ≤ 28 caracteres (pt-BR; es/en podem crescer 30%, o botão quebra em 2 linhas, nunca trunca). Verbo no início.
+- Interação com o 3D: nenhuma direta.
+
+## AppHeader
+- Objetivo: identificar o resort (marca do tenant) e dar acesso a idioma e compartilhar.
+- Anatomia: logo do tenant (ou nome em `typography.title-1` com `font.display` se não houver logo), LanguageSwitcher, Button `icon` "Compartilhar"; em `lg`: SearchSummary no centro e link "Ver em lista" (`list.open`) à direita.
+- Variantes: `mobile` (56 px), `desktop` (72 px).
+- Estados: default; durante carregamento do tenant mostra só o nome em texto (nunca o logo de outro tenant); erro de logo → nome em texto.
+- Tokens usados: `color.surface.raised`, `color.border.subtle` (linha inferior 1 px), `font.display`, `typography.title-1`, `space.4`, `space.6`.
+- Comportamento responsivo: `sm/md` logo + 2 ícones; `lg+` adiciona SearchSummary e "Ver em lista".
+- Acessibilidade: `<header>`; logo `<img alt={logo.alt}>` dentro de link para `/{slug}` (volta à visão geral); "Compartilhar" com `aria-label` (`header.share`). Compartilhar em S1 usa `navigator.share` com a URL atual; sem suporte, copia a URL e anuncia `header.linkCopied` em `aria-live`. A pré-visualização Open Graph e WhatsApp são de S4.
+- Conteúdo: `header.share`, `header.linkCopied`; `logo.alt` vem do tema (≤ 80).
+- Interação com o 3D: clique no logo → `focus({ kind: 'home' }, { animate })`.
+
+## LanguageSwitcher
+- Objetivo: trocar entre pt-BR, es e en sem perder o estado.
+- Anatomia: botão `icon` com o código (PT/ES/EN) → menu com os três idiomas escritos no próprio idioma.
+- Variantes: única.
+- Estados: default, hover, focus, pressed, aberto (menu com `shadow.card`).
+- Tokens usados: `typography.label`, `color.surface.raised`, `color.border.control`, `radius.md`, `shadow.card`.
+- Comportamento responsivo: igual em todos os breakpoints.
+- Acessibilidade: botão com `aria-haspopup="menu"`, `aria-expanded`, `aria-label` = `header.language` + idioma atual; itens `menuitemradio` com `lang` correto; Esc fecha e devolve o foco. Troca o parâmetro `lang` na URL e o `Accept-Language` das chamadas C3; atualiza `<html lang>`.
+- Conteúdo: `header.language`, `language.ptBR`, `language.es`, `language.en`.
+- Interação com o 3D: rótulos de POI são relidos do manifesto (`label[lang]`); sem chamada à porta além de reatribuir rótulos.
+
+## SearchSummary
+- Objetivo: mostrar datas e ocupação atuais e levar à busca.
+- Anatomia: ícone calendário, linha 1 datas + noites (`typography.label` 700), linha 2 ocupação com idade de cada criança (`typography.small`, `color.text.secondary`), Button `secondary sm` "Alterar". Desktop: dois campos ("Datas", "Hóspedes") + Button `primary` "Atualizar".
+- Variantes: `compact` (sm/md), `fields` (lg+), `empty` (sem datas: "Escolha as datas" + "Escolher datas").
+- Estados: default, hover/focus do botão; loading = texto mantido + LoadProgress da página. Erro de parâmetros inválidos na URL: ignora os parâmetros, cai em `empty` e anuncia `search.invalidParams`.
+- Tokens usados: `color.surface.raised`, `color.border.subtle`, `radius.lg`, `typography.label`, `typography.small`, `color.text.secondary`, `space.3`, `space.4`.
+- Comportamento responsivo: `compact` fica logo abaixo do AppHeader e não é fixo; `fields` vai para o AppHeader.
+- Acessibilidade: região `aria-label` = `search.summary.label`; o texto inteiro é lido antes do botão ("Alterar busca: 12 a 15 de março, 3 noites, 2 adultos, 1 criança de 6 anos").
+- Conteúdo: `search.summary.*`. Datas abreviadas na tela, por extenso no rótulo acessível.
+- Interação com o 3D: nenhuma. **Ativa em S2** (até lá "Alterar" abre a busca só com datas e ocupação, se o Frontend já tiver; senão fica oculto, nunca desabilitado sem explicação).
+
+## ViewModeSwitch
+- Objetivo: alternar Planta, 3D e Lista sem perder seleção e andar.
+- Anatomia: controle segmentado com 3 opções (ícone + rótulo); indicador deslizante.
+- Variantes: `three` (sm/md: Planta, 3D, Lista); `two` (lg+: 3D, Planta 2D; a Lista vai para o link "Ver em lista" do header).
+- Estados: default, hover, focus, pressed, selecionado (fundo `color.action.primary`, texto `color.text.on-dark`), **3D carregando** (ícone vira progresso circular com `{percent}`), **3D indisponível** (sem WebGL/erro: `aria-disabled`, ícone com ×, descrição `state.noWebgl.short`).
+- Tokens usados: `color.surface.raised`, `color.action.primary`, `color.text.on-dark`, `color.text.primary`, `radius.pill`, `typography.label`, `size.touch-min`, `motion.base`.
+- Comportamento responsivo: largura total em sm/md; compacto no canto superior esquerdo da área de cena em lg+.
+- Acessibilidade: `role="radiogroup"` com `role="radio"` e `aria-checked`; setas mudam a opção; a opção vira o parâmetro `view` na URL (`plan|3d|list`).
+- Conteúdo: `view.plan`, `view.3d`, `view.list`, `view.label`, `view.3dLoading`.
+- Interação com o 3D: escolher 3D pela 1ª vez → `load(manifest, { quality })` (qualidade `low` em sm, `medium` em md, `high` em lg+ com GPU ok; `low` com rede lenta). Ao trocar de modo, o mesmo `setRoomStates(states)` é reaplicado à implementação ativa (`ThreeSceneController` ou `Plan2DSceneController`).
+
+## PlaceChips
+- Objetivo: navegação guiada por destinos (blocos e POIs), sem voo livre.
+- Anatomia: chip "Visão geral" (ícone casa, sempre primeiro), chips de bloco (`label` do manifesto), chips de POI (ícone do tipo + `label[lang]`).
+- Variantes: `onLight` (sobre `surface.base`, T1), `onScene` (sobre `surface.scene`, T2).
+- Estados: default (contorno `color.border.control`, fundo `surface.raised`), hover, focus (`shadow.focus` / `shadow.focus-on-dark`), selecionado (fundo `action.primary` + texto branco; em `onScene`, fundo branco + texto `brand.primary`), disabled não existe (POI sem viewpoint não aparece).
+- Tokens usados: `radius.pill`, `typography.label`, `color.surface.raised`, `color.action.primary`, `color.border.control`, `size.touch-min`, `space.2`.
+- Comportamento responsivo: rolagem horizontal com scroll-snap em sm/md (último chip parcialmente visível como pista); quebra em linhas no topo da cena em lg+.
+- Acessibilidade: `<nav aria-label={place.navLabel}>` com botões `aria-pressed`; a mudança de foco da câmera é anunciada (`place.focused`).
+- Conteúdo: `place.home`, `place.navLabel`, `place.focused`; rótulos vêm do manifesto C5 (≤ 22 caracteres; acima disso o chip trunca com reticências e o texto completo vai no `aria-label`).
+- Interação com o 3D: bloco → `focus({ kind: 'building', id })`; POI → `focus({ kind: 'poi', id })`; Visão geral → `focus({ kind: 'home' })`; sempre `{ animate: !reducedMotion }`. Na planta 2D: bloco troca a planta exibida; POI seleciona o bloco mais próximo e destaca o POI no rodapé da planta.
+
+## FloorSelector
+- Objetivo: escolher o andar do bloco na planta 2D.
+- Anatomia: grupo de botões circulares 44 px: T (térreo), 1º, 2º, 3º… conforme `floors[].level` do C5.
+- Variantes: única.
+- Estados: default, hover, focus, selecionado (fundo `action.primary`), andar sem quartos livres (número com ponto indicador `color.3d.unavailable.ring` + descrição `floor.noneAvailable`; continua clicável).
+- Tokens usados: `radius.pill`, `typography.label`, `color.action.primary`, `color.surface.raised`, `color.border.control`.
+- Comportamento responsivo: no cabeçalho do card da planta, à direita; em lg+ igual.
+- Acessibilidade: `radiogroup` com rótulo `floor.label`; itens com nome por extenso (`floor.ground`, `floor.level`).
+- Conteúdo: `floor.*`.
+- Interação com o 3D: na planta, troca o SVG (`plan2d.url`); no 3D, sem efeito (andar não é destino de câmera em S1).
+
+## FloorPlan2D
+- Objetivo: mostrar os quartos de um andar com estado e preço; padrão no celular.
+- Anatomia: cabeçalho (sobretítulo "BLOCO A" `typography.eyebrow`, título "{andar} · {vista}" `typography.title-2`, FloorSelector), POIs de borda (ex.: "Piscina e parque aquático" com ícone), grade de RoomMarker gerada a partir das formas SVG do C5 (`plan2dShapeId`), elementos não clicáveis (corredor, elevador) em `color.surface.sunken`.
+- Variantes: `card` (sm/md, dentro de `surface.raised`), `canvas` (lg+, ocupa a área da cena).
+- Estados: default, loading (Skeleton da grade), vazio (andar sem quartos livres → mensagem `state.emptyFloor`), erro de SVG (mostra a mesma informação como lista curta do andar + `state.planError`).
+- Tokens usados: `color.surface.raised`, `color.surface.sunken`, `color.text.eyebrow`, `typography.eyebrow`, `typography.title-2`, `radius.lg`, `space.3`, `space.4`.
+- Comportamento responsivo: a grade mantém a proporção do SVG; se o andar não couber em 358 px, permite pan horizontal (sem zoom por pinça abaixo de 1×); marcadores nunca menores que `size.marker-min`.
+- Acessibilidade: `role="group"` com `aria-label` = bloco + andar; marcadores em ordem de leitura do SVG; setas movem o foco entre quartos vizinhos (roving tabindex), Enter seleciona; elementos não clicáveis são `aria-hidden`.
+- Conteúdo: `plan.*`; nomes de bloco e POI vêm do C5.
+- Interação com o 3D: é a superfície do `Plan2DSceneController`; clique em quarto → handler de `onRoomPicked(roomId)`; recebe `setRoomStates`.
+
+## RoomMarker
+- Objetivo: um quarto na planta 2D (bloco) ou no 3D (rótulo flutuante), com estado legível sem cor.
+- Anatomia: número do quarto, preço/noite (ou "Esgotado"), glifo de estado (✓, selo 1–3, ×), contorno.
+- Variantes: `tile` (2D, mínimo 44×44, padrão 72×64), `label` (3D, pílula "A202 · R$ …", altura 32 px visual com área de toque 44 px).
+- Estados: os cinco do C6 (`available`, `selected`, `compared`, `dimmed`, `unavailable`) × default/hover/focus/pressed. Hover/pressed: contorno +1 px. `dimmed` e `unavailable` continuam focáveis e clicáveis (abrem o quarto com aviso), nunca `disabled`. Loading: preço vira barra skeleton; número permanece.
+- Tokens usados: `color.3d.<estado>.fill|ring|text`, `typography.marker`, `radius.sm` × scale (tile) / `radius.pill` (label), `size.marker-min`, `shadow.focus` / `shadow.focus-on-dark`, `motion.fast`. Contornos: 2 px; `unavailable` tracejado 2 px (4/3).
+- Comportamento responsivo: `tile` com o preço em segunda linha; se o tile tiver < 64 px de largura, o preço some e o estado `available` passa a ter a pista "contorno + ponto" (documentado na legenda como "toque para ver o preço"). `label` 3D esconde o preço quando a câmera está na visão geral e mostra ao focar o bloco (evita poluição).
+- Acessibilidade: `<button>` com `aria-label` de `room.a11y.<estado>` e `aria-pressed` para `selected`; no 3D, os rótulos são botões DOM sobrepostos ao canvas (não pick só por raycast), para teclado e leitor de tela.
+- Conteúdo: `room.a11y.*`, `room.soldOut`, `room.pricePerNight`. Número ≤ 6 caracteres; preço formatado em BRL, sem centavos.
+- Interação com o 3D: clique/Enter → `onRoomPicked(roomId)` → a UI calcula os estados e chama `setRoomStates` (o selecionado vira `selected`, o anterior volta ao estado de filtro) e `focus({ kind: 'room', id: roomId }, { animate })`.
+
+## SceneViewport
+- Objetivo: área da cena 3D com rótulos, chips e controles; dona do ciclo de vida do `SceneController`.
+- Anatomia: canvas WebGL (fundo `color.surface.scene`), camada DOM de RoomMarker `label` e rótulos de POI, PlaceChips no topo, ViewModeSwitch, SceneControls à direita, RoomStateLegend embaixo à esquerda, "Próximo quarto disponível" embaixo à direita.
+- Variantes: `desktop` (lg+, padrão), `mobile` (sm/md, sob demanda, T3).
+- Estados: loading (planta segue visível; progresso no ViewModeSwitch), pronto (anuncia `state.sceneReady`), erro (volta à planta + StatusBanner `sceneError`), sem WebGL (não monta; StatusBanner `noWebgl`), contexto WebGL perdido (mesmo tratamento do erro).
+- Tokens usados: `color.surface.scene`, `color.text.on-dark`, `radius.lg`, `motion.camera`, `motion.reduced`.
+- Comportamento responsivo: lg+ ocupa a coluna central; sm/md ocupa a área da planta (altura = viewport − header − SearchSummary − barra de ação).
+- Acessibilidade: o canvas é `aria-hidden`; toda informação está na camada DOM e na Lista. Gestos: arrastar orbita dentro de `camera.limits` do C5; rolagem da página não é capturada sem foco na cena (em sm, um dedo rola a página; dois dedos orbitam).
+- Conteúdo: `scene.*`.
+- Interação com o 3D: `load(manifest, { quality })` ao montar; `setReducedMotion(matchMedia('(prefers-reduced-motion: reduce)').matches)` e a cada mudança; `dispose()` ao sair do modo 3D ou desmontar. Eventos C9: `scene_loaded`, `poi_focused`, `room_viewed`, `webgl_unavailable`.
+
+## SceneControls
+- Objetivo: controles limitados de câmera e saídas rápidas.
+- Anatomia: Button `icon` "+" e "−" (zoom dentro dos limites), Button `icon` casa "Visão geral", Button `secondary` "Próximo quarto disponível" com seta.
+- Variantes: `onScene` (branco sobre `surface.scene`).
+- Estados: comuns; "+"/"−" ficam `aria-disabled` no limite de zoom; "Próximo quarto disponível" fica oculto quando não há quarto `available` e mostra `state.noneAvailableShort` no lugar.
+- Tokens usados: `color.surface.raised`, `color.brand.primary`, `shadow.card`, `shadow.focus-on-dark`, `size.touch-min`.
+- Comportamento responsivo: coluna vertical à direita em todos; em sm, "Próximo quarto disponível" vira ícone + texto curto (`scene.nextShort`).
+- Acessibilidade: botões com `aria-label`; atalhos de teclado com a cena focada: `+`/`-` zoom, `H` visão geral, `N` próximo disponível (listados em `scene.shortcuts`).
+- Conteúdo: `scene.zoomIn`, `scene.zoomOut`, `place.home`, `scene.next`, `scene.nextShort`.
+- Interação com o 3D: casa → `focus({ kind: 'home' })`; próximo → UI escolhe o próximo `available` (ordem: mesmo bloco, andar, número) e chama `focus({ kind: 'room', id })` + `setRoomStates` com ele `selected`. Zoom: o Frontend estende a porta C6 ou usa `focus` com distância; **pedido de mudança ao C6** registrado no relatório (zoom não existe na porta v0).
+
+## RoomStateLegend
+- Objetivo: explicar os cinco estados com os mesmos glifos dos marcadores.
+- Anatomia: cinco itens (mini-marcador + rótulo): Disponível (R$), Selecionado (✓), Comparando (1), Fora do filtro (–), Indisponível (×).
+- Variantes: `inline` (abaixo da planta, quebra em 2 linhas), `panel` (sobre a cena, fundo `surface.raised` 94%).
+- Estados: estática. Em S1 os itens "Comparando" e "Fora do filtro" aparecem mesmo sem uso, para consistência entre fatias.
+- Tokens usados: `color.3d.*`, `typography.small`, `radius.md`, `space.2`.
+- Comportamento responsivo: `inline` em sm/md; `panel` em lg+.
+- Acessibilidade: `<ul aria-label={legend.label}>`; glifos `aria-hidden`, o texto basta.
+- Conteúdo: `legend.*` (≤ 16 caracteres por item).
+- Interação com o 3D: nenhuma.
+
+## SelectionActionBar
+- Objetivo: manter a ação principal sempre ao alcance do polegar.
+- Anatomia: Button `secondary` "Filtros" com contador (S2) + Button `cta` com duas linhas: "Ver {quarto} · {preço}/noite" e "{total} no total".
+- Variantes: `withFilters` (S2+), `ctaOnly` (S1).
+- Estados: sem seleção (cta "Ver quartos disponíveis" rola até a planta/lista — S1), com seleção (cta com quarto e preço), loading de preço (linha 2 vira skeleton), sem datas (barra oculta, ver E0).
+- Tokens usados: `color.surface.raised`, `color.border.subtle`, `color.action.cta`, `color.text.on-dark`, `typography.button`, `typography.small`, `space.4`, `shadow.sheet`.
+- Comportamento responsivo: fixa no rodapé em sm/md com `padding-bottom: env(safe-area-inset-bottom)`; não existe em lg+ (ação fica no painel do quarto).
+- Acessibilidade: `<div role="region" aria-label={actionBar.label}>`; o conteúdo do cta muda com `aria-live="polite"` só quando a seleção muda.
+- Conteúdo: `actionBar.*`; total = preço × noites vindo do C3 (o Frontend não calcula preço).
+- Interação com o 3D: nenhuma direta; o cta abre o card do quarto (**S3**). Até S3 o cta com seleção rola a Lista até a categoria do quarto.
+
+## CategoryListItem
+- Objetivo: versão em lista, equivalente em conteúdo ao 3D/2D ("Ver em lista").
+- Anatomia: foto (ou placeholder `surface.placeholder` com legenda), nome da categoria (`typography.title-2`), linha de atributos (vista · andar · POI mais próximo com minutos), preço/noite (`typography.price`) + total, "{n} quartos livres", link "Ver na planta".
+- Variantes: `card` (único). Cabeçalho da lista: contagem "{n} quartos em {k} categorias" + ordenação "Menor preço" (S1 fixa; seletor de ordem é S2).
+- Estados: default, hover (sombra `shadow.card`), focus, loading (Skeleton), sem quartos livres na categoria (preço some, "Esgotado nessas datas", item vai para o fim).
+- Tokens usados: `color.surface.raised`, `radius.lg`, `typography.title-2`, `typography.price`, `typography.small`, `color.text.secondary`, `space.4`.
+- Comportamento responsivo: 1 coluna em sm/md; 2 colunas em lg; 3 em xl.
+- Acessibilidade: `<ul>` de `<li><article>`; título é `<h3>`; foto com `alt` do C3 ou vazio se decorativa; "Ver na planta" leva para `view=plan` no bloco/andar do primeiro quarto livre e foca o marcador.
+- Conteúdo: `list.*`; nomes de categoria e atributos vêm do C3/C5 (nome ≤ 32 caracteres).
+- Interação com o 3D: "Ver na planta" → muda `view` e chama `focus({ kind: 'room', id })` na implementação ativa. Evento C9 `fallback_list_opened` ao abrir a lista.
+
+## StatusBanner
+- Objetivo: aviso não bloqueante sobre o estado do sistema (rede lenta, sem WebGL, offline, sem datas, erro do 3D).
+- Anatomia: ícone 20 px, texto com início em negrito opcional, ação opcional (Button `link`), fechar opcional.
+- Variantes: `info` (`feedback.info-*`), `warn` (`feedback.warn-*`).
+- Estados: visível, dispensado (guarda na sessão; "sem WebGL" e "offline" não podem ser dispensados).
+- Tokens usados: `color.feedback.info-bg|border|text`, `color.feedback.warn-bg|border|text`, `typography.small`, `radius.md`, `space.3`.
+- Comportamento responsivo: largura do conteúdo; em lg+ fica no topo da área central.
+- Acessibilidade: `role="status"` (info) ou `role="alert"` só para offline e erro do 3D; ícone `aria-hidden`.
+- Conteúdo: `state.slow.*`, `state.noWebgl.*`, `state.offline.*`, `state.noDates.*`, `state.sceneError.*` (≤ 140 caracteres).
+- Interação com o 3D: "Tentar o 3D de novo" → `dispose()` e novo `load(...)` com `quality: 'low'`.
+
+## StateView
+- Objetivo: estado de página inteira quando não há o que explorar (sem disponibilidade, erro do motor, resort não encontrado).
+- Anatomia: ícone em quadrado 56 px, título (`typography.title-1`), texto, conteúdo opcional (datas alternativas como cards clicáveis), ação principal (Button `primary`), ação secundária (Button `secondary`), rodapé técnico opcional (código do erro).
+- Variantes: `noAvailability`, `engineError`, `notFound`.
+- Estados: default; ação principal em loading ao tentar de novo; nova falha mantém a tela e atualiza o código.
+- Tokens usados: `typography.title-1`, `typography.body`, `typography.small`, `color.text.primary`, `color.text.secondary`, `color.surface.raised`, `radius.lg`, `space.4`, `space.6`.
+- Comportamento responsivo: coluna única de até 480 px, centralizada em lg+.
+- Acessibilidade: o título recebe o foco ao aparecer (`tabIndex=-1`) e é `<h1>`; datas alternativas são links que reescrevem `checkIn`/`checkOut` na URL.
+- Conteúdo: `state.noAvailability.*`, `state.engineError.*`, `state.notFound.*`. Ações de WhatsApp só aparecem se o tenant tiver o número cadastrado (dado do C3; `[A_PREENCHER]` no resort fictício).
+- Interação com o 3D: nenhuma (a cena não é montada; em `noAvailability`, "Ver a planta mesmo assim" monta a planta com todos `unavailable`).
+
+## Skeleton e LoadProgress
+- Objetivo: mostrar que algo está carregando sem saltos de layout.
+- Anatomia: Skeleton = blocos `surface.placeholder` no formato final (grade da planta, cards da lista, chip); LoadProgress = barra 4 px `feedback.focus-ring` sobre `border.subtle` + legenda.
+- Variantes: `skeleton-plan`, `skeleton-list`, `progress-bar` (determinado quando há `bytes` no manifesto, indeterminado sem), `progress-ring` (dentro do ViewModeSwitch).
+- Estados: oculto (< 300 ms), visível, concluído (some com `motion.base` ou `motion.reduced-fade`).
+- Tokens usados: `color.surface.placeholder`, `color.feedback.focus-ring`, `color.border.subtle`, `typography.small`, `radius.sm`, `motion.base`.
+- Comportamento responsivo: segue o componente que substitui.
+- Acessibilidade: contêiner com `aria-busy="true"`; legenda em `role="status"`; barra com `role="progressbar"` e `aria-valuenow` quando determinada. Sem animação de brilho com reduced motion.
+- Conteúdo: `state.loading.*`.
+- Interação com o 3D: progresso vem do `load()` (o Frontend expõe progresso no adaptador; **pedido de mudança ao C6**: callback `onProgress` em `load`).

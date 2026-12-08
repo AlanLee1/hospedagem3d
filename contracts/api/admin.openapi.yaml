@@ -1,0 +1,425 @@
+openapi: 3.1.0
+info:
+  title: Resort 3D · API do painel do gestor (C4)
+  version: 0.1.0-draft
+  summary: Rascunho F1. Nada aqui está implementado; implementação na fatia S5 (e S7 para quarto exato).
+  description: |
+    Contrato C4 (rascunho). Dono: Agente de Backend.
+
+    - Autenticação: OIDC/OAuth2 (provedor A_DEFINIR), token Bearer. O `tenantId` vem **do token**
+      (claim `tenant_id`) ou do host; nunca do corpo nem do caminho.
+    - Papéis: `owner` (dono), `manager` (gestor), `operator` (operador), `internal` (equipe do SaaS).
+    - Toda rota responde 404 para recurso de outro tenant (não 403), para não revelar existência.
+    - Erros RFC 9457, preços em centavos, mesmas convenções do C3 (`guest.openapi.yaml`).
+  license:
+    name: Proprietária
+    identifier: LicenseRef-Proprietary
+servers:
+  - url: http://localhost:3000
+security:
+  - oidc: []
+tags:
+  - name: resort
+    description: Dados gerais do resort
+  - name: catalog
+    description: Blocos, andares, categorias, quartos e POIs
+  - name: scene
+    description: Mapeamento 3D/2D e publicação do manifesto
+  - name: theme
+    description: Tema do tenant (C1)
+  - name: booking-engine
+    description: Conexão com o motor de reservas e quarto exato
+  - name: metrics
+    description: Funil de conversão
+  - name: assets
+    description: Envio de modelos 3D
+
+paths:
+  /admin/v1/resort:
+    get:
+      operationId: adminGetResort
+      tags: [resort]
+      summary: Dados do resort do tenant atual
+      x-roles: [owner, manager, operator, internal]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResortSettings' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    put:
+      operationId: adminUpdateResort
+      tags: [resort]
+      summary: Atualiza nome, local, idiomas e fuso
+      x-roles: [owner, manager, internal]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ResortSettings' }
+      responses:
+        '200':
+          description: Atualizado.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResortSettings' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /admin/v1/catalog:
+    put:
+      operationId: adminUpsertCatalog
+      tags: [catalog]
+      summary: Substitui blocos, andares, categorias, quartos e POIs (UpsertResortCatalog)
+      description: Operação idempotente. Valida invariantes (número de quarto único, andar existente, categoria existente).
+      x-roles: [owner, manager, internal]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CatalogInput' }
+      responses:
+        '200':
+          description: Catálogo salvo.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CatalogInput' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /admin/v1/rooms/{roomId}/scene-mapping:
+    put:
+      operationId: adminMapRoomToSceneNode
+      tags: [scene]
+      summary: Liga um quarto a um nó 3D e a uma forma da planta 2D (MapRoomToSceneNode)
+      x-roles: [owner, manager, operator, internal]
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [nodeName, plan2dShapeId]
+              properties:
+                nodeName: { type: string, pattern: '^ROOM_[A-Z0-9]+_[0-9]+$' }
+                plan2dShapeId: { type: string, pattern: '^room-[A-Z0-9]+-[0-9]+$' }
+      responses:
+        '204': { description: Mapeado. }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /admin/v1/scene-manifest/validation:
+    post:
+      operationId: adminValidateManifest
+      tags: [scene]
+      summary: Valida o manifesto rascunho contra C5 e contra os nós do modelo enviado
+      x-roles: [owner, manager, operator, internal]
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '200':
+          description: Relatório de validação (pendências de mapeamento, nós órfãos, quartos sem nó).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ManifestValidationReport' }
+
+  /admin/v1/scene-manifest/publication:
+    post:
+      operationId: adminPublishManifest
+      tags: [scene]
+      summary: Publica o manifesto (ValidateAndPublishManifest); falha se houver pendência bloqueante
+      x-roles: [owner, manager, internal]
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '201':
+          description: Publicado.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [etag, publishedAt]
+                properties:
+                  etag: { type: string }
+                  publishedAt: { type: string, format: date-time }
+        '409':
+          description: Pendências bloqueantes.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+
+  /admin/v1/theme:
+    put:
+      operationId: adminUpdateTheme
+      tags: [theme]
+      summary: Salva o tema (C1) e devolve avisos de contraste (não bloqueia)
+      x-roles: [owner, manager, internal]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../design-tokens/tenant-theme.schema.json' }
+      responses:
+        '200':
+          description: Tema salvo, com cores efetivas e avisos.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [theme, warnings]
+                properties:
+                  theme: { $ref: '../design-tokens/tenant-theme.schema.json' }
+                  effective: { type: object, additionalProperties: { type: string } }
+                  warnings:
+                    type: array
+                    items:
+                      type: object
+                      required: [code, field, message]
+                      properties:
+                        code: { type: string, enum: [THEME_PRIMARY_CONTRAST, THEME_ACCENT_CONTRAST] }
+                        field: { type: string }
+                        message: { type: string }
+        '400': { $ref: '#/components/responses/ValidationError' }
+
+  /admin/v1/booking-engine:
+    put:
+      operationId: adminConfigureBookingEngine
+      tags: [booking-engine]
+      summary: Configura o motor de reservas (ConfigureBookingEngine). Segredos são cifrados e nunca devolvidos.
+      x-roles: [owner, internal]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [provider, settings]
+              properties:
+                provider: { type: string, enum: [fake, omnibees] }
+                settings: { type: object, description: Específico do provedor (A_DEFINIR após relatório de viabilidade). }
+                credentials: { type: object, writeOnly: true }
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '200':
+          description: Configurado; capacidades detectadas.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [provider, capabilities]
+                properties:
+                  provider: { type: string }
+                  capabilities:
+                    type: object
+                    required: [exactRoomSupported, childAgesSupported, boardTypesSupported]
+                    properties:
+                      exactRoomSupported: { type: boolean }
+                      childAgesSupported: { type: boolean }
+                      boardTypesSupported: { type: boolean }
+
+  /admin/v1/exact-room-policy:
+    put:
+      operationId: adminSetExactRoomPolicy
+      tags: [booking-engine]
+      summary: Liga/desliga o quarto exato e define a taxa (SetExactRoomPolicy, S7)
+      x-roles: [owner, manager, internal]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [active]
+              properties:
+                active: { type: boolean }
+                feeAmount: { type: integer, minimum: 0, description: Centavos por estadia. }
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '200': { description: Política salva. }
+        '409':
+          description: Motor sem exactRoomSupported; não é possível ativar.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+
+  /admin/v1/assets/model-upload-url:
+    post:
+      operationId: adminCreateModelUploadUrl
+      tags: [assets]
+      summary: URL pré-assinada para enviar o modelo glTF (MinIO/S3)
+      x-roles: [owner, manager, internal]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [fileName, bytes, format]
+              properties:
+                fileName: { type: string, pattern: '^[A-Za-z0-9._-]+\.(glb|gltf)$' }
+                bytes: { type: integer, minimum: 1, maximum: 52428800 }
+                format: { type: string, enum: [glTF-binary, glTF] }
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '201':
+          description: URL criada.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [uploadUrl, expiresAt, assetId]
+                properties:
+                  uploadUrl: { type: string, format: uri }
+                  expiresAt: { type: string, format: date-time }
+                  assetId: { type: string, format: uuid }
+
+  /admin/v1/metrics/funnel:
+    get:
+      operationId: adminGetFunnelMetrics
+      tags: [metrics]
+      summary: Funil agregado (GetFunnelMetrics, S6)
+      x-roles: [owner, manager, internal]
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date } }
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '200':
+          description: Contagens por etapa.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [from, to, steps]
+                properties:
+                  from: { type: string, format: date }
+                  to: { type: string, format: date }
+                  steps:
+                    type: array
+                    items:
+                      type: object
+                      required: [event, sessions]
+                      properties:
+                        event: { type: string }
+                        sessions: { type: integer, minimum: 0 }
+
+components:
+  securitySchemes:
+    oidc:
+      type: openIdConnect
+      openIdConnectUrl: https://auth.example.invalid/.well-known/openid-configuration
+      description: Provedor A_DEFINIR. URL ilustrativa.
+
+  responses:
+    Unauthorized:
+      description: Sem token ou token inválido.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Forbidden:
+      description: Papel sem permissão.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    NotFound:
+      description: Não encontrado (inclui recurso de outro tenant).
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    ValidationError:
+      description: Requisição inválida.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+
+  schemas:
+    Problem:
+      $ref: './guest.openapi.yaml#/components/schemas/Problem'
+
+    ResortSettings:
+      type: object
+      required: [name, location, timezone, defaultLanguage, languages]
+      properties:
+        name: { type: string, minLength: 1 }
+        location:
+          type: object
+          required: [city, state, country]
+          properties:
+            city: { type: string }
+            state: { type: string }
+            country: { type: string, pattern: '^[A-Z]{2}$' }
+        timezone: { type: string }
+        defaultLanguage: { type: string, enum: [pt-BR, es, en] }
+        languages: { type: array, items: { type: string, enum: [pt-BR, es, en] } }
+
+    CatalogInput:
+      type: object
+      required: [buildings, categories, rooms, pois]
+      properties:
+        buildings:
+          type: array
+          items:
+            type: object
+            required: [id, label, floors]
+            properties:
+              id: { type: string }
+              label: { type: string }
+              floors:
+                type: array
+                items:
+                  type: object
+                  required: [id, level]
+                  properties:
+                    id: { type: string }
+                    level: { type: integer, minimum: 0 }
+        categories:
+          type: array
+          items: { $ref: './guest.openapi.yaml#/components/schemas/RoomCategory' }
+        rooms:
+          type: array
+          items:
+            type: object
+            required: [number, categoryId, floorId]
+            properties:
+              id: { type: string, format: uuid }
+              number: { type: string }
+              categoryId: { type: string, format: uuid }
+              floorId: { type: string }
+              accessible: { type: boolean }
+              petFriendly: { type: boolean }
+              view: { $ref: './guest.openapi.yaml#/components/schemas/ViewType' }
+        pois:
+          type: array
+          items:
+            type: object
+            required: [id, type, label]
+            properties:
+              id: { type: string }
+              type: { type: string }
+              label: { type: object, additionalProperties: { type: string } }
+
+    ManifestValidationReport:
+      type: object
+      required: [valid, issues]
+      properties:
+        valid: { type: boolean }
+        issues:
+          type: array
+          items:
+            type: object
+            required: [code, severity, message]
+            properties:
+              code: { type: string, enum: [ROOM_WITHOUT_NODE, ROOM_WITHOUT_SHAPE, ORPHAN_NODE, ORPHAN_SHAPE, DUPLICATE_NODE, UNKNOWN_POI, SCHEMA] }
+              severity: { type: string, enum: [blocking, warning] }
+              roomNumber: { type: string }
+              message: { type: string }

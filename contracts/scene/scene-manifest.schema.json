@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "contracts/scene/scene-manifest.schema.json",
+  "title": "C5 · Manifesto de cena · v0.1.0",
+  "description": "Liga cada nó do modelo 3D e cada forma da planta 2D a uma entidade do domínio. Dono do schema: Backend. Convenções do modelo: nós ROOM_<número com '-' trocado por '_'> e POI_<id em PascalCase>; metros; Y para cima; planta 2D em SVG com id em cada forma de quarto (room-<número>). URLs podem ser relativas (uri-reference) e são resolvidas contra a origem dos assets.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "resortId", "resortSlug", "assets", "camera", "pois", "buildings", "rooms"],
+  "properties": {
+    "schemaVersion": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$", "description": "Versão do schema usada para gerar o manifesto." },
+    "resortId": { "type": "string", "format": "uuid" },
+    "resortSlug": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "assets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model"],
+      "properties": {
+        "model": { "$ref": "#/$defs/modelAsset" },
+        "lods": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["level", "url"],
+            "properties": {
+              "level": { "type": "integer", "minimum": 0 },
+              "url": { "type": "string", "format": "uri-reference" },
+              "bytes": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "camera": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["home", "limits"],
+      "properties": {
+        "home": { "$ref": "#/$defs/viewpoint" },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["minDistance", "maxDistance", "minPolar", "maxPolar"],
+          "properties": {
+            "minDistance": { "type": "number", "exclusiveMinimum": 0 },
+            "maxDistance": { "type": "number", "exclusiveMinimum": 0 },
+            "minPolar": { "type": "number", "minimum": 0, "maximum": 3.1416 },
+            "maxPolar": { "type": "number", "minimum": 0, "maximum": 3.1416 }
+          }
+        }
+      }
+    },
+    "pois": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "type", "label", "nodeName", "viewpoint"],
+        "properties": {
+          "id": { "$ref": "#/$defs/slugId" },
+          "type": {
+            "type": "string",
+            "enum": ["reception", "pool", "water-park", "thermal-baths", "kids-club", "restaurant", "spa", "elevator", "other"]
+          },
+          "label": { "$ref": "#/$defs/localizedText" },
+          "nodeName": { "type": "string", "pattern": "^POI_[A-Za-z0-9_]+$" },
+          "viewpoint": { "$ref": "#/$defs/viewpoint" }
+        }
+      }
+    },
+    "buildings": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "floors"],
+        "properties": {
+          "id": { "$ref": "#/$defs/slugId" },
+          "label": { "type": "string", "minLength": 1 },
+          "nodeName": { "type": "string", "pattern": "^BUILDING_[A-Za-z0-9_]+$", "description": "Opcional: nó do bloco para foco de câmera." },
+          "floors": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "level", "plan2d"],
+              "properties": {
+                "id": { "$ref": "#/$defs/slugId" },
+                "level": { "type": "integer", "minimum": 0, "description": "1 = térreo." },
+                "plan2d": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["url"],
+                  "properties": { "url": { "type": "string", "format": "uri-reference" } }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "rooms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["roomId", "number", "categoryId", "floorId", "nodeName", "plan2dShapeId", "walkingMinutes"],
+        "properties": {
+          "roomId": { "type": "string", "format": "uuid" },
+          "number": { "type": "string", "pattern": "^[A-Z0-9]+-[0-9]+$" },
+          "categoryId": { "type": "string", "format": "uuid" },
+          "floorId": { "$ref": "#/$defs/slugId" },
+          "nodeName": { "type": "string", "pattern": "^ROOM_[A-Z0-9]+_[0-9]+$" },
+          "plan2dShapeId": { "type": "string", "pattern": "^room-[A-Z0-9]+-[0-9]+$" },
+          "walkingMinutes": {
+            "type": "object",
+            "description": "Minutos de caminhada até cada POI (chave = id do POI).",
+            "propertyNames": { "$ref": "#/$defs/slugId" },
+            "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 120 }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "slugId": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "maxLength": 63 },
+    "vec3": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+    "viewpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["position", "target"],
+      "properties": { "position": { "$ref": "#/$defs/vec3" }, "target": { "$ref": "#/$defs/vec3" } }
+    },
+    "localizedText": {
+      "type": "object",
+      "required": ["pt-BR"],
+      "additionalProperties": false,
+      "properties": { "pt-BR": { "type": "string", "minLength": 1 }, "es": { "type": "string", "minLength": 1 }, "en": { "type": "string", "minLength": 1 } }
+    },
+    "modelAsset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "format"],
+      "properties": {
+        "url": { "type": "string", "format": "uri-reference" },
+        "format": { "type": "string", "enum": ["glTF-binary", "glTF"] },
+        "compression": { "type": "array", "items": { "type": "string", "enum": ["meshopt", "draco", "ktx2"] }, "uniqueItems": true },
+        "bytes": { "type": "integer", "minimum": 0 }
+      }
+    }
+  },
+  "x-invariants": [
+    "roomId, number, nodeName e plan2dShapeId são únicos no manifesto.",
+    "rooms[].floorId existe em buildings[].floors[].id.",
+    "As chaves de rooms[].walkingMinutes existem em pois[].id.",
+    "nodeName = 'ROOM_' + number com '-' trocado por '_'; plan2dShapeId = 'room-' + number.",
+    "Verificadas pelo domínio do Backend (catalog) antes de publicar; JSON Schema não expressa referências cruzadas."
+  ]
+}

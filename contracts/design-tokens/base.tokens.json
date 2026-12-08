@@ -1,0 +1,568 @@
+{
+  "$description": "C1 · Tokens base do SaaS (W3C Design Tokens, rascunho 2025). v0.2.0 (F1). O tema do tenant só sobrescreve color.brand.primary, color.brand.accent, font.display, font.body, logo e radius.scale; cores derivadas (action.*) são recalculadas pela regra de contraste do tenant-theme.schema.json. Fonte de verdade: este arquivo (não o canvas nem o FigCraft).",
+  "$extensions": {
+    "com.hotelaria.meta": {
+      "version": "0.2.0",
+      "status": "rascunho F1, congela em v1.0.0 na F2",
+      "owner": "Design",
+      "contrastTool": "docs/design/tools/contrast.py"
+    }
+  },
+  "color": {
+    "brand": {
+      "primary": {
+        "$type": "color",
+        "$value": "#0E3B2E",
+        "$description": "Verde-mata. Sobrescrevível pelo tenant (com regra de contraste)."
+      },
+      "accent": {
+        "$type": "color",
+        "$value": "#C8662B",
+        "$description": "Terracota. Só ilustração e texto >= 24px bold/ >= 18.66px (3,89:1 com branco). Nunca fundo de botão com texto de 15-16px. Sobrescrevível pelo tenant."
+      }
+    },
+    "action": {
+      "cta": {
+        "$type": "color",
+        "$value": "#A9521F",
+        "$description": "Fundo do botão de ação (\"Ver quarto\", \"Escolher este quarto\"). 5,36:1 com #FFFFFF. No tenant: derivado de brand.accent até 4,5:1."
+      },
+      "cta-hover": {
+        "$type": "color",
+        "$value": "#8E4318",
+        "$description": "Hover e pressed do CTA. 7,07:1 com #FFFFFF. No tenant: cta com L(OKLCH) - 0,06."
+      },
+      "primary": {
+        "$type": "color",
+        "$value": "{color.brand.primary}",
+        "$description": "Botão primário (verde). Segue brand.primary efetivo."
+      }
+    },
+    "surface": {
+      "base": {
+        "$type": "color",
+        "$value": "#F4EFE6"
+      },
+      "raised": {
+        "$type": "color",
+        "$value": "#FFFFFF"
+      },
+      "sunken": {
+        "$type": "color",
+        "$value": "#F1ECE2"
+      },
+      "placeholder": {
+        "$type": "color",
+        "$value": "#E8DFCF"
+      },
+      "scene": {
+        "$type": "color",
+        "$value": "#174A3A"
+      },
+      "scrim": {
+        "$type": "color",
+        "$value": "#0E3B2E80",
+        "$description": "Véu atrás de bottom sheet e diálogo."
+      }
+    },
+    "border": {
+      "subtle": {
+        "$type": "color",
+        "$value": "#E2D9C8"
+      },
+      "control": {
+        "$type": "color",
+        "$value": "#CFC5B3"
+      }
+    },
+    "text": {
+      "primary": {
+        "$type": "color",
+        "$value": "#1E2A25"
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": "#55645D"
+      },
+      "eyebrow": {
+        "$type": "color",
+        "$value": "#1F5C49"
+      },
+      "on-dark": {
+        "$type": "color",
+        "$value": "#FFFFFF"
+      },
+      "link": {
+        "$type": "color",
+        "$value": "{color.brand.primary}",
+        "$description": "Links e ações de texto (\"Ver em lista\", \"Alterar\"), sempre sublinhados."
+      }
+    },
+    "feedback": {
+      "info-bg": {
+        "$type": "color",
+        "$value": "#EAF4F6"
+      },
+      "info-border": {
+        "$type": "color",
+        "$value": "#B9DCE3"
+      },
+      "info-text": {
+        "$type": "color",
+        "$value": "#173F48"
+      },
+      "warn-bg": {
+        "$type": "color",
+        "$value": "#FFF4E5"
+      },
+      "warn-border": {
+        "$type": "color",
+        "$value": "#F0C48A"
+      },
+      "warn-text": {
+        "$type": "color",
+        "$value": "#5C3A06"
+      },
+      "success": {
+        "$type": "color",
+        "$value": "#1D6B43"
+      },
+      "focus-ring": {
+        "$type": "color",
+        "$value": "#2E8FA3"
+      },
+      "focus-ring-on-dark": {
+        "$type": "color",
+        "$value": "#FFFFFF",
+        "$description": "Anel interno de foco sobre a cena 3D e fundos escuros; o anel externo usa focus-ring."
+      }
+    },
+    "3d": {
+      "$description": "Estados de quarto no 3D e na planta 2D (mesmos nomes da porta SceneController.setRoomStates). Do SaaS: o tenant NÃO sobrescreve. Cada estado tem uma pista não cromática em $extensions.com.hotelaria.cue; cor nunca é a única pista.",
+      "available": {
+        "fill": {
+          "$type": "color",
+          "$value": "#FFFFFF"
+        },
+        "ring": {
+          "$type": "color",
+          "$value": "#2E8FA3"
+        },
+        "text": {
+          "$type": "color",
+          "$value": "#0E3B2E"
+        },
+        "$extensions": {
+          "com.hotelaria.cue": "preço visível dentro do marcador + contorno sólido 2px"
+        }
+      },
+      "selected": {
+        "fill": {
+          "$type": "color",
+          "$value": "#0E3B2E"
+        },
+        "ring": {
+          "$type": "color",
+          "$value": "#FFFFFF"
+        },
+        "text": {
+          "$type": "color",
+          "$value": "#FFFFFF"
+        },
+        "$extensions": {
+          "com.hotelaria.cue": "ícone de check + anel duplo (branco interno, verde externo)"
+        }
+      },
+      "compared": {
+        "fill": {
+          "$type": "color",
+          "$value": "#FFF1E4"
+        },
+        "ring": {
+          "$type": "color",
+          "$value": "#A9521F"
+        },
+        "text": {
+          "$type": "color",
+          "$value": "#6E3210"
+        },
+        "$extensions": {
+          "com.hotelaria.cue": "selo com o número da comparação (1 a 3)"
+        }
+      },
+      "dimmed": {
+        "fill": {
+          "$type": "color",
+          "$value": "#E9E6E0"
+        },
+        "ring": {
+          "$type": "color",
+          "$value": "#D3CEC5"
+        },
+        "text": {
+          "$type": "color",
+          "$value": "#535F59"
+        },
+        "$extensions": {
+          "com.hotelaria.cue": "sem preço; número com opacidade normal; sem contorno forte"
+        }
+      },
+      "unavailable": {
+        "fill": {
+          "$type": "color",
+          "$value": "#ECE8E1"
+        },
+        "ring": {
+          "$type": "color",
+          "$value": "#7C8580"
+        },
+        "text": {
+          "$type": "color",
+          "$value": "#535F59"
+        },
+        "$extensions": {
+          "com.hotelaria.cue": "contorno tracejado + número riscado + ícone ×; texto \"Esgotado\" no lugar do preço (2D) e no rótulo acessível"
+        }
+      }
+    }
+  },
+  "font": {
+    "display": {
+      "$type": "fontFamily",
+      "$value": [
+        "Fraunces",
+        "Georgia",
+        "serif"
+      ]
+    },
+    "body": {
+      "$type": "fontFamily",
+      "$value": [
+        "Manrope",
+        "system-ui",
+        "sans-serif"
+      ]
+    }
+  },
+  "typography": {
+    "display": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.display}",
+        "fontWeight": 600,
+        "fontSize": "40px",
+        "lineHeight": 1.1
+      }
+    },
+    "title-1": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.display}",
+        "fontWeight": 600,
+        "fontSize": "26px",
+        "lineHeight": 1.23
+      }
+    },
+    "title-2": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.body}",
+        "fontWeight": 700,
+        "fontSize": "18px",
+        "lineHeight": 1.33
+      }
+    },
+    "body": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.body}",
+        "fontWeight": 500,
+        "fontSize": "15px",
+        "lineHeight": 1.47
+      }
+    },
+    "price": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.body}",
+        "fontWeight": 800,
+        "fontSize": "26px",
+        "lineHeight": 1.15
+      }
+    },
+    "small": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.body}",
+        "fontWeight": 500,
+        "fontSize": "13px",
+        "lineHeight": 1.38
+      }
+    },
+    "eyebrow": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.body}",
+        "fontWeight": 700,
+        "fontSize": "12px",
+        "lineHeight": 1.33,
+        "letterSpacing": "0.08em"
+      }
+    },
+    "button": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.body}",
+        "fontWeight": 700,
+        "fontSize": "16px",
+        "lineHeight": 1.25
+      }
+    },
+    "label": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.body}",
+        "fontWeight": 600,
+        "fontSize": "14px",
+        "lineHeight": 1.29
+      }
+    },
+    "marker": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.body}",
+        "fontWeight": 700,
+        "fontSize": "13px",
+        "lineHeight": 1.23
+      },
+      "$description": "Número e preço dentro do marcador de quarto (2D e 3D). Mínimo 13px."
+    }
+  },
+  "space": {
+    "1": {
+      "$type": "dimension",
+      "$value": "4px"
+    },
+    "2": {
+      "$type": "dimension",
+      "$value": "8px"
+    },
+    "3": {
+      "$type": "dimension",
+      "$value": "12px"
+    },
+    "4": {
+      "$type": "dimension",
+      "$value": "16px"
+    },
+    "5": {
+      "$type": "dimension",
+      "$value": "20px"
+    },
+    "6": {
+      "$type": "dimension",
+      "$value": "24px"
+    },
+    "8": {
+      "$type": "dimension",
+      "$value": "32px"
+    },
+    "12": {
+      "$type": "dimension",
+      "$value": "48px"
+    },
+    "16": {
+      "$type": "dimension",
+      "$value": "64px"
+    }
+  },
+  "radius": {
+    "sm": {
+      "$type": "dimension",
+      "$value": "8px"
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": "12px"
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": "16px"
+    },
+    "sheet": {
+      "$type": "dimension",
+      "$value": "24px"
+    },
+    "pill": {
+      "$type": "dimension",
+      "$value": "999px"
+    },
+    "scale": {
+      "$type": "number",
+      "$value": 1,
+      "$description": "Multiplica sm, md, lg e sheet. Tenant: 0.5 retos, 1 suaves (padrão), 1.5 redondos. pill não muda."
+    }
+  },
+  "size": {
+    "touch-min": {
+      "$type": "dimension",
+      "$value": "44px"
+    },
+    "control": {
+      "$type": "dimension",
+      "$value": "48px"
+    },
+    "icon": {
+      "$type": "dimension",
+      "$value": "20px"
+    },
+    "marker-min": {
+      "$type": "dimension",
+      "$value": "44px",
+      "$description": "Lado mínimo do alvo de toque de um quarto na planta 2D e do rótulo clicável no 3D."
+    }
+  },
+  "breakpoint": {
+    "$description": "Larguras mínimas (min-width). Desenho de referência: 390px e 1440px.",
+    "sm": {
+      "$type": "dimension",
+      "$value": "0px",
+      "$description": "Celular: planta 2D padrão, barra de ação fixa embaixo."
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": "768px",
+      "$description": "Tablet: planta 2D padrão, painel do quarto como sheet lateral de 360px."
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": "1024px",
+      "$description": "Desktop: 3D padrão (se WebGL ok), filtros à esquerda 280px, painel do quarto à direita 360px."
+    },
+    "xl": {
+      "$type": "dimension",
+      "$value": "1440px"
+    }
+  },
+  "shadow": {
+    "sheet": {
+      "$type": "shadow",
+      "$value": {
+        "color": "#0E3B2E2E",
+        "offsetX": "0px",
+        "offsetY": "-8px",
+        "blur": "32px",
+        "spread": "0px"
+      }
+    },
+    "focus": {
+      "$type": "shadow",
+      "$value": {
+        "color": "{color.feedback.focus-ring}",
+        "offsetX": "0px",
+        "offsetY": "0px",
+        "blur": "0px",
+        "spread": "3px"
+      }
+    },
+    "card": {
+      "$type": "shadow",
+      "$value": {
+        "color": "#0E3B2E14",
+        "offsetX": "0px",
+        "offsetY": "2px",
+        "blur": "8px",
+        "spread": "0px"
+      }
+    },
+    "focus-on-dark": {
+      "$type": "shadow",
+      "$value": [
+        {
+          "color": "{color.feedback.focus-ring-on-dark}",
+          "offsetX": "0px",
+          "offsetY": "0px",
+          "blur": "0px",
+          "spread": "2px"
+        },
+        {
+          "color": "{color.feedback.focus-ring}",
+          "offsetX": "0px",
+          "offsetY": "0px",
+          "blur": "0px",
+          "spread": "4px"
+        }
+      ]
+    }
+  },
+  "motion": {
+    "fast": {
+      "$type": "transition",
+      "$value": {
+        "duration": "120ms",
+        "timingFunction": [
+          0,
+          0,
+          0.2,
+          1
+        ],
+        "delay": "0ms"
+      }
+    },
+    "base": {
+      "$type": "transition",
+      "$value": {
+        "duration": "200ms",
+        "timingFunction": [
+          0,
+          0,
+          0.2,
+          1
+        ],
+        "delay": "0ms"
+      }
+    },
+    "camera": {
+      "$type": "transition",
+      "$value": {
+        "duration": "900ms",
+        "timingFunction": [
+          0.4,
+          0,
+          0.2,
+          1
+        ],
+        "delay": "0ms"
+      },
+      "$description": "focus() animado da câmera (POI, bloco, visão geral)."
+    },
+    "reduced": {
+      "$type": "transition",
+      "$value": {
+        "duration": "0ms",
+        "timingFunction": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "delay": "0ms"
+      },
+      "$description": "prefers-reduced-motion: câmera salta sem animação (SceneController.setReducedMotion(true)); trocas de conteúdo usam motion.reduced-fade."
+    },
+    "reduced-fade": {
+      "$type": "transition",
+      "$value": {
+        "duration": "120ms",
+        "delay": "0ms",
+        "timingFunction": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "$description": "Única animação permitida com reduced motion: fade de opacidade."
+    }
+  }
+}

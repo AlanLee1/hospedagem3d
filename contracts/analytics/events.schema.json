@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "contracts/analytics/events.schema.json",
+  "title": "C9 · Lote de eventos de analytics · v0.1.0",
+  "description": "Corpo de POST /v1/events. Sem dados pessoais (LGPD): nenhum campo livre além dos listados; additionalProperties false em todos os níveis; sessionId é um UUID aleatório gerado no navegador e não ligado a pessoa. O tenant vem do host/slug, nunca do corpo.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "resortSlug", "events"],
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "0.1.0" },
+    "resortSlug": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "events": { "type": "array", "minItems": 1, "maxItems": 50, "items": { "$ref": "#/$defs/event" } }
+  },
+  "$defs": {
+    "uuid": { "type": "string", "format": "uuid" },
+    "roomId": { "type": "string", "format": "uuid" },
+    "categoryId": { "type": "string", "format": "uuid" },
+    "base": {
+      "type": "object",
+      "required": ["eventId", "name", "occurredAt", "sessionId", "lang", "surface", "device", "properties"],
+      "properties": {
+        "eventId": { "$ref": "#/$defs/uuid", "description": "Idempotência: o mesmo eventId é contado uma vez." },
+        "name": { "type": "string" },
+        "occurredAt": { "type": "string", "format": "date-time" },
+        "sessionId": { "$ref": "#/$defs/uuid" },
+        "lang": { "type": "string", "enum": ["pt-BR", "es", "en"] },
+        "surface": { "type": "string", "enum": ["page", "widget"] },
+        "device": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": {
+            "type": { "type": "string", "enum": ["mobile", "tablet", "desktop"] },
+            "viewportWidth": { "type": "integer", "minimum": 0 },
+            "webgl": { "type": "boolean" }
+          }
+        },
+        "properties": { "type": "object" }
+      }
+    },
+    "event": {
+      "allOf": [{ "$ref": "#/$defs/base" }],
+      "unevaluatedProperties": false,
+      "oneOf": [
+        { "properties": { "name": { "const": "scene_loaded" }, "properties": { "type": "object", "additionalProperties": false, "required": ["durationMs", "quality", "mode"], "properties": { "durationMs": { "type": "integer", "minimum": 0 }, "quality": { "enum": ["low", "medium", "high"] }, "mode": { "enum": ["3d", "2d"] } } } } },
+        { "properties": { "name": { "const": "filter_changed" }, "properties": { "type": "object", "additionalProperties": false, "required": ["filter"], "properties": { "filter": { "enum": ["dates", "occupancy", "category", "view", "near", "board", "accessible", "pet", "floor", "price"] }, "resultCount": { "type": "integer", "minimum": 0 } } } } },
+        { "properties": { "name": { "const": "poi_focused" }, "properties": { "type": "object", "additionalProperties": false, "required": ["poiId"], "properties": { "poiId": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" } } } } },
+        { "properties": { "name": { "const": "room_viewed" }, "properties": { "type": "object", "additionalProperties": false, "required": ["roomId", "source"], "properties": { "roomId": { "$ref": "#/$defs/roomId" }, "categoryId": { "$ref": "#/$defs/categoryId" }, "source": { "enum": ["3d", "2d", "list"] } } } } },
+        { "properties": { "name": { "const": "tour_opened" }, "properties": { "type": "object", "additionalProperties": false, "required": ["roomId"], "properties": { "roomId": { "$ref": "#/$defs/roomId" } } } } },
+        { "properties": { "name": { "const": "compare_opened" }, "properties": { "type": "object", "additionalProperties": false, "required": ["roomIds"], "properties": { "roomIds": { "type": "array", "minItems": 2, "maxItems": 3, "items": { "$ref": "#/$defs/roomId" } } } } } },
+        { "properties": { "name": { "const": "exact_room_chosen" }, "properties": { "type": "object", "additionalProperties": false, "required": ["roomId", "categoryId"], "properties": { "roomId": { "$ref": "#/$defs/roomId" }, "categoryId": { "$ref": "#/$defs/categoryId" } } } } },
+        { "properties": { "name": { "const": "share_link_created" }, "properties": { "type": "object", "additionalProperties": false, "required": ["channel"], "properties": { "channel": { "enum": ["whatsapp", "copy", "native"] } } } } },
+        { "properties": { "name": { "const": "handoff_started" }, "properties": { "type": "object", "additionalProperties": false, "required": ["categoryId", "boardType", "nights", "adults", "children"], "properties": { "categoryId": { "$ref": "#/$defs/categoryId" }, "roomId": { "$ref": "#/$defs/roomId" }, "boardType": { "enum": ["room-only", "breakfast", "half-board", "full-board", "all-inclusive"] }, "nights": { "type": "integer", "minimum": 1 }, "adults": { "type": "integer", "minimum": 1 }, "children": { "type": "integer", "minimum": 0, "description": "Só a quantidade; idades não são enviadas." }, "totalAmount": { "type": "integer", "minimum": 0, "description": "Centavos." } } } } },
+        { "properties": { "name": { "const": "fallback_list_opened" }, "properties": { "type": "object", "additionalProperties": false, "required": ["reason"], "properties": { "reason": { "enum": ["user", "no-webgl", "slow", "error"] } } } } },
+        { "properties": { "name": { "const": "webgl_unavailable" }, "properties": { "type": "object", "additionalProperties": false, "properties": { "reason": { "enum": ["unsupported", "context-lost", "blocked"] } } } } }
+      ]
+    }
+  }
+}

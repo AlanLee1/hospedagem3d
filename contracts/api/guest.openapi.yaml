@@ -1,0 +1,713 @@
+openapi: 3.1.0
+info:
+  title: Resort 3D · API pública do hóspede (C3)
+  version: 0.1.0
+  summary: Dados públicos do resort, manifesto de cena e busca de disponibilidade.
+  description: |
+    Contrato C3 (rascunho F1, congela em 1.0.0 na F2). Dono: Agente de Backend.
+
+    Regras gerais:
+    - Erros no formato RFC 9457 (`application/problem+json`, schema `Problem`).
+    - Preços em **centavos inteiros** (`Money.amount`) + `currency` (ISO 4217). Nenhum preço é inventado:
+      se o motor de reservas falha, a API devolve o último preço em cache marcado `stale: true` ou um erro.
+    - Datas de estadia em ISO 8601 sem hora (`YYYY-MM-DD`), no fuso do resort.
+    - `Accept-Language` (`pt-BR`, `es`, `en`; padrão `pt-BR`) escolhe os textos; a resposta traz `Content-Language`.
+    - O tenant é resolvido pelo `slug` do caminho (e, no futuro, pelo host). Nunca pelo corpo.
+    - Rotas marcadas com `x-implementation-status: planned` estão no contrato, mas ainda não respondem (S3, S4, S6).
+
+    Cabeçalho de teste `X-Fake-Engine-Scenario`: aceito **somente** quando a API roda com
+    `FAKE_ENGINE_SCENARIOS=enabled` (perfil e2e). Em qualquer outro ambiente é ignorado.
+  license:
+    name: Proprietária
+    identifier: LicenseRef-Proprietary
+servers:
+  - url: http://localhost:3000
+    description: API local (npm run dev ou docker compose)
+tags:
+  - name: resorts
+    description: Dados públicos do resort e manifesto de cena
+  - name: availability
+    description: Disponibilidade e tarifas via motor de reservas
+  - name: handoff
+    description: Saída para o checkout do motor do hotel
+  - name: analytics
+    description: Eventos de uso (C9)
+  - name: health
+    description: Sondas de vida e prontidão (C8)
+
+paths:
+  /v1/resorts/{slug}:
+    get:
+      operationId: getPublicResort
+      tags: [resorts]
+      summary: Dados públicos do resort
+      description: Nome, local, tema (C1), idiomas, categorias, POIs, capacidades do motor e URL do manifesto de cena.
+      parameters:
+        - $ref: '#/components/parameters/Slug'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Resort encontrado.
+          headers:
+            Content-Language: { $ref: '#/components/headers/ContentLanguage' }
+            X-Request-Id: { $ref: '#/components/headers/RequestId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PublicResort' }
+              examples:
+                resortDemo: { $ref: '#/components/examples/PublicResortDemo' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        default: { $ref: '#/components/responses/UnexpectedError' }
+
+  /v1/resorts/{slug}/scene-manifest:
+    get:
+      operationId: getSceneManifest
+      tags: [resorts]
+      summary: Manifesto de cena (C5)
+      description: |
+        Liga nós do modelo 3D e formas da planta 2D às entidades do domínio. Versionado e cacheável:
+        responde `ETag` e aceita `If-None-Match` (304). O schema completo é
+        `contracts/scene/scene-manifest.schema.json`; o exemplo completo (120 quartos) é
+        `contracts/scene/examples/resort-demo.manifest.json`.
+      parameters:
+        - $ref: '#/components/parameters/Slug'
+        - name: If-None-Match
+          in: header
+          required: false
+          schema: { type: string }
+      responses:
+        '200':
+          description: Manifesto atual.
+          headers:
+            ETag: { schema: { type: string }, description: Hash do conteúdo. }
+            Cache-Control: { schema: { type: string }, description: 'public, max-age=300' }
+            X-Request-Id: { $ref: '#/components/headers/RequestId' }
+          content:
+            application/json:
+              schema: { $ref: '../scene/scene-manifest.schema.json' }
+        '304':
+          description: O manifesto não mudou desde o `ETag` informado.
+        '404': { $ref: '#/components/responses/NotFound' }
+        default: { $ref: '#/components/responses/UnexpectedError' }
+
+  /v1/resorts/{slug}/availability-search:
+    post:
+      operationId: searchAvailability
+      tags: [availability]
+      summary: Busca de disponibilidade e preço
+      description: |
+        Recebe uma `StaySearch` e devolve, por categoria, as ofertas por regime (preço por noite e total)
+        e, por quarto, se está disponível, se atende aos filtros e se pode ser escolhido como quarto exato.
+        O Frontend usa `rooms[].available` + `rooms[].matchesFilters` para acender ou esmaecer o mesmo
+        conjunto no 3D, na planta 2D e na lista.
+
+        Filtros: `near` considera um POI "perto" quando a caminhada é de até `nearThresholdMinutes`
+        minutos (devolvido na resposta). `priceRange` compara o menor preço por noite da categoria.
+        Limites: até 30 noites; 1 a 10 adultos; até 6 crianças com idade inteira de 0 a 17;
+        check-in não pode estar no passado (data do resort).
+      parameters:
+        - $ref: '#/components/parameters/Slug'
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - $ref: '#/components/parameters/FakeEngineScenario'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StaySearch' }
+            examples:
+                family: { $ref: '#/components/examples/StaySearchFamily' }
+      responses:
+        '200':
+          description: Resultado da busca. `stale` indica preço vindo do cache após falha do motor.
+          headers:
+            X-Request-Id: { $ref: '#/components/headers/RequestId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AvailabilitySearchResult' }
+              examples:
+                family: { $ref: '#/components/examples/AvailabilitySearchResultFamily' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '502': { $ref: '#/components/responses/BookingEngineInvalidResponse' }
+        '503': { $ref: '#/components/responses/BookingEngineUnavailable' }
+        '504': { $ref: '#/components/responses/BookingEngineTimeout' }
+        default: { $ref: '#/components/responses/UnexpectedError' }
+
+  /v1/resorts/{slug}/rooms/{roomId}:
+    get:
+      operationId: getRoomDetail
+      x-implementation-status: planned
+      tags: [resorts]
+      summary: Detalhe do quarto (S3)
+      parameters:
+        - $ref: '#/components/parameters/Slug'
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - name: roomId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Quarto encontrado.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RoomDetail' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        default: { $ref: '#/components/responses/UnexpectedError' }
+
+  /v1/resorts/{slug}/handoff:
+    post:
+      operationId: createCheckoutHandoff
+      x-implementation-status: planned
+      tags: [handoff]
+      summary: Gera o link de checkout no motor do hotel (S4)
+      parameters:
+        - $ref: '#/components/parameters/Slug'
+        - $ref: '#/components/parameters/FakeEngineScenario'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/HandoffRequest' }
+      responses:
+        '201':
+          description: Link criado.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CheckoutLink' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: A seleção não está mais disponível ou a política de quarto exato mudou.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '503': { $ref: '#/components/responses/BookingEngineUnavailable' }
+        default: { $ref: '#/components/responses/UnexpectedError' }
+
+  /v1/events:
+    post:
+      operationId: ingestAnalyticsEvents
+      x-implementation-status: planned
+      tags: [analytics]
+      summary: Ingestão de eventos em lote (C9, S6)
+      description: Corpo validado por `contracts/analytics/events.schema.json`. Sem dados pessoais.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../analytics/events.schema.json' }
+      responses:
+        '202': { description: Lote aceito. }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        default: { $ref: '#/components/responses/UnexpectedError' }
+
+  /health/live:
+    get:
+      operationId: getLiveness
+      tags: [health]
+      summary: O processo está de pé
+      responses:
+        '200':
+          description: Vivo.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+  /health/ready:
+    get:
+      operationId: getReadiness
+      tags: [health]
+      summary: Pronto para receber tráfego
+      responses:
+        '200':
+          description: Pronto.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+        '503':
+          description: Alguma dependência não está pronta.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+
+components:
+  parameters:
+    Slug:
+      name: slug
+      in: path
+      required: true
+      description: Identificador público do resort (também usado como subdomínio).
+      schema: { type: string, pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$', maxLength: 63 }
+      example: resort-demo
+    AcceptLanguage:
+      name: Accept-Language
+      in: header
+      required: false
+      schema: { type: string }
+      example: pt-BR
+    FakeEngineScenario:
+      name: X-Fake-Engine-Scenario
+      in: header
+      required: false
+      description: |
+        Só em teste (`FAKE_ENGINE_SCENARIOS=enabled`). Valores: `ok` (`normal`), `slow` (`lento`, 5 s),
+        `down` (`fora-do-ar`), `invalid` (`dados-invalidos`, preço ausente ou negativo), `sold-out` (`esgotado`).
+        Valor desconhecido com cenários habilitados responde 400.
+      schema:
+        type: string
+        enum: [ok, normal, slow, lento, down, fora-do-ar, invalid, dados-invalidos, sold-out, esgotado]
+
+  headers:
+    ContentLanguage:
+      description: Idioma dos textos da resposta.
+      schema: { type: string, enum: [pt-BR, es, en] }
+    RequestId:
+      description: Identificador de rastreio da requisição (o mesmo `traceId` dos logs e do Problem Details).
+      schema: { type: string }
+
+  responses:
+    NotFound:
+      description: Recurso não encontrado (inclui resort de outro tenant ou inativo).
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          example:
+            type: urn:resort3d:problem:not-found
+            title: Recurso não encontrado
+            status: 404
+            detail: Resort "nao-existe" não encontrado.
+            instance: /v1/resorts/nao-existe
+            traceId: 2f6c0d8e9b1a4c3d
+    ValidationError:
+      description: Requisição inválida. `errors` aponta cada campo.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          example:
+            type: urn:resort3d:problem:validation
+            title: Requisição inválida
+            status: 400
+            detail: A busca tem 2 erros.
+            instance: /v1/resorts/resort-demo/availability-search
+            traceId: 2f6c0d8e9b1a4c3d
+            errors:
+              - pointer: /occupancy/childrenAges/0
+                code: CHILD_AGE_OUT_OF_RANGE
+                message: A idade da criança deve ser um inteiro de 0 a 17.
+              - pointer: /checkOut
+                code: CHECKOUT_NOT_AFTER_CHECKIN
+                message: O check-out deve ser depois do check-in.
+    BookingEngineUnavailable:
+      description: O motor de reservas falhou e não há preço em cache. Nenhum preço é inventado.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          example:
+            type: urn:resort3d:problem:booking-engine-unavailable
+            title: Motor de reservas indisponível
+            status: 503
+            detail: Não foi possível consultar preços agora. Tente novamente em instantes.
+            instance: /v1/resorts/resort-demo/availability-search
+            traceId: 2f6c0d8e9b1a4c3d
+    BookingEngineTimeout:
+      description: O motor de reservas não respondeu no tempo limite e não há preço em cache.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    BookingEngineInvalidResponse:
+      description: 'O motor respondeu com dados inválidos (preço ausente ou negativo) e não há preço em cache.'
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    UnexpectedError:
+      description: Erro inesperado.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+
+  schemas:
+    Problem:
+      type: object
+      description: RFC 9457 Problem Details.
+      required: [type, title, status]
+      properties:
+        type: { type: string, format: uri, description: 'URN `urn:resort3d:problem:<código>`.' }
+        title: { type: string }
+        status: { type: integer, minimum: 400, maximum: 599 }
+        detail: { type: string }
+        instance: { type: string }
+        traceId: { type: string }
+        errors:
+          type: array
+          items:
+            type: object
+            required: [pointer, code, message]
+            properties:
+              pointer: { type: string, description: JSON Pointer (RFC 6901) para o campo do corpo. }
+              code: { type: string }
+              message: { type: string }
+
+    Health:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [ok, error] }
+        checks:
+          type: object
+          additionalProperties:
+            type: object
+            required: [status]
+            properties:
+              status: { type: string, enum: [ok, error] }
+              detail: { type: string }
+
+    LanguageTag:
+      type: string
+      enum: [pt-BR, es, en]
+
+    Money:
+      type: object
+      additionalProperties: false
+      required: [amount, currency]
+      properties:
+        amount: { type: integer, minimum: 0, description: Valor em centavos (unidade menor da moeda). }
+        currency: { type: string, pattern: '^[A-Z]{3}$', example: BRL }
+
+    BoardType:
+      type: string
+      description: Regime de alimentação.
+      enum: [room-only, breakfast, half-board, full-board, all-inclusive]
+
+    ViewType:
+      type: string
+      enum: [lake, pool, garden, forest]
+
+    Occupancy:
+      type: object
+      additionalProperties: false
+      required: [adults]
+      properties:
+        adults: { type: integer, minimum: 1, maximum: 10 }
+        childrenAges:
+          type: array
+          maxItems: 6
+          default: []
+          items: { type: integer, minimum: 0, maximum: 17 }
+
+    StayFilters:
+      type: object
+      additionalProperties: false
+      properties:
+        categoryIds: { type: array, items: { type: string, format: uuid }, uniqueItems: true }
+        views: { type: array, items: { $ref: '#/components/schemas/ViewType' }, uniqueItems: true }
+        near: { type: array, items: { type: string, description: Id de POI do manifesto. }, uniqueItems: true }
+        boardTypes: { type: array, items: { $ref: '#/components/schemas/BoardType' }, uniqueItems: true }
+        accessible: { type: boolean, description: true = só quartos acessíveis; false ou ausente = sem filtro. }
+        petFriendly: { type: boolean, description: true = só pet friendly; false ou ausente = sem filtro. }
+        floors: { type: array, items: { type: integer, minimum: 0 }, uniqueItems: true, description: 'Níveis de andar (1 = térreo).' }
+        priceRange:
+          type: object
+          additionalProperties: false
+          properties:
+            min: { type: integer, minimum: 0, description: Centavos por noite. }
+            max: { type: integer, minimum: 0, description: Centavos por noite. }
+
+    StaySearch:
+      type: object
+      additionalProperties: false
+      required: [checkIn, checkOut, occupancy]
+      properties:
+        checkIn: { type: string, format: date }
+        checkOut: { type: string, format: date }
+        occupancy: { $ref: '#/components/schemas/Occupancy' }
+        filters: { $ref: '#/components/schemas/StayFilters' }
+
+    BoardOffer:
+      type: object
+      additionalProperties: false
+      required: [boardType, nightlyFrom, total]
+      properties:
+        boardType: { $ref: '#/components/schemas/BoardType' }
+        nightlyFrom: { $ref: '#/components/schemas/Money', description: Menor preço por noite da estadia. }
+        nightlyAverage: { $ref: '#/components/schemas/Money', description: Total dividido pelas noites (arredondado para baixo). }
+        total: { $ref: '#/components/schemas/Money', description: Total da estadia para a ocupação informada. }
+
+    CategoryAvailability:
+      type: object
+      additionalProperties: false
+      required: [categoryId, available, availableRooms, matchingRooms, offers, fromNightly, fromTotal]
+      properties:
+        categoryId: { type: string, format: uuid }
+        available: { type: boolean, description: Há ao menos um quarto livre que acomoda a ocupação. }
+        availableRooms: { type: integer, minimum: 0 }
+        matchingRooms: { type: integer, minimum: 0, description: Quartos livres que também atendem aos filtros. }
+        offers:
+          type: array
+          items: { $ref: '#/components/schemas/BoardOffer' }
+        fromNightly:
+          oneOf:
+            - $ref: '#/components/schemas/Money'
+            - type: 'null'
+          description: '"A partir de" por noite (menor oferta). null quando indisponível.'
+        fromTotal:
+          oneOf:
+            - $ref: '#/components/schemas/Money'
+            - type: 'null'
+        unavailableReason:
+          type: string
+          enum: [sold-out, occupancy-exceeded]
+
+    RoomAvailability:
+      type: object
+      additionalProperties: false
+      required: [roomId, number, categoryId, available, matchesFilters, exactRoomSelectable]
+      properties:
+        roomId: { type: string, format: uuid }
+        number: { type: string }
+        categoryId: { type: string, format: uuid }
+        available: { type: boolean, description: Livre em todas as noites e a categoria acomoda a ocupação. }
+        matchesFilters: { type: boolean }
+        exactRoomSelectable: { type: boolean, description: 'available + política de quarto exato ativa + motor com exactRoomSupported.' }
+
+    AvailabilitySearchResult:
+      type: object
+      additionalProperties: false
+      required: [resortId, checkIn, checkOut, nights, occupancy, currency, stale, quotedAt, nearThresholdMinutes, categories, rooms]
+      properties:
+        resortId: { type: string, format: uuid }
+        checkIn: { type: string, format: date }
+        checkOut: { type: string, format: date }
+        nights: { type: integer, minimum: 1 }
+        occupancy: { $ref: '#/components/schemas/Occupancy' }
+        currency: { type: string, pattern: '^[A-Z]{3}$' }
+        stale: { type: boolean, description: true = motor falhou e o preço veio do último cache válido. }
+        quotedAt: { type: string, format: date-time, description: Quando o motor cotou estes preços. }
+        nearThresholdMinutes: { type: integer, minimum: 1 }
+        exactRoomPolicy: { $ref: '#/components/schemas/ExactRoomPolicy' }
+        categories:
+          type: array
+          items: { $ref: '#/components/schemas/CategoryAvailability' }
+        rooms:
+          type: array
+          items: { $ref: '#/components/schemas/RoomAvailability' }
+
+    ExactRoomPolicy:
+      type: object
+      additionalProperties: false
+      required: [active]
+      properties:
+        active: { type: boolean }
+        fee:
+          oneOf:
+            - $ref: '#/components/schemas/Money'
+            - type: 'null'
+          description: Taxa por estadia para escolher o quarto exato.
+
+    BookingEngineCapabilities:
+      type: object
+      additionalProperties: false
+      required: [exactRoomSupported, childAgesSupported, boardTypesSupported]
+      properties:
+        exactRoomSupported: { type: boolean }
+        childAgesSupported: { type: boolean }
+        boardTypesSupported: { type: boolean }
+
+    TenantTheme:
+      description: Tema do tenant no formato C1 (`contracts/design-tokens/tenant-theme.schema.json`), sem cores efetivas; o Frontend aplica o fallback de contraste.
+      $ref: '../design-tokens/tenant-theme.schema.json'
+
+    RoomCategory:
+      type: object
+      additionalProperties: false
+      required: [id, code, name, description, areaM2, view, maxAdults, maxChildren, maxGuests, boardTypes, accessible]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string, description: Código legível e estável (ex. luxo-vista-lago). }
+        name: { type: string }
+        description: { type: string }
+        areaM2: { type: number, exclusiveMinimum: 0 }
+        view: { $ref: '#/components/schemas/ViewType' }
+        maxAdults: { type: integer, minimum: 1 }
+        maxChildren: { type: integer, minimum: 0 }
+        maxGuests: { type: integer, minimum: 1 }
+        boardTypes: { type: array, items: { $ref: '#/components/schemas/BoardType' } }
+        accessible: { type: boolean }
+
+    PointOfInterestSummary:
+      type: object
+      additionalProperties: false
+      required: [id, type, label]
+      properties:
+        id: { type: string }
+        type: { type: string }
+        label: { type: string }
+
+    PublicResort:
+      type: object
+      additionalProperties: false
+      required: [id, slug, name, location, timezone, defaultLanguage, languages, currency, theme, sceneManifest, categories, pois, bookingEngine, exactRoomPolicy]
+      properties:
+        id: { type: string, format: uuid }
+        slug: { type: string }
+        name: { type: string }
+        location:
+          type: object
+          additionalProperties: false
+          required: [city, state, country]
+          properties:
+            city: { type: string }
+            state: { type: string }
+            country: { type: string, pattern: '^[A-Z]{2}$' }
+        timezone: { type: string, example: America/Sao_Paulo }
+        defaultLanguage: { $ref: '#/components/schemas/LanguageTag' }
+        languages: { type: array, items: { $ref: '#/components/schemas/LanguageTag' } }
+        currency: { type: string, pattern: '^[A-Z]{3}$' }
+        theme: { $ref: '#/components/schemas/TenantTheme' }
+        sceneManifest:
+          type: object
+          additionalProperties: false
+          required: [url, schemaVersion, etag]
+          properties:
+            url: { type: string, description: Caminho da rota do manifesto. }
+            schemaVersion: { type: string }
+            etag: { type: string }
+        categories: { type: array, items: { $ref: '#/components/schemas/RoomCategory' } }
+        pois: { type: array, items: { $ref: '#/components/schemas/PointOfInterestSummary' } }
+        bookingEngine: { $ref: '#/components/schemas/BookingEngineCapabilities' }
+        exactRoomPolicy: { $ref: '#/components/schemas/ExactRoomPolicy' }
+
+    RoomDetail:
+      type: object
+      required: [roomId, number, categoryId, floorLevel, buildingId, view, walkingMinutes]
+      properties:
+        roomId: { type: string, format: uuid }
+        number: { type: string }
+        categoryId: { type: string, format: uuid }
+        buildingId: { type: string }
+        floorLevel: { type: integer }
+        view: { $ref: '#/components/schemas/ViewType' }
+        areaM2: { type: number }
+        accessible: { type: boolean }
+        petFriendly: { type: boolean }
+        photos: { type: array, items: { type: object, required: [url, alt], properties: { url: { type: string }, alt: { type: string } } } }
+        tourUrl: { type: [string, 'null'] }
+        walkingMinutes: { type: object, additionalProperties: { type: integer, minimum: 0 } }
+
+    Selection:
+      type: object
+      additionalProperties: false
+      required: [categoryId, boardType]
+      properties:
+        categoryId: { type: string, format: uuid }
+        boardType: { $ref: '#/components/schemas/BoardType' }
+        roomId: { type: string, format: uuid, description: Só com quarto exato (política ativa e motor com suporte). }
+
+    HandoffRequest:
+      type: object
+      additionalProperties: false
+      required: [selection, search]
+      properties:
+        selection: { $ref: '#/components/schemas/Selection' }
+        search: { $ref: '#/components/schemas/StaySearch' }
+
+    CheckoutLink:
+      type: object
+      additionalProperties: false
+      required: [checkoutUrl, expiresAt]
+      properties:
+        checkoutUrl: { type: string, format: uri }
+        expiresAt: { type: string, format: date-time }
+
+  examples:
+    StaySearchFamily:
+      summary: 2 adultos + crianças de 4 e 9 anos, perto do parque aquático
+      value:
+        checkIn: '2027-01-10'
+        checkOut: '2027-01-14'
+        occupancy: { adults: 2, childrenAges: [4, 9] }
+        filters:
+          views: [lake, pool]
+          near: [water-park]
+          boardTypes: [all-inclusive]
+          priceRange: { min: 0, max: 250000 }
+    AvailabilitySearchResultFamily:
+      summary: Resultado resumido (2 categorias, 2 quartos)
+      value:
+        resortId: 3c1f0a52-8b7e-5d0a-9f4e-2a6b1c7d8e90
+        checkIn: '2027-01-10'
+        checkOut: '2027-01-14'
+        nights: 4
+        occupancy: { adults: 2, childrenAges: [4, 9] }
+        currency: BRL
+        stale: false
+        quotedAt: '2026-12-07T22:00:00.000Z'
+        nearThresholdMinutes: 3
+        exactRoomPolicy: { active: true, fee: { amount: 15000, currency: BRL } }
+        categories:
+          - categoryId: 0b8e8f43-1d6e-5c1a-8a37-6f0f7a2f1c11
+            available: true
+            availableRooms: 5
+            matchingRooms: 2
+            fromNightly: { amount: 186000, currency: BRL }
+            fromTotal: { amount: 768000, currency: BRL }
+            offers:
+              - boardType: all-inclusive
+                nightlyFrom: { amount: 186000, currency: BRL }
+                nightlyAverage: { amount: 192000, currency: BRL }
+                total: { amount: 768000, currency: BRL }
+          - categoryId: 7d3c1e2a-4b5f-5a6e-8c9d-0e1f2a3b4c5d
+            available: false
+            availableRooms: 0
+            matchingRooms: 0
+            fromNightly: null
+            fromTotal: null
+            offers: []
+            unavailableReason: sold-out
+        rooms:
+          - roomId: 9a8b7c6d-5e4f-5a3b-8c2d-1e0f9a8b7c6d
+            number: A-214
+            categoryId: 0b8e8f43-1d6e-5c1a-8a37-6f0f7a2f1c11
+            available: true
+            matchesFilters: true
+            exactRoomSelectable: true
+          - roomId: 1a2b3c4d-5e6f-5a7b-8c9d-0e1f2a3b4c5d
+            number: A-215
+            categoryId: 0b8e8f43-1d6e-5c1a-8a37-6f0f7a2f1c11
+            available: false
+            matchesFilters: true
+            exactRoomSelectable: false
+    PublicResortDemo:
+      summary: Resort Demo (resumido)
+      value:
+        id: 3c1f0a52-8b7e-5d0a-9f4e-2a6b1c7d8e90
+        slug: resort-demo
+        name: Resort Demo
+        location: { city: Foz do Iguaçu, state: PR, country: BR }
+        timezone: America/Sao_Paulo
+        defaultLanguage: pt-BR
+        languages: [pt-BR, es, en]
+        currency: BRL
+        theme:
+          tenantId: 00000000-0000-4000-8000-000000000001
+          version: 1
+          brand: { primary: '#0E3B2E', accent: '#C8662B' }
+          font: { display: Fraunces, body: Manrope }
+          logo: { url: 'http://resort-demo.localhost/assets/logo.svg', alt: Resort Demo }
+          radius: { scale: 1 }
+        sceneManifest: { url: /v1/resorts/resort-demo/scene-manifest, schemaVersion: 0.1.0, etag: '"5f1c0e2a"' }
+        categories:
+          - id: 0b8e8f43-1d6e-5c1a-8a37-6f0f7a2f1c11
+            code: luxo-vista-lago
+            name: Luxo Vista Lago
+            description: Quarto amplo com varanda voltada para o lago.
+            areaM2: 38
+            view: lake
+            maxAdults: 3
+            maxChildren: 2
+            maxGuests: 4
+            boardTypes: [breakfast, half-board, all-inclusive]
+            accessible: false
+        pois:
+          - { id: water-park, type: water-park, label: Parque aquático }
+        bookingEngine: { exactRoomSupported: true, childAgesSupported: true, boardTypesSupported: true }
+        exactRoomPolicy: { active: true, fee: { amount: 15000, currency: BRL } }

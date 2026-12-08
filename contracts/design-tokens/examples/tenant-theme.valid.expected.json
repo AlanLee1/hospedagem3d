@@ -1,0 +1,34 @@
+{
+  "file": "tenant-theme.valid.json",
+  "schemaValid": true,
+  "schemaErrors": [],
+  "input": {
+    "primary": "#0E3B2E",
+    "accent": "#C8662B"
+  },
+  "contrastInput": {
+    "primaryVsWhite": 12.47,
+    "primaryOnSurfaceBase": 10.89,
+    "accentVsWhite": 3.89
+  },
+  "effective": {
+    "color.brand.primary": "#0E3B2E",
+    "color.action.primary": "#0E3B2E",
+    "color.brand.accent": "#C8662B",
+    "color.action.cta": "#A9521F",
+    "color.action.cta-hover": "#8E4318"
+  },
+  "contrastEffective": {
+    "primaryVsWhite": 12.47,
+    "primaryOnSurfaceBase": 10.89,
+    "ctaVsWhite": 5.36,
+    "ctaHoverVsWhite": 7.07
+  },
+  "steps": {
+    "primary": 0,
+    "cta": 0
+  },
+  "ctaSource": "token base color.action.cta",
+  "status": "ok",
+  "warnings": []
+}

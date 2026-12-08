@@ -1,0 +1,9 @@
+extends:
+  - recommended
+rules:
+  info-license-strict: off
+  operation-4xx-response: error
+  no-server-example.com: off
+  security-defined: off
+  # C9 usa allOf + oneOf + unevaluatedProperties de propósito (um schema por nome de evento).
+  no-illogical-composition-keywords: off

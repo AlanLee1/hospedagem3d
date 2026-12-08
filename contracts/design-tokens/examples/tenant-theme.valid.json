@@ -1,0 +1,8 @@
+{
+  "tenantId": "00000000-0000-4000-8000-000000000001",
+  "version": 1,
+  "brand": { "primary": "#0E3B2E", "accent": "#C8662B" },
+  "font": { "display": "Fraunces", "body": "Manrope" },
+  "logo": { "url": "http://resort-demo.localhost/assets/logo.svg", "alt": "Resort Demo" },
+  "radius": { "scale": 1 }
+}

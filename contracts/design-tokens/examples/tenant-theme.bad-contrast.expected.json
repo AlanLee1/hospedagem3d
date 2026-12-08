@@ -1,0 +1,45 @@
+{
+  "file": "tenant-theme.bad-contrast.json",
+  "schemaValid": true,
+  "schemaErrors": [],
+  "input": {
+    "primary": "#7FD1B9",
+    "accent": "#E9B949"
+  },
+  "contrastInput": {
+    "primaryVsWhite": 1.79,
+    "primaryOnSurfaceBase": 1.56,
+    "accentVsWhite": 1.82
+  },
+  "effective": {
+    "color.brand.primary": "#227A64",
+    "color.action.primary": "#227A64",
+    "color.brand.accent": "#E9B949",
+    "color.action.cta": "#95710F",
+    "color.action.cta-hover": "#806009"
+  },
+  "contrastEffective": {
+    "primaryVsWhite": 5.2,
+    "primaryOnSurfaceBase": 4.54,
+    "ctaVsWhite": 4.51,
+    "ctaHoverVsWhite": 5.84
+  },
+  "steps": {
+    "primary": 14,
+    "cta": 12
+  },
+  "ctaSource": "derivado de brand.accent",
+  "status": "fallback-applied",
+  "warnings": [
+    {
+      "code": "THEME_PRIMARY_CONTRAST",
+      "field": "brand.primary",
+      "message": "A cor principal #7FD1B9 tem contraste 1.79:1 com texto branco e 1.56:1 sobre o fundo. Usaremos #227A64 (5.2:1 e 4.54:1)."
+    },
+    {
+      "code": "THEME_ACCENT_CONTRAST",
+      "field": "brand.accent",
+      "message": "A cor de destaque #E9B949 tem contraste 1.82:1 com texto branco. Os botões de ação usarão #95710F (4.51:1). A cor original segue em ilustrações."
+    }
+  ]
+}

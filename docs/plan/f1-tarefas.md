@@ -57,3 +57,11 @@ Quem precisa de algo fora da sua pasta abre pedido ao Orquestrador no relatório
 - Critérios de aceite: estratégia cobre todas as metas transversais com o método de medição; teste de fumaça roda localmente e falha quando a rota quebra (quebra proposital demonstrada).
 - Fora de escopo: e2e das fatias S2+.
 - Dependências: estratégia sem dependências; teste de fumaça depende de F1-FE.
+
+---
+
+## Adendo (pedidos do QA, estrategia.md seção 11)
+- **Frontend (F1-FE):** marcas de performance `r3d:plan2d-interactive`, `r3d:scene-requested`, `r3d:scene-ready` (User Timing); amostrador de quadros com `?perf=1`; padrão de `data-testid` da estratégia.
+- **DevOps (F1-OPS):** jobs de Lighthouse CI, k6, teste de reinício, gitleaks e Trivy, com artefatos publicados.
+- **Backend (F1-BE):** IDs estáveis, `X-Fake-Engine-Scenario` com `FAKE_ENGINE_SCENARIOS=enabled`, preço determinístico (repassado durante a execução).
+- **Frontend (F1-FE), do Design:** pedido de mudança no C6: zoom limitado e callback `onProgress` em `load()`; revisão de viabilidade de `docs/design/components.md`.
