@@ -10,7 +10,7 @@ Idiomas da UI: pt-BR, es, en. Moeda: BRL.
 
 ## Layout do workspace
 
-O Git fica em `app/` (este diretório). A pasta irmã `../design/` (fora do Git) guarda o canvas do Claude Design, o arquivo FigCraft, os geradores Python das telas e os tokens de origem; ver `../design/README.md`.
+O Git fica em `app/` (este diretório), com remoto `AlanLee1/hospedagem3d` no GitHub (branch `main`). Faça `git pull --rebase` antes de commitar; outros agentes trabalham no mesmo repositório. A pasta irmã `../design/` (fora do Git) guarda o canvas do Claude Design, o arquivo FigCraft, os geradores Python das telas e os tokens de origem; ver `../design/README.md`.
 
 ```
 app/
@@ -24,7 +24,10 @@ app/
     ui/             Design system: tokens C1 como CSS vars, tema do tenant com fallback de contraste, componentes C2
     i18n/           Mensagens pt-BR/es/en geradas de docs/design/i18n-s1.md + formatação Intl
     tooling/        tsconfig base e ESLint compartilhados do front (inclui a regra "sem three fora de scene")
-  tests/e2e/        Suíte Playwright do QA (fluxos S1–S7, axe); em construção, ainda fora do Git
+  tests/e2e/        Suíte Playwright do QA (fluxos S1–S7, axe)
+  infra/            Proxy Caddy, nginx do guest-web, scripts do compose, Lighthouse, Trivy, preparo da Vercel
+  .github/          CI no GitHub Actions (verify, segurança, imagens, GHCR, Pages)
+  compose.yaml      Stack local completa (ADR-0004)
   contracts/        Contratos versionados entre agentes (fonte única de tipos)
   docs/             Plano, ADRs, prompts dos agentes, design (C2), pareceres de QA e revisões
 ```
@@ -38,10 +41,22 @@ Node ≥ 22 (o PC de desenvolvimento roda Node 26 / npm 11). Rodar da raiz `app/
 ```powershell
 npm install
 npm run build        # todos os workspaces
-npm test             # todos os workspaces (vitest; e2e só se rodado no workspace dele)
+npm test             # apps e packages (vitest); e2e fica em npm run test:e2e
 npm run lint         # ESLint + Redocly + dependency-cruiser (na API)
 npm run typecheck
+npm run contracts:check  # manifestos do seed, arquitetura, drift do api-client, contraste C1 (precisa de Python)
+npm run test:e2e     # suíte Playwright do QA (E2E_BASE_URL aponta para o compose ou outro alvo)
 ```
+
+Stack completa local com docker compose (Docker Engine no WSL2; detalhes em `README.md`):
+
+```powershell
+npm run env:init     # cria .env a partir de .env.example
+npm run up           # ou make up: proxy Caddy, guest-web, api, migrate, db, cache, storage
+npm run down
+```
+
+Com o compose de pé: app em `http://localhost:8080/resort-demo`, tenant por subdomínio em `http://resort-demo.localhost:8080/`, API em `http://localhost:8080/v1/...`. Perfis extras: `observability` (Grafana LGTM), `mail` (Mailpit), `e2e`.
 
 Por workspace, use `-w <caminho ou nome>`:
 
@@ -62,22 +77,21 @@ Por workspace, use `-w <caminho ou nome>`:
 
 Um teste só: `npx vitest run <caminho-do-arquivo>` dentro do workspace, ou `npm test -w apps/api -- <filtro>`.
 
-Variáveis de ambiente da API e do guest estão nos READMEs de cada app (`apps/api/README.md`, `apps/guest/README.md`). A API lê só variáveis de ambiente; health em `GET /health/live` e `/health/ready`; logs em JSON no stdout com `traceId` e `tenantId`.
+Variáveis de ambiente: contrato de runtime C8 em `contracts/runtime.md` e `.env.example`; detalhes da API e do guest nos READMEs de cada app. A API lê só variáveis de ambiente; health em `GET /health/live` e `/health/ready`; logs em JSON no stdout com `traceId` e `tenantId`.
 
 ### O que ainda não existe
 
-- **Sem `compose.yaml` ainda** (tarefa F1-OPS). No PC, o Docker Engine roda dentro do WSL2 (`wsl -d Ubuntu-24.04 -- docker compose ...`).
-- **Sem banco ainda:** todos os adaptadores de saída são em memória (`adapters/out/memory`, `InMemoryAvailabilityCache`). RLS com `tenant_id` (ADR-0003) entra com o adaptador Postgres.
-- **Sem CI e sem remoto no GitHub:** o repositório é Git local; criar repositório e dar push só com OK do Alan.
+- **A API ainda não usa o banco:** o compose já sobe Postgres, Redis e S3, mas todos os adaptadores de saída são em memória (`adapters/out/memory`, `InMemoryAvailabilityCache`) e o seed vive na memória da API. RLS com `tenant_id` (ADR-0003) entra com o adaptador Postgres.
+- **API na Vercel:** o entrypoint serverless ainda não existe; o pedido ao Backend está em `infra/vercel/README.md`. O app do hóspede já tem `vercel.json` pronto.
 - **Contas da Vercel e do provedor de Postgres não configuradas.** Nenhum agente cria conta, projeto ou chave sem pedido do Alan.
 - **Motor de reservas real:** só `FakeBookingEngine` (determinístico, cenários `ok|slow|down|invalid|sold-out`).
-- **Painel do gestor (admin-web), widget (C10) e C8 (`contracts/runtime.md`)** ainda não foram criados.
+- **Painel do gestor (admin-web) e widget (C10)** ainda não foram criados.
 
 ### Ambientes e hospedagem (ADR-0004 + ADR-0006)
 
 | Ambiente | Onde | Banco / storage / cache |
 |---|---|---|
-| Desenvolvimento | `docker compose` local | Postgres 17, MinIO, Redis em containers |
+| Desenvolvimento | `docker compose` local | Postgres 17, Redis 7 e S3 local (RustFS) em containers |
 | Teste | GitHub (Actions, GHCR; Pages com a demo estática + MSW) | o mesmo compose no runner |
 | Produção (alvo, decisão do Alan em 2026-12-08) | **Vercel** (plano gratuito): front estático + API NestJS em Vercel Functions | **PostgreSQL** gerenciado padrão (provedor a definir, via pooler em modo transação) e storage S3; cache em Redis HTTP serverless ou tabela no Postgres, a decidir |
 
@@ -144,7 +158,7 @@ Mapa completo e processo de mudança em `docs/prompts/06-contratos.md`. Contract
 | C5 | Manifesto de cena (3D + planta 2D ↔ domínio) | `contracts/scene/scene-manifest.schema.json` + `examples/` |
 | C6 | Porta `SceneController` | `contracts/scene/scene-controller.ts` |
 | C7 | Porta `BookingEngineGateway` | `apps/api/src/shared/booking-engine/booking-engine.gateway.ts` |
-| C8 | Runtime (env, health, logs, build) | `contracts/runtime.md` (ainda não criado) |
+| C8 | Runtime (env, health, logs, build) | `contracts/runtime.md` + `.env.example` |
 | C9 | Eventos de analytics (sem PII) | `contracts/analytics/events.schema.json` |
 | C10 | Embed do widget | `contracts/embed.md` (ainda não criado) |
 | C11 | Parecer de qualidade do QA | `docs/qa/<ID-da-tarefa>.md` |

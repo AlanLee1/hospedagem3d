@@ -18,7 +18,7 @@ O Alan definiu `{{HOSPEDAGEM_FINAL}}`: frontend e API na Vercel (plano gratuito)
   - tempo de resposta dentro do limite de execução do plano gratuito; nada de jobs longos na API (otimização de modelos 3D fica em job separado ou local);
   - o container Docker da API continua existindo para dev, CI e como plano B de hospedagem.
 - **Banco:** PostgreSQL 17, opção 2. Local: Postgres no compose. Produção: Postgres gerenciado, provedor a escolher quando configurarmos as contas, acessado por `DATABASE_URL` através de um pooler em modo transação (funções serverless abrem muitas conexões curtas). Só SQL padrão e migrações versionadas no repositório; nada de SDK ou recurso proprietário de provedor. RLS (ADR-0003) com `app.tenant_id` definido por transação.
-- **Armazenamento de assets:** serviço compatível com S3, provedor a definir; local continua MinIO. Mesma porta `ObjectStorage`.
+- **Armazenamento de assets:** serviço compatível com S3, provedor a definir; local é S3 local (RustFS no compose; imagem trocável por `STORAGE_IMAGE`). Mesma porta `ObjectStorage`.
 - **Cache de disponibilidade:** porta `AvailabilityCache` com Redis no dev; em produção, Redis HTTP compatível com serverless (ex.: Upstash, plano gratuito) ou cache em tabela no Postgres. Decisão final quando configurarmos as contas.
 - **Auth do painel:** OIDC do C4, provedor a decidir em S5.
 - **Configuração:** só variáveis de ambiente (`DATABASE_URL`, `STORAGE_*`, `CACHE_URL`…), já previstas no C8.
