@@ -331,3 +331,4 @@ IDs: defeito `<ID-da-tarefa>-D<nn>` (ex.: `F1-BE-D03`); cenário de dados `DS-<n
 ## Changelog
 
 - v0 · 2026-12-07 · Primeira versão (F1-QA, parte 1).
+- v0.1 · 2026-12-08 · F1-QA, parte 2: workspace `tests/e2e` (Playwright 1.65, `@axe-core/playwright`) com os projetos `android-mid`, `desktop-chrome` e `sem-webgl`; fumaça de S1 em `specs/s1-smoke.spec.ts`. Desvio da 4.2: contra o mock do build estático as datas são fixas (2027-01-10 a 14), porque o mock só responde às buscas gravadas; datas relativas voltam quando a suíte rodar contra uma API em pé (`E2E_BASE_URL`). Mudança de hospedagem para Vercel + Supabase (CLAUDE.md, 2026-12-08) pendente de revisão nas seções 6 e 7 ("oficial no CI contra o compose").
