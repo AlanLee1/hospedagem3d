@@ -1,0 +1,79 @@
+import { useRef, type KeyboardEvent } from 'react';
+import type { ViewMode } from '@resort3d/domain';
+import { useI18n } from '../../app/i18n';
+
+export type ThreeStatus = { phase: 'idle' } | { phase: 'loading'; percent: number | null } | { phase: 'ready' } | { phase: 'error' };
+
+/** C2 ViewModeSwitch: radiogroup; 3D shows progress while loading and is aria-disabled without WebGL. */
+export function ViewModeSwitch(props: {
+  value: ViewMode;
+  onChange: (v: ViewMode) => void;
+  threeDAvailable: boolean;
+  threeStatus: ThreeStatus;
+  onCancel3d: () => void;
+}) {
+  const { t } = useI18n();
+  const group = useRef<HTMLDivElement>(null);
+  const modes: ViewMode[] = ['plan', '3d', 'list'];
+  const label = (m: ViewMode) => {
+    if (m === '3d' && props.threeStatus.phase === 'loading') return t('view.3dLoading', { percent: props.threeStatus.percent ?? 0 });
+    return t(m === 'plan' ? 'view.plan' : m === '3d' ? 'view.3d' : 'view.list');
+  };
+  const choose = (m: ViewMode) => {
+    if (m === '3d' && !props.threeDAvailable) return;
+    props.onChange(m);
+  };
+  const onKey = (e: KeyboardEvent) => {
+    const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    let i = modes.indexOf(props.value);
+    do i = (i + d + modes.length) % modes.length;
+    while (modes[i] === '3d' && !props.threeDAvailable);
+    choose(modes[i]!);
+    group.current?.querySelectorAll<HTMLElement>('[role="radio"]')[i]?.focus();
+  };
+  return (
+    <div className="r3d-viewswitch-wrap">
+      <div ref={group} role="radiogroup" aria-label={t('view.label')} className="r3d-viewswitch" onKeyDown={onKey}>
+        {modes.map((m) => {
+          const disabled = m === '3d' && !props.threeDAvailable;
+          const checked = props.value === m;
+          return (
+            <button
+              key={m}
+              type="button"
+              role="radio"
+              aria-checked={checked}
+              aria-disabled={disabled || undefined}
+              aria-describedby={disabled ? 'r3d-no-webgl-short' : undefined}
+              aria-busy={m === '3d' && props.threeStatus.phase === 'loading' ? true : undefined}
+              tabIndex={checked ? 0 : -1}
+              className="r3d-viewswitch__option"
+              onClick={() => choose(m)}
+            >
+              {disabled ? <span aria-hidden="true">× </span> : null}
+              {label(m)}
+            </button>
+          );
+        })}
+      </div>
+      {!props.threeDAvailable ? <span id="r3d-no-webgl-short" className="r3d-sr-only">{t('state.noWebgl.short')}</span> : null}
+      {props.threeStatus.phase === 'loading' ? (
+        <>
+          <div
+            className="r3d-progress"
+            role="progressbar"
+            aria-label={label('3d')}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            {...(props.threeStatus.percent === null ? {} : { 'aria-valuenow': props.threeStatus.percent })}
+          >
+            <span style={{ width: `${props.threeStatus.percent ?? 30}%` }} />
+          </div>
+          <button type="button" className="r3d-btn r3d-btn--link r3d-btn--sm" onClick={props.onCancel3d}>{t('view.3dCancel')}</button>
+        </>
+      ) : null}
+    </div>
+  );
+}

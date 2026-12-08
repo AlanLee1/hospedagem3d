@@ -1,0 +1,4 @@
+{
+  "extends": "@resort3d/tooling/tsconfig.base.json",
+  "include": ["src", "test", "*.ts"]
+}

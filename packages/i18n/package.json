@@ -1,0 +1,27 @@
+{
+  "name": "@resort3d/i18n",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mensagens pt-BR, es, en (geradas de docs/design/i18n-s1.md) e formatação de moeda/datas com Intl.",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "generate": "node scripts/generate-messages.mjs",
+    "generate:check": "node scripts/generate-messages.mjs --check",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "npm run generate:check && vitest run --coverage",
+    "build": "npm run generate:check && tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@resort3d/api-client": "*",
+    "intl-messageformat": "^12.2.1"
+  },
+  "devDependencies": {
+    "@resort3d/tooling": "*",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.16.0",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

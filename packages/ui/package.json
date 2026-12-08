@@ -1,0 +1,36 @@
+{
+  "name": "@resort3d/ui",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Design system do hóspede: tokens C1 como CSS custom properties, tema do tenant com o fallback de contraste do C1 e componentes base de C2.",
+  "type": "module",
+  "exports": { ".": "./src/index.ts", "./styles.css": "./src/styles.css" },
+  "sideEffects": ["*.css"],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run --coverage",
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@resort3d/api-client": "*",
+    "@resort3d/i18n": "*"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@resort3d/tooling": "*",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/dom": "^10.4.2",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.16.0",
+    "jsdom": "^31.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

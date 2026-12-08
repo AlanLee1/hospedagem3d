@@ -1,0 +1,5 @@
+{
+  "extends": "@resort3d/tooling/tsconfig.base.json",
+  "compilerOptions": { "types": ["node"] },
+  "include": ["src", "test", "*.ts"]
+}

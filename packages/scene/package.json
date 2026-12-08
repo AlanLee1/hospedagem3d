@@ -1,0 +1,30 @@
+{
+  "name": "@resort3d/scene",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Porta SceneController (C6) e implementações: NullSceneController (testes), Plan2DSceneController (SVG) e ThreeSceneController (WebGL, carregado sob demanda). Único pacote que pode importar three.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./three": "./src/three/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run --coverage",
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@resort3d/api-client": "*",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@resort3d/tooling": "*",
+    "@types/three": "^0.187.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.16.0",
+    "jsdom": "^31.0.1",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

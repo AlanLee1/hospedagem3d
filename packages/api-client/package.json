@@ -1,0 +1,27 @@
+{
+  "name": "@resort3d/api-client",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cliente da API do hóspede (C3). Tipos gerados do OpenAPI; nenhum tipo de API escrito à mão.",
+  "type": "module",
+  "exports": { ".": "./src/index.ts", "./testing": "./src/testing.ts" },
+  "scripts": {
+    "generate": "openapi-ts",
+    "generate:check": "node scripts/check-generated.mjs",
+    "typecheck": "npm run generate && tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "npm run generate && vitest run",
+    "build": "npm run generate && tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@hey-api/openapi-ts": "^0.99.0",
+    "@resort3d/tooling": "*",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "eslint": "^10.16.0",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1",
+    "@types/node": "^26.6.11"
+  }
+}
