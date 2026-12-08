@@ -15,7 +15,7 @@
 | C4 | API do painel do gestor | Backend | Frontend | OpenAPI 3.1 | `/contracts/api/admin.openapi.yaml` |
 | C5 | Manifesto de cena (3D + planta 2D ↔ domínio) | Backend (schema) + Frontend (uso) | Frontend, pipeline de assets | JSON Schema | `/contracts/scene/scene-manifest.schema.json` |
 | C6 | Porta do motor 3D (`SceneController`) | Frontend | Frontend (UI) | Interface TypeScript | `/contracts/scene/scene-controller.ts` |
-| C7 | Porta do motor de reservas (`BookingEngineGateway`) | Backend | Backend (casos de uso) | Interface na linguagem do backend | `src/modules/booking/application/ports` |
+| C7 | Porta do motor de reservas (`BookingEngineGateway`) | Backend | Backend (casos de uso) | Interface na linguagem do backend | `apps/api/src/shared/booking-engine/` (ADR-0005) |
 | C8 | Contrato de runtime (env vars, health, logs, build) | DevOps | Backend, Frontend | `.env.example` + documento | `/contracts/runtime.md` |
 | C9 | Eventos de analytics | Backend (schema) | Frontend (emite), Painel (lê) | JSON Schema | `/contracts/analytics/events.schema.json` |
 | C10 | Embed do widget no site do resort | Frontend | Resorts (externo), DevOps (CSP/proxy) | Snippet + documento | `/contracts/embed.md` |
@@ -110,9 +110,11 @@ Implementações esperadas: `ThreeSceneController` (WebGL), `Plan2DSceneControll
 interface BookingEngineGateway {
   searchAvailability(resort: ResortRef, search: StaySearch): AvailabilityResult
   buildCheckoutLink(resort: ResortRef, selection: Selection, search: StaySearch): CheckoutLink
-  capabilities(): { exactRoomSupported: bool, childAgesSupported: bool, boardTypesSupported: bool }
+  capabilities(resort: ResortRef): { exactRoomSupported: bool, childAgesSupported: bool, boardTypesSupported: bool }
 }
 ```
+
+> v0.1.0 (ADR-0005): `capabilities` recebe o resort, porque cada resort tem configuração própria no motor.
 
 Adaptadores: `FakeBookingEngine` (dados do resort fictício, usado em dev e testes de contrato), `{{MOTOR_RESERVAS}}Adapter` (real). O domínio nunca importa SDK de motor.
 
