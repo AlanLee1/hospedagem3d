@@ -69,7 +69,7 @@ Variáveis de ambiente da API e do guest estão nos READMEs de cada app (`apps/a
 - **Sem `compose.yaml` ainda** (tarefa F1-OPS). No PC, o Docker Engine roda dentro do WSL2 (`wsl -d Ubuntu-24.04 -- docker compose ...`).
 - **Sem banco ainda:** todos os adaptadores de saída são em memória (`adapters/out/memory`, `InMemoryAvailabilityCache`). RLS com `tenant_id` (ADR-0003) entra com o adaptador Postgres.
 - **Sem CI e sem remoto no GitHub:** o repositório é Git local; criar repositório e dar push só com OK do Alan.
-- **Contas da Vercel e do Supabase não configuradas.** Nenhum agente cria conta, projeto ou chave sem pedido do Alan.
+- **Contas da Vercel e do provedor de Postgres não configuradas.** Nenhum agente cria conta, projeto ou chave sem pedido do Alan.
 - **Motor de reservas real:** só `FakeBookingEngine` (determinístico, cenários `ok|slow|down|invalid|sold-out`).
 - **Painel do gestor (admin-web), widget (C10) e C8 (`contracts/runtime.md`)** ainda não foram criados.
 
@@ -79,15 +79,15 @@ Variáveis de ambiente da API e do guest estão nos READMEs de cada app (`apps/a
 |---|---|---|
 | Desenvolvimento | `docker compose` local | Postgres 17, MinIO, Redis em containers |
 | Teste | GitHub (Actions, GHCR; Pages com a demo estática + MSW) | o mesmo compose no runner |
-| Produção (alvo, decisão do Alan em 2026-12-08) | **Vercel** (plano gratuito): front estático + API NestJS em Vercel Functions | **Supabase** Postgres (pooler em modo transação) e Supabase Storage (S3); cache em Redis HTTP serverless ou tabela no Postgres, a decidir |
+| Produção (alvo, decisão do Alan em 2026-12-08) | **Vercel** (plano gratuito): front estático + API NestJS em Vercel Functions | **PostgreSQL** gerenciado padrão (provedor a definir, via pooler em modo transação) e storage S3; cache em Redis HTTP serverless ou tabela no Postgres, a decidir |
 
 Regras que o código precisa respeitar desde já por causa da Vercel:
 - A API não guarda estado em memória entre requisições em produção: cache, sessão e fila passam por portas com adaptador externo. Os adaptadores em memória servem só para testes e dev.
 - Nada de jobs longos dentro de uma requisição (ex.: otimização de modelos 3D vai para job separado).
-- O SDK do Supabase, se usado, fica só em `adapters/out/`; domínio e aplicação continuam sem dependência de fornecedor. Prefira Postgres e S3 padrão para manter o plano B (container) funcionando.
+- Banco só por SQL padrão e migrações versionadas, sem SDK ou recurso proprietário de provedor; acesso só por adaptadores em `adapters/out/`. O mesmo Postgres roda no compose e em produção.
 - Configuração só por variáveis de ambiente (`DATABASE_URL`, `STORAGE_*`, `CACHE_URL`…); chaves nunca no código nem no Git.
 
-Limites dos planos gratuitos: o Hobby da Vercel é só para uso pessoal e não comercial (resorts pagantes exigem Pro); o Supabase grátis pausa o projeto após uma semana sem atividade e limita o banco a 500 MB por projeto.
+Limites dos planos gratuitos: o Hobby da Vercel é só para uso pessoal e não comercial (resorts pagantes exigem Pro); planos gratuitos de Postgres gerenciado costumam limitar tamanho e suspender banco ocioso (conferir ao escolher o provedor).
 
 ## Arquitetura
 
@@ -158,7 +158,7 @@ Ao mudar um contrato: atualize o arquivo do contrato, regenere o que deriva dele
 | Plano, fases F0–F5, backlog de fatias S1–S7, RACI, riscos | `docs/plan/f0-plano.md` |
 | Envelopes de tarefa da F1 | `docs/plan/f1-tarefas.md` |
 | Pendências abertas para o gate da F2 (P1–P7) | `docs/plan/f2-pendencias.md` |
-| ADRs (stack, monólito modular, multi-tenancy, hospedagem local/teste, runtime do back, hospedagem final Vercel + Supabase) | `docs/adr/NNNN-titulo.md` |
+| ADRs (stack, monólito modular, multi-tenancy, hospedagem local/teste, runtime do back, hospedagem final Vercel + PostgreSQL) | `docs/adr/NNNN-titulo.md` |
 | Prompts dos agentes (orquestrador, design, frontend, backend, devops, QA) | `docs/prompts/` (`00` = contexto compartilhado, `06` = contratos) |
 | Estratégia de testes e o que só roda no CI | `docs/qa/estrategia.md` |
 | Pareceres do QA / revisões do orquestrador | `docs/qa/`, `docs/review/` |

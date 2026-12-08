@@ -60,7 +60,7 @@ adapters/
 
 ## Alvo de hospedagem (ADR-0006)
 
-Produção futura: API em **Vercel Functions** e banco no **Supabase Postgres** (Storage compatível com S3; Auth candidato para o painel). Consequências para você: nenhum estado em memória entre requisições fora do dev (cache e sessões por portas externas), handlers rápidos, entrypoint serverless fino reaproveitando a composition root, conexão via pooler do Supabase com `app.tenant_id` por transação para o RLS, migrações SQL padrão que rodam igual no Postgres local e no Supabase.
+Produção futura: API em **Vercel Functions** e banco **PostgreSQL** gerenciado padrão, provedor a definir (storage compatível com S3; auth do painel decidida em S5). Consequências para você: nenhum estado em memória entre requisições fora do dev (cache e sessões por portas externas), handlers rápidos, entrypoint serverless fino reaproveitando a composition root, conexão via pooler em modo transação com `app.tenant_id` por transação para o RLS, migrações SQL padrão que rodam igual no Postgres local e no de produção, sem SDK ou recurso proprietário de provedor.
 
 ## Multi-tenancy e segurança
 

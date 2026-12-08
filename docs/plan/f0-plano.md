@@ -13,7 +13,7 @@
 | `{{MOTOR_RESERVAS}}` | Sim (só S4 real) | `FakeBookingEngine` até haver resort piloto; Omnibees como primeiro adaptador real, condicionado a relatório de viabilidade | 0005 (em S4) |
 | `{{MULTI_TENANCY}}` | Sim | Banco compartilhado, `tenant_id` + Row Level Security | 0003 |
 | `{{HOSPEDAGEM}}` | Decidido | docker compose local; GitHub (Actions, GHCR, Pages) como teste | 0004 |
-| `{{HOSPEDAGEM_FINAL}}` | Decidido (direção) | Vercel free (front estático + API serverless) + Supabase (Postgres, Storage); contas depois | 0006 |
+| `{{HOSPEDAGEM_FINAL}}` | Decidido (direção) | Vercel free (front estático + API serverless) + PostgreSQL gerenciado padrão + storage S3; provedores e contas depois | 0006 |
 | `{{REPOSITORIO}}` | Não | Monorepo npm workspaces; Git local agora; GitHub só com OK do Alan | 0004 |
 | `{{DOMINIO}}` | Não | `*.localhost` localmente; `[A_PREENCHER]` | — |
 | `{{PMS}}`, `{{MODELO_PRECO_SAAS}}` | Não | Fora do MVP; módulo `billing` só com fronteira reservada | 0002 |
@@ -68,7 +68,7 @@ R = executa, A = responde, C = consultado, I = informado. Orquestrador (Or) é A
 | R4 | Tema quebrando contraste | Design | Tema reprova 4.5:1 | Ajuste OKLCH automático (C1) + alerta no painel |
 | R5 | Vazamento entre tenants | Backend/QA | Teste de isolamento falha | RLS + `tenantId` só do host/token + teste em todo endpoint |
 | R6 | Ambiente do PC | DevOps | — | Resolvido: Docker Engine no WSL2 Ubuntu-24.04 e gh CLI instalados (2026-12-08) |
-| R7 | Limites do plano gratuito da Vercel/Supabase (tempo de função, banda, tamanho do .glb) | DevOps/Backend | Função > limite ou modelo > limite de banda | API sem estado e rápida; modelos no Supabase Storage; plano B: container da API em outro host |
+| R7 | Limites dos planos gratuitos da Vercel e do Postgres gerenciado (tempo de função, banda, tamanho do .glb e do banco, uso não comercial do Hobby) | DevOps/Backend | Função > limite, modelo > limite de banda ou piloto pagante | API sem estado e rápida; modelos no storage S3; Vercel Pro ao cobrar; plano B: container da API em outro host |
 
 ## 7. Regras de fluxo
 
