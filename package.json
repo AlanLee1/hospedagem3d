@@ -1,0 +1,14 @@
+{
+  "name": "resort3d",
+  "private": true,
+  "version": "0.0.0",
+  "description": "SaaS white label: hóspede escolhe o quarto navegando no resort em 3D e segue para o checkout do motor de reservas do hotel.",
+  "workspaces": ["apps/*", "packages/*", "tests/*"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  }
+}
