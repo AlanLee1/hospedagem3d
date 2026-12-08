@@ -58,6 +58,10 @@ adapters/
 - **Resiliência:** timeout curto, retry com backoff só em operações idempotentes, circuit breaker; em falha, responder com o último preço em cache marcado como `stale` ou com erro claro, nunca preço inventado.
 - **Cache:** chave por `tenant + resort + datas + ocupação`; TTL curto configurável; invalidação manual pelo painel.
 
+## Alvo de hospedagem (ADR-0006)
+
+Produção futura: API em **Vercel Functions** e banco no **Supabase Postgres** (Storage compatível com S3; Auth candidato para o painel). Consequências para você: nenhum estado em memória entre requisições fora do dev (cache e sessões por portas externas), handlers rápidos, entrypoint serverless fino reaproveitando a composition root, conexão via pooler do Supabase com `app.tenant_id` por transação para o RLS, migrações SQL padrão que rodam igual no Postgres local e no Supabase.
+
 ## Multi-tenancy e segurança
 
 - Estratégia `{{MULTI_TENANCY}}`. `tenantId` resolvido pelo domínio/subdomínio ou token, **nunca** pelo corpo da requisição.

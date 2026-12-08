@@ -52,7 +52,7 @@ Nenhum agente decide estes valores sozinho. Se um parâmetro estiver `A_DEFINIR`
 | `{{ARQUITETURA_BACKEND}}` | Monólito modular (recomendado) | Monólito modular com módulos por bounded context. Microsserviços só quando um módulo tiver carga ou ciclo de deploy próprio (KISS/YAGNI). |
 | `{{BANCO_DADOS}}` | A_DEFINIR | PostgreSQL (relacional + JSONB para manifestos) + Redis para cache de disponibilidade. |
 | `{{HOSPEDAGEM}}` | **Decidido:** serviços Docker com `docker compose` em hospedagem local; GitHub como ambiente de teste (Actions + GHCR + Pages) | Decisão do Alan (dez/2026). Nenhum agente provisiona nuvem. |
-| `{{HOSPEDAGEM_FINAL}}` | A_DEFINIR (depois) | O Alan escolhe mais tarde. Manter tudo portável: imagens OCI, configuração por variáveis de ambiente, Postgres/Redis/S3/OTLP como interfaces padrão. |
+| `{{HOSPEDAGEM_FINAL}}` | **Decidido (direção):** Vercel (free) para front e API serverless + Supabase (Postgres, Storage, possivelmente Auth); contas configuradas depois | Decisão do Alan (dez/2026), ADR-0006. Docker compose segue como dev. API sem estado em memória entre requisições; Postgres/S3/env vars como interfaces padrão. |
 | `{{MOTOR_RESERVAS}}` | A_DEFINIR | Começar pelo motor do resort piloto (ex.: Omnibees, usado em Foz). Sempre via adaptador; nunca acoplar o domínio a um motor. |
 | `{{PMS}}` | A_DEFINIR | Fora do MVP, salvo exigência do piloto. |
 | `{{MODELO_PRECO_SAAS}}` | A_DEFINIR | Afeta só o painel/billing (assinatura por nº de quartos, % do upsell, ou híbrido). Backend deve isolar billing em módulo próprio. |
