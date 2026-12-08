@@ -1,7 +1,7 @@
 # Estratégia de testes e qualidade (F1-QA)
 
-> Dono: Agente de QA · Status: **rascunho v0** (F1) · 2026-12-07
-> Fontes: `docs/prompts/00`, `01`, `06`, `07`; `docs/plan/f0-plano.md`; ADR-0001 a 0004.
+> Dono: Agente de QA · Status: **rascunho v0.2** (F1) · 2026-12-08
+> Fontes: `docs/prompts/00`, `01`, `06`, `07`; `docs/plan/f0-plano.md`; ADR-0001 a 0006 (ADR-0006: produção na Vercel com PostgreSQL gerenciado padrão e storage S3).
 > Escopo desta versão: níveis de teste, matriz de dispositivos, dados de teste, checklists de parecer, método de medição de cada meta transversal, template C11 e convenções de `docs/qa/`. O projeto Playwright (`tests/e2e/`) vem depois do F1-FE.
 
 ---
@@ -13,7 +13,7 @@
 3. **Um teste e2e que nunca falhou não prova nada.** Cada suíte nova é validada com uma quebra proposital (rota, seletor ou contrato) e o resultado vermelho é registrado no parecer.
 4. **Medir com perfil fixo.** Métrica sem perfil de rede, CPU e dispositivo declarado não entra no parecer.
 5. **Não duplicar dados.** A fonte única do resort fictício é o seed do backend (`apps/api/src/seed/`). O QA só mantém **cenários** que referenciam esses dados.
-6. **Sem Docker no PC de desenvolvimento** (risco R6). Tudo que depende de container roda no CI do GitHub. A seção 7 separa o que é verificável em cada lugar.
+6. **Três ambientes, um banco.** Dev = `docker compose` (no PC, Docker Engine no WSL2); teste = CI do GitHub com o mesmo compose; produção = Vercel + PostgreSQL gerenciado padrão + storage S3 (ADR-0006). Como o Postgres é o mesmo nos três, o que passa no compose vale para produção, exceto o que é próprio do serverless (seção 6.6). A seção 7 separa o que é verificável em cada lugar.
 
 ## 2. Níveis de teste e responsáveis
 
@@ -25,13 +25,13 @@
 | Contrato OpenAPI (C3, C4) | Backend (provedor) e Frontend (consumidor) | Lint: Redocly ou Spectral. Provedor: respostas reais validadas contra o schema em teste. Consumidor: tipos gerados + mock MSW gerado do mesmo arquivo | Local + CI | Garantir que roda **nos dois lados**; exemplos válidos e inválidos para cada operação |
 | Contrato JSON Schema (C1, C5, C9) | Dono do schema | ajv (draft 2020-12) com exemplos `valid` e `invalid` | Local + CI | Verificar que exemplos inválidos são de fato rejeitados |
 | Contrato de porta (C6, C7) | Frontend (C6), Backend (C7) | Suíte de conformidade única executada contra cada implementação (`Null`, `Plan2D`, `Three`; `FakeBookingEngine`, adaptador real) | Local + CI (a `Three` só no CI/navegador) | Exigir que uma implementação nova passe pela mesma suíte |
-| Integração com banco (RLS, migrações) | Backend | Testes de integração com Postgres 17 + Redis 7 reais | **Só CI** (sem Docker local) | Isolamento entre tenants em todo endpoint do painel |
+| Integração com banco (RLS, migrações) | Backend | Testes de integração com Postgres 17 + Redis 7 reais (compose), só SQL padrão | L (compose no WSL2) + **CI oficial** | Isolamento entre tenants em todo endpoint do painel |
 | Componentes de UI | Frontend | Vitest + Testing Library | Local + CI | Auditar estados cobertos contra o inventário do Design (carregando, vazio, sem disponibilidade, erro, sem WebGL, lento, sucesso) |
 | **E2E dos fluxos S1–S7** | **QA** | Playwright | Local (build estático + MSW) e CI (compose completo) | Escrever e manter |
 | **Acessibilidade automatizada** | **QA** | `@axe-core/playwright` dentro do e2e | Local + CI | Escrever e manter |
 | **Regressão visual** | **QA** | Playwright `toHaveScreenshot`, dois temas de tenant | **Só CI** (baseline Linux) | Escrever e manter baseline |
 | **Performance de front** | **QA** | Lighthouse CI + Playwright com CDP (rede e CPU) + marcas `performance.mark` | Local (indicativo) + CI (oficial) + aparelho físico (F4) | Definir cenários, medir por fatia |
-| **Carga da API** | **QA** com DevOps | k6 | **Só CI** até haver Docker local | Definir cenários, rodar por fatia que toque a busca |
+| **Carga da API** | **QA** com DevOps | k6 | **CI oficial** (L só indicativo) | Definir cenários, rodar por fatia que toque a busca |
 | Segurança automatizada | DevOps | gitleaks (segredos), Trivy (imagens), `npm audit`, CodeQL | CI (`npm audit` também local) | Conferir que roda e bloqueia |
 | Exploratório | QA | Sessão de 45 min com roteiro (charter) | Local / aparelho físico | Uma sessão por fatia: hóspede família e gestor |
 
@@ -185,7 +185,7 @@ Cada item tem o **como** e o **onde** (L = local sem Docker, CI = GitHub Actions
 
 ## 6. Metas transversais: método de medição
 
-Legenda de "Onde": **L** = PC de desenvolvimento sem Docker; **CI** = GitHub Actions (runner `ubuntu-latest`, compose completo); **M** = manual em aparelho físico. Quando há mais de um lugar, o marcado como **oficial** decide o parecer; os demais são indicativos.
+Legenda de "Onde": **L** = PC de desenvolvimento (Node + compose no Docker do WSL2); **CI** = GitHub Actions (runner `ubuntu-latest`, compose completo); **P** = deploy de preview na Vercel com Postgres gerenciado (quando as contas existirem, ADR-0006); **M** = manual em aparelho físico. Quando há mais de um lugar, o marcado como **oficial** decide o parecer; os demais são indicativos.
 
 ### 6.1 Performance (mobile 4G, Android intermediário)
 
@@ -205,8 +205,8 @@ Pedidos ao Frontend (via Orquestrador): emitir `performance.mark` com os nomes `
 
 | Meta | Ferramenta | Perfil | Como mede | Limiar | Onde |
 |---|---|---|---|---|---|
-| Serviços se recuperam sozinhos após reinício | Script de CI com `docker compose` | Compose completo, perfil `e2e` | Para cada serviço (`api`, `guest-web`, `proxy`, `db`, `cache`, `storage`): `docker compose kill -s SIGKILL <serviço>`, depois sondar `/health/ready` da API e a rota `/resort-demo` a cada 2 s. Repetir com `docker compose restart`. Por fim, a fumaça e2e de S1 | Ready de novo em ≤ 60 s; durante a queda do `db`, `/health/ready` responde 503 (não 200) e `/health/live` continua 200; fumaça verde depois | **Só CI** (sem Docker local) |
-| Busca de disponibilidade p95 < 800 ms com cache | k6 (`tests/e2e/load/availability.js`) | Compose completo com Redis; `FakeBookingEngine` em modo `normal` com latência simulada de 300 ms (motor real típico); runner `ubuntu-latest` | Aquecimento de 1 min; depois 5 min a taxa constante de 20 req/s (`constant-arrival-rate`) em `POST /v1/resorts/resort-demo/availability-search`, alternando 30 buscas distintas (variações de DS-01 a DS-08), o que dá cache majoritariamente quente e algumas faltas | `http_req_duration{name:availability}` p(95) < 800 ms; `http_req_failed` < 1%; nenhuma resposta com preço sem origem no fake | **Só CI** até haver Docker local; resultado do runner registrado com a ressalva de ruído (rodar 2 vezes, vale a pior) |
+| Serviços se recuperam sozinhos após reinício | Script de CI com `docker compose` | Compose completo, perfil `e2e` | Para cada serviço (`api`, `guest-web`, `proxy`, `db`, `cache`, `storage`): `docker compose kill -s SIGKILL <serviço>`, depois sondar `/health/ready` da API e a rota `/resort-demo` a cada 2 s. Repetir com `docker compose restart`. Por fim, a fumaça e2e de S1 | Ready de novo em ≤ 60 s; durante a queda do `db`, `/health/ready` responde 503 (não 200) e `/health/live` continua 200; fumaça verde depois | **CI oficial**; L com o compose no WSL2. Em produção (Vercel) não há processo para reiniciar: o equivalente é a 6.6 (banco indisponível → 503 Problem Details, nunca preço inventado) |
+| Busca de disponibilidade p95 < 800 ms com cache | k6 (`tests/e2e/load/availability.js`) | Compose completo com Redis; `FakeBookingEngine` em modo `normal` com latência simulada de 300 ms (motor real típico); runner `ubuntu-latest` | Aquecimento de 1 min; depois 5 min a taxa constante de 20 req/s (`constant-arrival-rate`) em `POST /v1/resorts/resort-demo/availability-search`, alternando 30 buscas distintas (variações de DS-01 a DS-08), o que dá cache majoritariamente quente e algumas faltas | `http_req_duration{name:availability}` p(95) < 800 ms; `http_req_failed` < 1%; nenhuma resposta com preço sem origem no fake | **CI oficial**; resultado do runner registrado com a ressalva de ruído (rodar 2 vezes, vale a pior). Em P, a mesma meta é medida de novo com o cache de produção escolhido (Redis HTTP ou tabela no Postgres) e com cold start contado à parte (6.6) |
 
 ### 6.3 Acessibilidade
 
@@ -231,31 +231,39 @@ Pedidos ao Frontend (via Orquestrador): emitir `performance.mark` com os nomes `
 
 | Meta | Ferramenta | Como mede | Limiar | Onde |
 |---|---|---|---|---|
-| Isolamento por tenant testado | Testes de integração do Backend + e2e do QA | (a) Backend: caso de isolamento por operação do C4 (5.4), com RLS ativo e sem `BYPASSRLS` no usuário da aplicação. (b) QA: e2e que abre `resort-teste.localhost` e tenta, por URL, `roomId` e nome de categoria do `resort-demo` (API do hóspede e painel): espera 404 e nenhum dado do outro tenant na resposta. (c) Teste que confirma que `tenantId` enviado no corpo ou em query é ignorado | 100% das operações cobertas; 0 vazamento | **Só CI** (precisa de Postgres); a parte em memória da API do hóspede também roda L |
+| Isolamento por tenant testado | Testes de integração do Backend + e2e do QA | (a) Backend: caso de isolamento por operação do C4 (5.4), com RLS de PostgreSQL padrão (ADR-0003/0006): políticas por `current_setting('app.tenant_id')`, valor definido com `SET LOCAL` dentro de cada transação; usuário da aplicação sem `BYPASSRLS`, sem ser dono das tabelas (ou com `FORCE ROW LEVEL SECURITY`); consulta sem `app.tenant_id` devolve 0 linhas, não erro silencioso nem tudo. (a2) Pooler em modo transação (como em produção): duas transações seguidas de tenants diferentes na mesma conexão do pooler não herdam o `app.tenant_id` uma da outra (PgBouncer no compose de teste). (b) QA: e2e que abre `resort-teste.localhost` e tenta, por URL, `roomId` e nome de categoria do `resort-demo` (API do hóspede e painel): espera 404 e nenhum dado do outro tenant na resposta. (c) Teste que confirma que `tenantId` enviado no corpo ou em query é ignorado | 100% das operações cobertas; 0 vazamento | **CI oficial** e L (Postgres no compose); a parte em memória da API do hóspede também roda L sem banco |
 | Nenhum dado pessoal do hóspede armazenado | Revisão de schema + varreduras automatizadas | (a) Script lista colunas das migrações e falha com nomes suspeitos (`name`, `email`, `phone`, `cpf`, `document`, `birth`) em tabelas de hóspede. (b) Schema C9 com `additionalProperties: false`; teste envia evento com e-mail e espera 400. (c) Logs do compose durante o e2e varridos por regex de e-mail, CPF e telefone BR: 0 ocorrência | 0 ocorrência | (a), (b): L + CI; (c): **só CI** |
-| Nenhum segredo exposto | gitleaks (histórico completo), Trivy `--scanners secret` nas imagens | Job do pipeline | 0 achado | **Só CI** (gitleaks pode rodar L se o binário for instalado; não instalado nesta fase) |
+| Nenhum segredo exposto | gitleaks (histórico completo), Trivy `--scanners secret` nas imagens | Job do pipeline; em P, conferir que `DATABASE_URL`, `STORAGE_*` e `CACHE_URL` só existem como variáveis de ambiente da Vercel | 0 achado | **Só CI** (gitleaks pode rodar L se o binário for instalado; não instalado nesta fase) |
+| Sem SDK nem recurso proprietário de provedor (ADR-0006) | dependency-cruiser + script do QA sobre `package.json` e migrações | (a) Nenhuma dependência de SDK de banco/storage de fornecedor (ex.: `@supabase/*`, `@vercel/postgres`, `@neondatabase/*`, `@planetscale/*`) em nenhum workspace; driver Postgres e cliente S3 genéricos só em `adapters/out/`. (b) Migrações só com SQL padrão do PostgreSQL 17, aplicadas do zero no Postgres oficial do compose (sem extensão que o provedor gerenciado possa não ter, salvo lista aprovada em ADR). (c) Adaptador de storage testado contra MinIO pela API S3 | 0 ocorrência | L + **CI oficial** |
 
-## 7. O que se verifica sem Docker (local) e o que só no CI
+### 6.6 Alvo de produção (Vercel + PostgreSQL gerenciado + S3)
 
-Situação atual: o PC de desenvolvimento **não tem Docker** nem GitHub CLI, e o repositório ainda é **Git local** (o push para o GitHub depende de OK do Alan, ADR-0004). Enquanto não houver CI, nada da coluna "só CI" pode ser verificado.
+| Meta | Ferramenta | Como mede | Limiar | Onde |
+|---|---|---|---|---|
+| API sem estado em memória entre requisições | Teste de arquitetura do Backend + e2e do QA | (a) Na composition root com `NODE_ENV=production`, nenhum adaptador `memory/` ligado (cache, sessão, fila). (b) Compose de teste com **2 réplicas** da API atrás do proxy: a fumaça de S1 e o handoff passam com requisições alternando entre réplicas | 0 adaptador em memória em produção; fumaça verde | L + **CI oficial** |
+| Fumaça de S1 no preview da Vercel | Playwright (`E2E_BASE_URL=<url do preview>`), projetos `android-mid` e `sem-webgl` | Mesma suíte de `tests/e2e`, sem MSW, contra o front estático e a API em Vercel Functions com Postgres gerenciado e storage S3 | 100% verde | **P oficial** quando houver contas; até lá "não verificado" |
+| Cold start e limite de execução | Script k6/Playwright contra P | Primeira requisição após 15 min ociosa, e p95 da busca com função quente; nenhuma requisição perto do limite de tempo do plano | Busca com função quente na meta da 6.2; cold start registrado como risco R7 (sem limiar até o Alan definir) | P |
+| Banco gerenciado indisponível ou suspenso (plano gratuito) | Cenário manual em P ou `DATABASE_URL` inválida no CI | API responde 503 Problem Details em `/health/ready` e nas rotas que dependem do banco; o front mostra o estado de erro | Nunca 500 sem corpo nem preço inventado | CI + P |
 
-| Verificável localmente (Node 22+, sem Docker) | Só no CI do GitHub (ou com Docker local no futuro) |
-|---|---|
-| Unidade, cobertura e arquitetura (back e front) | Integração com Postgres/Redis, RLS e migrações |
-| Lint de OpenAPI, validação de JSON Schema (C1, C5, C9) e exemplos | Isolamento entre tenants com banco real |
-| Testes de contrato do provedor no modo em memória da API | `docker compose up` do zero, health checks em container |
-| Build estático do `apps/guest`, tamanho do JS inicial | Teste de reinício e recuperação dos serviços |
-| Tamanho do modelo nível 0 | Carga com k6 e p95 da busca |
-| E2E Playwright contra `vite preview` + MSW (todos os projetos, incluindo `sem-webgl` e WebKit) | E2E contra o stack completo (proxy + API + banco) |
-| axe dentro do e2e | Regressão visual (baseline gerada em Linux; diferenças de fonte no Windows invalidam a comparação local) |
-| Lighthouse e marcas de performance: **indicativos** | Lighthouse e marcas de performance: **oficiais** |
-| `npm audit`, busca por `.only`/`.skip` | gitleaks, Trivy, CodeQL, varredura de logs |
-| Leitura de `compose.yaml`, Dockerfiles e workflows; `actionlint` se disponível | Publicação no GHCR e no Pages |
-| Manual: NVDA, teclado, aparelho Android via USB | |
+## 7. O que se verifica em cada ambiente
 
-Regra de parecer enquanto o CI não existir:
-- **F1:** entregas cujos critérios aceitam validação estática (ex.: F1-OPS "YAMLs válidos sem Docker") podem sair APROVADO COM RESSALVAS, com cada item "só CI" listado como **não verificado** e escalado ao Orquestrador.
-- **A partir de F2:** nenhum parecer APROVADO sem execução verde do CI no commit informado. Sem CI, a fatia fica bloqueada (escalar ao Orquestrador para pedir ao Alan o repositório no GitHub ou o Docker Desktop).
+Situação atual (2026-12-08): o PC de desenvolvimento tem **Docker Engine no WSL2** (`wsl -d Ubuntu-24.04 -- docker compose ...`), mas o `compose.yaml` ainda está em construção (F1-OPS); não há GitHub CLI e o repositório é **Git local** (push depende de OK do Alan). Contas da Vercel e do provedor de Postgres ainda não existem (ADR-0006).
+
+| Local, sem container (Node 22+) | Local com compose (WSL2), indicativo | CI do GitHub (oficial) | Preview Vercel (P, quando houver contas) |
+|---|---|---|---|
+| Unidade, cobertura e arquitetura (back e front); regra "sem SDK de provedor" | Integração com Postgres 17/Redis/MinIO, RLS, migrações do zero, pooler em modo transação | Tudo da coluna ao lado, oficial | Fumaça e2e de S1 sem mock |
+| Lint de OpenAPI, JSON Schema (C1, C5, C9) e exemplos | Isolamento entre tenants com banco real | `docker compose up` do zero em runner limpo, health checks | Cold start, limite de tempo das funções |
+| Testes de contrato do provedor no modo em memória da API | Teste de reinício e recuperação dos serviços | Carga com k6 e p95 da busca | p95 da busca com o cache de produção |
+| Build estático do `apps/guest`, JS inicial | E2E contra o stack completo (`E2E_BASE_URL` no proxy) | E2E contra o compose; regressão visual (baseline Linux) | Banco gerenciado suspenso/indisponível → 503 |
+| Tamanho do modelo nível 0 | API com 2 réplicas (sem estado em memória) | Lighthouse e marcas de performance oficiais | Variáveis só no painel da Vercel, nenhum segredo no build |
+| E2E Playwright contra `vite preview` + MSW (`npm test -w tests/e2e`) | | gitleaks, Trivy, CodeQL, varredura de logs | |
+| axe dentro do e2e; `npm audit`; busca por `.only`/`.skip` | | Publicação no GHCR e no Pages (demo) | |
+| Manual: NVDA, teclado, aparelho Android via USB | | | |
+
+Regra de parecer:
+- **F1:** entregas cujos critérios aceitam validação estática podem sair APROVADO COM RESSALVAS; itens de CI listados como **não verificados** e escalados ao Orquestrador. Execução local com compose conta como evidência indicativa, não oficial.
+- **A partir de F2:** nenhum parecer APROVADO sem execução verde do CI no commit informado. Sem CI, a fatia fica bloqueada (escalar ao Orquestrador para pedir ao Alan o repositório no GitHub).
+- **Antes de produção (F4/F5):** coluna P verde no preview da Vercel; sem contas, o item fica "não verificado" e bloqueia só o go-live, não as fatias.
 
 ## 8. Exploratório
 
@@ -326,9 +334,10 @@ IDs: defeito `<ID-da-tarefa>-D<nn>` (ex.: `F1-BE-D03`); cenário de dados `DS-<n
 | Backend | IDs estáveis, números de quarto repetidos no `resort-teste`, atributos para todos os filtros, preço determinístico, cenários do `FakeBookingEngine` controláveis em teste (4.1) | Dados de teste e isolamento |
 | Frontend | Marcas `r3d:plan2d-interactive`, `r3d:scene-requested`, `r3d:scene-ready`; amostrador de quadros com `?perf=1`; `data-testid` em formas SVG e POIs no padrão da seção 2 | Medir metas de performance e testar a planta 2D |
 | DevOps | No CI: imagem oficial do Playwright, jobs de Lighthouse CI, k6, teste de reinício, gitleaks, Trivy; upload de relatório Playwright, traces e JSON de métricas como artefatos; perfil `e2e` do compose com `FAKE_ENGINE_SCENARIOS=enabled` | Métricas oficiais e evidências |
-| Alan (via Orquestrador) | Modelo do aparelho Android de referência e se há iPhone disponível; prazo para Docker Desktop local e criação do repositório no GitHub | Metas de 30 fps e tudo que é "só CI" |
+| Alan (via Orquestrador) | Modelo do aparelho Android de referência e se há iPhone disponível; criação do repositório no GitHub; contas da Vercel e do provedor de Postgres/S3 quando chegar a hora (ADR-0006) | Metas de 30 fps, tudo que é CI oficial e a coluna P |
 
 ## Changelog
 
 - v0 · 2026-12-07 · Primeira versão (F1-QA, parte 1).
-- v0.1 · 2026-12-08 · F1-QA, parte 2: workspace `tests/e2e` (Playwright 1.65, `@axe-core/playwright`) com os projetos `android-mid`, `desktop-chrome` e `sem-webgl`; fumaça de S1 em `specs/s1-smoke.spec.ts`. Desvio da 4.2: contra o mock do build estático as datas são fixas (2027-01-10 a 14), porque o mock só responde às buscas gravadas; datas relativas voltam quando a suíte rodar contra uma API em pé (`E2E_BASE_URL`). Mudança de hospedagem para Vercel + Supabase (CLAUDE.md, 2026-12-08) pendente de revisão nas seções 6 e 7 ("oficial no CI contra o compose").
+- v0.1 · 2026-12-08 · F1-QA, parte 2: workspace `tests/e2e` (Playwright 1.65, `@axe-core/playwright`) com os projetos `android-mid`, `desktop-chrome` e `sem-webgl`; fumaça de S1 em `specs/s1-smoke.spec.ts`. Desvio da 4.2: contra o mock do build estático as datas são fixas (2027-01-10 a 14), porque o mock só responde às buscas gravadas; datas relativas voltam quando a suíte rodar contra uma API em pé (`E2E_BASE_URL`). Hospedagem final registrada no ADR-0006 (Vercel + PostgreSQL gerenciado padrão + S3); revisão das seções 6 e 7 feita na v0.2.
+- v0.2 · 2026-12-08 · ADR-0006 (Supabase descartado; produção = Vercel + PostgreSQL gerenciado padrão + storage S3, provedores a definir): princípio 6 com os três ambientes; Docker local no WSL2 tira os itens de banco do "só CI" (L indicativo, CI oficial); 6.5 detalha RLS em Postgres padrão (`SET LOCAL app.tenant_id` por transação, pooler em modo transação, usuário sem `BYPASSRLS`) e a regra "sem SDK de provedor"; nova 6.6 (API sem estado, fumaça no preview da Vercel, cold start, banco gerenciado suspenso); seção 7 com quatro colunas (local, compose, CI, preview Vercel).
