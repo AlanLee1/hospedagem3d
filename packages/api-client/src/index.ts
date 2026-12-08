@@ -21,6 +21,8 @@ export type {
   ViewType,
 } from './generated/guest';
 export type { SceneManifestSchema as SceneManifest } from './generated/guest';
+/** C9: body of POST /v1/events and one event of it. */
+export type { EventsSchema as AnalyticsBatch, Event as AnalyticsEventBase } from './generated/guest';
 
 import type { SceneManifestSchema } from './generated/guest';
 

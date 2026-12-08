@@ -447,6 +447,7 @@ function ResortContent(props: {
           threeDAvailable={can3d}
           threeStatus={mount3d ? threeStatus : { phase: 'idle' }}
           onCancel3d={() => update({ view: 'plan' })}
+          variant={desktop ? 'two' : 'three'}
         />
         {body}
       </main>

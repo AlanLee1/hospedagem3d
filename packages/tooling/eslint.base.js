@@ -33,6 +33,23 @@ export const noStaticThreeAdapterRule = [
 ];
 
 /**
+ * `no-restricted-imports` ignores `import()` (F1-FE-D02); this catches dynamic imports of three
+ * (string or template literal). esquery regexes cannot contain '/', hence \W.
+ */
+const THREE_SOURCE = String.raw`/^(three|@react-three\W\w+)(\W|$)/`;
+export const noDynamicThreeRule = [
+  'error',
+  {
+    selector: `ImportExpression[source.value=${THREE_SOURCE}]`,
+    message: THREE_IMPORT_MESSAGE,
+  },
+  {
+    selector: `ImportExpression > TemplateLiteral.source[quasis.0.value.raw=${THREE_SOURCE}]`,
+    message: THREE_IMPORT_MESSAGE,
+  },
+];
+
+/**
  * @param {{ allowThreeIn?: string[], app?: boolean, react?: boolean, ignores?: string[] }} [opts]
  */
 export function createConfig(opts = {}) {
@@ -52,6 +69,7 @@ export function createConfig(opts = {}) {
         '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
         'no-console': ['error', { allow: ['warn', 'error'] }],
         'no-restricted-imports': app ? noStaticThreeAdapterRule : noThreeRule,
+        'no-restricted-syntax': noDynamicThreeRule,
       },
     },
     ...(react
@@ -65,7 +83,7 @@ export function createConfig(opts = {}) {
           },
         ]
       : []),
-    ...(allowThreeIn.length > 0 ? [{ files: allowThreeIn, rules: { 'no-restricted-imports': 'off' } }] : []),
+    ...(allowThreeIn.length > 0 ? [{ files: allowThreeIn, rules: { 'no-restricted-imports': 'off', 'no-restricted-syntax': 'off' } }] : []),
     {
       files: ['**/*.test.ts', '**/*.test.tsx', 'scripts/**', '**/*.config.*'],
       rules: { 'no-console': 'off' },

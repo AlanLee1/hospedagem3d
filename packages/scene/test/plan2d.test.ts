@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { Plan2DSceneController, PERF_MARKS, type Plan2DOptions } from '../src';
+import { accessibleName, Plan2DSceneController, PERF_MARKS, type Plan2DOptions } from '../src';
 import { demoManifest } from './fixtures';
 
 const options: Plan2DOptions = {
@@ -40,9 +40,13 @@ describe('Plan2DSceneController', () => {
     expect(tile('A-101').textContent).toContain('Esgotado');
     expect(tile('A-101').querySelector('rect')!.style.strokeDasharray).toBe('4 3');
     expect(tile('A-102').getAttribute('aria-pressed')).toBe('true');
-    expect(tile('A-102').textContent).toContain('✓');
+    expect(tile('A-102').textContent).not.toContain('✓'); // drawn as a path (WCAG 2.5.3)
+    expect(tile('A-102').querySelector('path')!.getAttribute('d')).toBeTruthy();
     expect(tile('A-103').textContent).not.toContain('R$');
-    expect(tile('A-104').getAttribute('aria-label')).toBe('Quarto A-104, available');
+    // WCAG 2.5.3: the name starts with the visible text (number, price/status); ✓ stays out.
+    expect(tile('A-104').getAttribute('aria-label')).toBe('A-104, R$ 900, Quarto A-104, available');
+    expect(tile('A-101').getAttribute('aria-label')).toBe('A-101, Esgotado, Quarto A-101, unavailable');
+    expect(tile('A-102').getAttribute('aria-label')).toBe('A-102, Quarto A-102, selected');
     expect(host.querySelectorAll('[tabindex="0"]')).toHaveLength(1);
     expect(tile('A-102').getAttribute('tabindex')).toBe('0');
   });
@@ -95,11 +99,18 @@ describe('Plan2DSceneController', () => {
 
   it('setOptions re-renders texts (language change); dispose removes the DOM', () => {
     c.setOptions({ ...options, describeRoom: (room) => ({ label: room.number, ariaLabel: `Room ${room.number}` }) });
-    expect(tile('A-101').getAttribute('aria-label')).toBe('Room A-101');
+    expect(tile('A-101').getAttribute('aria-label')).toBe('A-101, Room A-101');
     c.setReducedMotion();
     c.onError(() => undefined);
     c.dispose();
     c.dispose();
     expect(host.querySelector('svg')).toBeNull();
+  });
+});
+
+describe('accessibleName', () => {
+  it('keeps a comparison position digit (visible) and drops decorative glyphs', () => {
+    expect(accessibleName({ label: 'A-403', detail: 'R$ 2.518', glyph: '2', ariaLabel: 'Quarto A-403, na comparação, posição 2' })).toBe('A-403, R$ 2.518, 2, Quarto A-403, na comparação, posição 2');
+    expect(accessibleName({ label: 'A-403', glyph: '–', ariaLabel: 'Quarto A-403, fora dos filtros' })).toBe('A-403, Quarto A-403, fora dos filtros');
   });
 });

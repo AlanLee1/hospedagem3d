@@ -1,4 +1,4 @@
-import type { LanguageTag } from '@resort3d/api-client';
+import type { AnalyticsEventBase, LanguageTag } from '@resort3d/api-client';
 
 /**
  * C9 events, shaped by contracts/analytics/events.schema.json (no personal data; random session id).
@@ -7,16 +7,8 @@ import type { LanguageTag } from '@resort3d/api-client';
  */
 export type AnalyticsName = 'scene_loaded' | 'poi_focused' | 'room_viewed' | 'fallback_list_opened' | 'webgl_unavailable' | 'share_link_created';
 
-export interface AnalyticsEvent {
-  eventId: string;
-  name: AnalyticsName;
-  occurredAt: string;
-  sessionId: string;
-  lang: LanguageTag;
-  surface: 'page' | 'widget';
-  device: { type: 'mobile' | 'tablet' | 'desktop'; viewportWidth?: number; webgl?: boolean };
-  properties: Record<string, string | number | boolean>;
-}
+/** Generated C9 event (api-client), with `name` narrowed to the events this app emits in S1. */
+export type AnalyticsEvent = AnalyticsEventBase & { name: AnalyticsName; properties: Record<string, string | number | boolean> };
 
 declare global {
   interface Window {

@@ -9,7 +9,10 @@ export interface Plan2DRoomView {
   readonly label: string;
   /** Price line, "Esgotado", or undefined (no dates / dimmed). */
   readonly detail?: string;
-  /** Full accessible name (room.a11y.*). */
+  /**
+   * Full spoken description (room.a11y.*). The controller prefixes it with the visible text (label, detail,
+   * position digit) so the accessible name starts with what is on screen (WCAG 2.5.3 Label in Name).
+   */
   readonly ariaLabel: string;
   /** Non-chromatic cue: ✓ selected, 1–3 compared, × unavailable. */
   readonly glyph?: string;
@@ -36,6 +39,23 @@ const STATE_STYLE: Record<RoomState, { fill: string; stroke: string; text: strin
   unavailable: { fill: 'var(--color-3d-unavailable-fill)', stroke: 'var(--color-3d-unavailable-ring)', text: 'var(--color-3d-unavailable-text)', dash: '4 3', width: 2 },
 };
 
+/**
+ * Symbol glyphs are drawn as paths, not text, so they never count as visible text for WCAG 2.5.3
+ * (axe label-content-name-mismatch); letters/digits (comparison position) stay text and enter the name.
+ */
+const GLYPH_PATHS: Record<string, string> = {
+  '×': 'M-4 -4 L4 4 M4 -4 L-4 4',
+  '✓': 'M-5 0 L-1.5 4 L5 -4',
+  '–': 'M-4 0 L4 0',
+};
+const isTextGlyph = (glyph: string | undefined): glyph is string => !!glyph && !(glyph in GLYPH_PATHS);
+
+/** Visible text first (WCAG 2.5.3), then the description; symbol glyphs (✓ × –) are shapes and stay out. */
+export function accessibleName(view: Plan2DRoomView): string {
+  const visible = [view.label, view.detail, isTextGlyph(view.glyph) ? view.glyph : undefined].filter(Boolean);
+  return [...visible, view.ariaLabel].join(', ');
+}
+
 function el<K extends keyof SVGElementTagNameMap>(name: K, attrs: Record<string, string | number> = {}): SVGElementTagNameMap[K] {
   const node = document.createElementNS(SVG_NS, name);
   for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
@@ -51,6 +71,7 @@ interface Tile {
   strike: SVGLineElement;
   detail: SVGTextElement;
   glyph: SVGTextElement;
+  glyphShape: SVGPathElement;
   row: number;
   col: number;
 }
@@ -189,11 +210,15 @@ export class Plan2DSceneController implements SceneController {
       const strike = el('line', { x1: 14, x2: TILE_W - 14, y1: 21, y2: 21, 'stroke-width': 1.5, 'aria-hidden': 'true' });
       const detail = el('text', { x: TILE_W / 2, y: 46, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, 'aria-hidden': 'true' });
       const glyph = el('text', { x: TILE_W - 8, y: 16, 'text-anchor': 'end', 'font-size': 13, 'font-weight': 800, 'aria-hidden': 'true' });
-      g.append(rect, inner, number, strike, detail, glyph);
+      const glyphShape = el('path', { transform: `translate(${TILE_W - 12} 12)`, fill: 'none', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' });
+      // Whitespace text nodes (not rendered in SVG) keep the visible words apart for text extraction:
+      // "A-101 Esgotado", not "A-101Esgotado" (WCAG 2.5.3 / axe label-content-name-mismatch).
+      const gap = () => document.createTextNode(' ');
+      g.append(rect, inner, number, gap(), strike, detail, gap(), glyph, glyphShape);
       g.addEventListener('click', () => this.pick(room.roomId));
       g.addEventListener('keydown', (e) => this.onKey(e, room.roomId));
       group.append(g);
-      const tile: Tile = { room, g, rect, inner, number, strike, detail, glyph, row, col };
+      const tile: Tile = { room, g, rect, inner, number, strike, detail, glyph, glyphShape, row, col };
       this.tiles.set(room.roomId, tile);
       this.paint(tile);
     });
@@ -218,7 +243,7 @@ export class Plan2DSceneController implements SceneController {
     const state = this.states[tile.room.roomId] ?? 'available';
     const view = this.options.describeRoom(tile.room, state);
     const s = STATE_STYLE[state];
-    tile.g.setAttribute('aria-label', view.ariaLabel);
+    tile.g.setAttribute('aria-label', accessibleName(view));
     tile.g.setAttribute('data-state', state);
     if (state === 'selected') tile.g.setAttribute('aria-pressed', 'true');
     else tile.g.removeAttribute('aria-pressed');
@@ -229,7 +254,11 @@ export class Plan2DSceneController implements SceneController {
     tile.strike.style.stroke = state === 'unavailable' ? s.text : 'none';
     tile.number.textContent = view.label;
     tile.detail.textContent = view.detail ?? '';
-    tile.glyph.textContent = view.glyph ?? '';
+    tile.glyph.textContent = isTextGlyph(view.glyph) ? view.glyph : '';
+    const path = view.glyph ? GLYPH_PATHS[view.glyph] : undefined;
+    if (path) tile.glyphShape.setAttribute('d', path);
+    else tile.glyphShape.removeAttribute('d');
+    tile.glyphShape.style.stroke = s.text;
   }
 
   private pick(roomId: RoomId): void {

@@ -106,7 +106,7 @@ describe('S1 · /:slug against the MSW mock (recorded from the API)', () => {
     await waitFor(() => expect(document.documentElement.lang).toBe('es'));
     expect(new URLSearchParams(location.search).get('lang')).toBe('es');
     await waitFor(() => expect(screen.getByRole('radio', { name: 'Plano' })).toBeTruthy());
-    await waitFor(() => expect(tile('A-103')?.getAttribute('aria-label')).toMatch(/^Habitación A-103/));
+    await waitFor(() => expect(tile('A-103')?.getAttribute('aria-label')).toMatch(/^A-103, .*Habitación A-103/));
   });
 
   it('without WebGL: warning banner, 3D aria-disabled with reason, webgl_unavailable emitted', async () => {
@@ -118,6 +118,36 @@ describe('S1 · /:slug against the MSW mock (recorded from the API)', () => {
     expect(radio.getAttribute('aria-describedby')).toBe('r3d-no-webgl-short');
     expect(screen.getByRole('radio', { name: 'Planta' }).getAttribute('aria-checked')).toBe('true');
     expect(window.__r3dAnalytics!.find((e) => e.name === 'webgl_unavailable')?.properties).toEqual({ reason: 'unsupported' });
+  });
+
+  it('WCAG 2.5.3 (F1-FE-D01) and one h1 (F1-FE-D04): accessible names start with the visible text', async () => {
+    renderPage(`/resort-demo?${FAMILY}&floor=b-f2`);
+    await waitFor(() => expect(document.querySelector('[data-testid^="room-B-2"][data-state="available"]')).not.toBeNull());
+    for (const g of document.querySelectorAll<SVGGElement>('[data-testid^="room-"]')) {
+      const visible = [...g.querySelectorAll('text')].map((t) => t.textContent).filter((x) => x && /[\p{L}\p{N}]/u.test(x));
+      expect(g.getAttribute('aria-label')!.startsWith(visible.join(', '))).toBe(true);
+    }
+    const lang = screen.getByRole('button', { name: /^PT, Idioma: Português$/ });
+    expect(lang.textContent).toBe('PT');
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole('heading', { level: 1, name: 'Resort Demo' })).toBeTruthy();
+  });
+
+  it('lg+ uses the `two` ViewModeSwitch (3D, Planta 2D); the list stays in the header link (F1-FE-D07)', async () => {
+    const original = window.matchMedia;
+    window.matchMedia = ((query: string) => ({ matches: query === '(min-width: 1024px)', media: query, addEventListener: () => undefined, removeEventListener: () => undefined })) as unknown as typeof window.matchMedia;
+    try {
+      const user = userEvent.setup();
+      renderPage(`/resort-demo?${FAMILY}&view=list`, { caps: WEBGL });
+      const group = await screen.findByRole('radiogroup', { name: 'Como ver o resort' });
+      expect(within(group).getAllByRole('radio').map((r) => r.textContent)).toEqual(['3D', 'Planta 2D']);
+      expect(within(group).getAllByRole('radio').map((r) => r.getAttribute('tabindex'))).toEqual(['0', '-1']);
+      await user.click(within(group).getByRole('radio', { name: 'Planta 2D' }));
+      await waitFor(() => expect(new URLSearchParams(location.search).get('view')).toBe('plan'));
+      expect(screen.getByRole('button', { name: 'Ver em lista' })).toBeTruthy();
+    } finally {
+      window.matchMedia = original;
+    }
   });
 
   it('the App redirects "/" to the default resort', async () => {

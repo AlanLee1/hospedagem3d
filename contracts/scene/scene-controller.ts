@@ -15,6 +15,8 @@
  *   + `onError`: falhas depois do `load` (contexto WebGL perdido) para a UI voltar à planta.
  *   + `SceneLoadError` com `code` para a UI escolher o estado (cancelado ≠ erro).
  *   Compatível com 0.1.0 para quem só chama `focus({ kind, id })` com os quatro tipos originais (MINOR).
+ *   `onError`, `SceneLoadError` e `FocusTarget.floor` foram além do pedido do Design; aceitos pelo Orquestrador
+ *   como MINOR na v0.2.0 (parecer QA F1-FE, ciclo 1, 2026-12-08). Sem mudança de assinatura no ciclo 2.
  */
 import type { SceneManifest } from '@resort3d/api-client';
 

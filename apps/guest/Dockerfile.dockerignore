@@ -1,0 +1,23 @@
+# Lista de permissão: o guest precisa dos pacotes do front, dos contratos e do i18n de origem.
+*
+!package.json
+!package-lock.json
+!.npmrc
+!infra/scripts/collect-manifests.sh
+!infra/guest-web/default.conf
+!apps/*/package.json
+!packages/*/package.json
+!tests/*/package.json
+!apps/guest/**
+!packages/**
+!contracts/**
+!docs/design/i18n-s1.md
+**/node_modules
+**/dist
+**/dist-api
+**/coverage
+apps/guest/spike-report
+apps/guest/bundle-report.json
+**/*.log
+**/.env
+**/.env.*

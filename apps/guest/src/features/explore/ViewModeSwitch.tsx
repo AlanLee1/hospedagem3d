@@ -4,20 +4,27 @@ import { useI18n } from '../../app/i18n';
 
 export type ThreeStatus = { phase: 'idle' } | { phase: 'loading'; percent: number | null } | { phase: 'ready' } | { phase: 'error' };
 
-/** C2 ViewModeSwitch: radiogroup; 3D shows progress while loading and is aria-disabled without WebGL. */
+/**
+ * C2 ViewModeSwitch: radiogroup; 3D shows progress while loading and is aria-disabled without WebGL.
+ * Variants: `three` (sm/md: Planta, 3D, Lista) and `two` (lg+: 3D, Planta; Lista via the header link).
+ */
 export function ViewModeSwitch(props: {
   value: ViewMode;
   onChange: (v: ViewMode) => void;
   threeDAvailable: boolean;
   threeStatus: ThreeStatus;
   onCancel3d: () => void;
+  variant?: 'three' | 'two';
 }) {
   const { t } = useI18n();
   const group = useRef<HTMLDivElement>(null);
-  const modes: ViewMode[] = ['plan', '3d', 'list'];
+  const modes: ViewMode[] = props.variant === 'two' ? ['3d', 'plan'] : ['plan', '3d', 'list'];
+  // In `two`, view=list has no segment: keep the first enabled option reachable by Tab.
+  const tabStop = modes.includes(props.value) ? props.value : (modes.find((m) => m !== '3d' || props.threeDAvailable) ?? 'plan');
   const label = (m: ViewMode) => {
     if (m === '3d' && props.threeStatus.phase === 'loading') return t('view.3dLoading', { percent: props.threeStatus.percent ?? 0 });
-    return t(m === 'plan' ? 'view.plan' : m === '3d' ? 'view.3d' : 'view.list');
+    if (m === 'plan') return t(props.variant === 'two' ? 'view.plan2d' : 'view.plan');
+    return t(m === '3d' ? 'view.3d' : 'view.list');
   };
   const choose = (m: ViewMode) => {
     if (m === '3d' && !props.threeDAvailable) return;
@@ -27,7 +34,7 @@ export function ViewModeSwitch(props: {
     const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
     if (!d) return;
     e.preventDefault();
-    let i = modes.indexOf(props.value);
+    let i = modes.indexOf(tabStop);
     do i = (i + d + modes.length) % modes.length;
     while (modes[i] === '3d' && !props.threeDAvailable);
     choose(modes[i]!);
@@ -48,7 +55,7 @@ export function ViewModeSwitch(props: {
               aria-disabled={disabled || undefined}
               aria-describedby={disabled ? 'r3d-no-webgl-short' : undefined}
               aria-busy={m === '3d' && props.threeStatus.phase === 'loading' ? true : undefined}
-              tabIndex={checked ? 0 : -1}
+              tabIndex={m === tabStop ? 0 : -1}
               className="r3d-viewswitch__option"
               onClick={() => choose(m)}
             >

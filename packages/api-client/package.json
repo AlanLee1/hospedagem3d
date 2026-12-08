@@ -8,10 +8,10 @@
   "scripts": {
     "generate": "openapi-ts",
     "generate:check": "node scripts/check-generated.mjs",
-    "typecheck": "npm run generate && tsc -p tsconfig.json",
-    "lint": "eslint .",
-    "test": "npm run generate && vitest run",
-    "build": "npm run generate && tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "npm run generate:check && eslint .",
+    "test": "vitest run",
+    "build": "tsc -p tsconfig.json"
   },
   "devDependencies": {
     "@hey-api/openapi-ts": "^0.99.0",

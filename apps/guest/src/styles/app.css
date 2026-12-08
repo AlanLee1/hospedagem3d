@@ -5,6 +5,7 @@
 .r3d-loading { margin: 0; font-size: var(--typography-small-font-size); color: var(--color-text-secondary); }
 
 .r3d-header { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: var(--space-3); min-height: 56px; padding: 0 var(--space-4); background: var(--color-surface-raised); border-bottom: 1px solid var(--color-border-subtle); }
+.r3d-header__title { margin: 0; font: inherit; }
 .r3d-header__brand { display: inline-flex; align-items: center; min-height: var(--size-touch-min); color: var(--color-brand-primary); text-decoration: none; }
 .r3d-header__brand img { height: 28px; width: auto; }
 .r3d-header__name { font-family: var(--typography-title-1-font-family); font-size: 20px; font-weight: 600; }

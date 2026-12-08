@@ -21,20 +21,23 @@ export function AppHeader(props: {
   const [logoFailed, setLogoFailed] = useState(false);
   return (
     <header className="r3d-header">
-      <a
-        className="r3d-header__brand"
-        href={props.homeHref}
-        onClick={(e) => {
-          e.preventDefault();
-          props.onHome();
-        }}
-      >
-        {logoFailed ? (
-          <span className="r3d-header__name">{resort.theme.logo.alt}</span>
-        ) : (
-          <img src={resort.theme.logo.url} alt={resort.theme.logo.alt} height={28} onError={() => setLogoFailed(true)} />
-        )}
-      </a>
+      {/* The resort name is the page's h1 (F1-FE-D04): logo alt or text fallback. */}
+      <h1 className="r3d-header__title">
+        <a
+          className="r3d-header__brand"
+          href={props.homeHref}
+          onClick={(e) => {
+            e.preventDefault();
+            props.onHome();
+          }}
+        >
+          {logoFailed ? (
+            <span className="r3d-header__name">{resort.theme.logo.alt}</span>
+          ) : (
+            <img src={resort.theme.logo.url} alt={resort.theme.logo.alt} height={28} onError={() => setLogoFailed(true)} />
+          )}
+        </a>
+      </h1>
       {props.demo ? <span className="r3d-header__demo">{t('demo.illustrativeValues')}</span> : null}
       <div className="r3d-header__actions">
         <Button variant="link" className="r3d-only-lg" onClick={props.onOpenList}>{t('list.open')}</Button>
@@ -88,7 +91,8 @@ function LanguageSwitcher({ languages, onChange }: { languages: readonly Languag
         variant="icon"
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={`${t('header.language')}: ${t(LANG_KEYS[lang])}`}
+        // WCAG 2.5.3: the name starts with the visible code ("PT, Idioma: Português").
+        aria-label={`${LANG_CODES[lang]}, ${t('header.language')}: ${t(LANG_KEYS[lang])}`}
         onClick={() => setOpen((o) => !o)}
       >
         {LANG_CODES[lang]}
