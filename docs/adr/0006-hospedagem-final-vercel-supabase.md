@@ -22,4 +22,5 @@ O Alan definiu `{{HOSPEDAGEM_FINAL}}`: frontend e API na Vercel (plano gratuito)
 - Nenhum agente cria contas, projetos ou chaves na Vercel/Supabase sem pedido do Alan (custo e credenciais são dele).
 - CI ganha, quando as contas existirem, um job de deploy de preview na Vercel; até lá, Pages continua como demo.
 - Limites do plano gratuito (tempo de função, banda, tamanho de modelo 3D servido) viram risco R7 monitorado; modelos `.glb` grandes podem precisar ficar no Supabase Storage e não na Vercel.
+- O plano Hobby da Vercel é restrito a uso pessoal e não comercial (termos e fair use da Vercel). Serve para teste e piloto sem cobrança; atender resorts pagantes exige o plano Pro. O Supabase gratuito pausa o projeto após uma semana sem atividade e limita o banco a 500 MB por projeto. Os dois entram no risco R7.
 - O documento de migração (F4) passa a ter um alvo concreto: compose → Vercel + Supabase.

@@ -1,6 +1,7 @@
 # ADR-0004 · Hospedagem local em Docker e GitHub como teste
 
 - Status: **aceito** (decisão do Alan, dez/2026) · 2026-12-07
+- Atualizado em 2026-12-08: vale para desenvolvimento (compose) e teste (GitHub). A hospedagem definitiva foi definida no ADR-0006 (Vercel + Supabase); o "Caminho de migração" abaixo passa a ter esse alvo.
 
 ## Contexto
 O Alan decidiu: serviços Docker com `docker compose` em hospedagem local; GitHub (Actions, GHCR, Pages) como ambiente de teste. Hospedagem definitiva fica para depois.

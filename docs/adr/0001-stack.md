@@ -1,6 +1,7 @@
 # ADR-0001 · Stack de frontend, backend e dados
 
 - Status: **proposto** (premissa até decisão do Alan) · 2026-12-07
+- Atualizado em 2026-12-08: em produção, PostgreSQL e storage passam a ser gerenciados pelo Supabase e o Redis vira opcional (ver ADR-0006). No dev local continuam Postgres 17 e Redis 7 no compose. O front usa Three.js puro dentro de `packages/scene`, não R3F (a porta C6 isola essa escolha).
 
 ## Contexto
 Precisamos de saída estática para o GitHub Pages, 3D em WebGL com UI desacoplada, e tipos compartilhados entre contratos e código. O PC de desenvolvimento tem Node 26 e não tem .NET.
