@@ -1,0 +1,61 @@
+# Entrada única do ambiente local/CI (C8). Só este serviço publica portas no host.
+#   http://localhost:8080/resort-demo         app do hóspede
+#   http://resort-demo.localhost:8080/         redireciona para /resort-demo (tenant pelo subdomínio)
+#   https://localhost:8443                     o mesmo com TLS local (CA interna do Caddy)
+#   /v1/*, /health/*                           API
+#   /media/*                                   storage S3 local (bucket público de assets), pronto para S1
+{
+	admin off
+	http_port 8080
+	https_port 8443
+	auto_https disable_redirects
+	skip_install_trust
+	log {
+		output stdout
+		format json
+	}
+}
+
+(app) {
+	encode zstd gzip
+	header -Server
+
+	handle /proxy/healthz {
+		respond "ok" 200
+	}
+
+	@api path /v1/* /health/*
+	handle @api {
+		reverse_proxy {$API_UPSTREAM:api:3000}
+	}
+
+	handle_path /media/* {
+		rewrite * /{$STORAGE_BUCKET:resort3d-assets}{uri}
+		reverse_proxy {$STORAGE_UPSTREAM:storage:9000}
+		header Access-Control-Allow-Origin "{$MEDIA_CORS_ORIGIN:http://localhost:8080}"
+	}
+
+	# <slug>.localhost/ -> /<slug> ({labels.1} = rótulo à esquerda de "localhost").
+	@tenantRoot {
+		path /
+		host *.localhost
+	}
+	handle @tenantRoot {
+		redir * /{labels.1} 302
+	}
+
+	handle {
+		reverse_proxy {$GUEST_UPSTREAM:guest-web:8080}
+	}
+
+	log
+}
+
+http:// {
+	import app
+}
+
+https://localhost, https://*.localhost {
+	tls internal
+	import app
+}

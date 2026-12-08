@@ -1,0 +1,15 @@
+# Padrão para builds com contexto na raiz sem <Dockerfile>.dockerignore próprio.
+**/node_modules
+**/dist
+**/dist-api
+**/coverage
+**/playwright-report
+**/test-results
+**/spike-report
+**/bundle-report.json
+**/*.log
+.git
+.github
+.env
+.env.*
+!.env.example

@@ -1,0 +1,16 @@
+# Lista de permissão: o contexto é a raiz do monorepo, mas a API só precisa disto.
+*
+!package.json
+!package-lock.json
+!.npmrc
+!infra/scripts/collect-manifests.sh
+!apps/*/package.json
+!packages/*/package.json
+!tests/*/package.json
+!apps/api/**
+apps/api/node_modules
+apps/api/dist
+apps/api/coverage
+apps/api/**/*.log
+**/.env
+**/.env.*

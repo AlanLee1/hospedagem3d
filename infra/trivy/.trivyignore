@@ -1,0 +1,6 @@
+# Exceções do Trivy (estrategia.md 6.4: "high só com exceção registrada e prazo").
+# Formato: <ID> exp:<AAAA-MM-DD>   · dono: DevOps · revisar quando o Dependabot trouxer nova imagem base.
+
+# golang.org/x/net v0.60.0 embutido no binário do Caddy 2.11.9 (última versão publicada em 2026-12-08;
+# correção em x/net 0.62.0 ainda sem release do Caddy). Proxy só local/CI, não exposto fora de 127.0.0.1.
+CVE-2026-78661 exp:2027-01-31

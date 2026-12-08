@@ -1,0 +1,279 @@
+# Resort 3D · ambiente de desenvolvimento e de CI (C8, contracts/runtime.md).
+# Espelha o alvo de produção (front e API na Vercel; banco Postgres próprio acessível por DATABASE_URL):
+# Postgres 17 é o mesmo motor da produção; o S3 local substitui o armazenamento S3-compatível de produção
+# (provedor a definir); Redis local substitui o cache de produção (a definir, ADR-0006).
+#
+#   sh infra/scripts/dev.sh up      (ou: make up / npm run up)
+#   http://localhost:8080/resort-demo
+#
+# Perfis: (nenhum) app completo · observability (Grafana LGTM) · mail (Mailpit) · e2e (runner Playwright do QA)
+# Pendente: admin-web (apps/admin ainda não existe; entra na fatia S5).
+name: resort3d
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-api-env: &api-env
+  NODE_ENV: production
+  PORT: "3000"
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  CORS_ORIGINS: ${CORS_ORIGINS:-}
+  BOOKING_ENGINE_TIMEOUT_MS: ${BOOKING_ENGINE_TIMEOUT_MS:-3000}
+  BOOKING_ENGINE_RETRIES: ${BOOKING_ENGINE_RETRIES:-1}
+  BOOKING_ENGINE_BACKOFF_MS: ${BOOKING_ENGINE_BACKOFF_MS:-100}
+  AVAILABILITY_CACHE_TTL_SECONDS: ${AVAILABILITY_CACHE_TTL_SECONDS:-60}
+  AVAILABILITY_CACHE_STALE_SECONDS: ${AVAILABILITY_CACHE_STALE_SECONDS:-1800}
+  FAKE_ENGINE_LATENCY_MS: ${FAKE_ENGINE_LATENCY_MS:-80}
+  FAKE_ENGINE_SLOW_LATENCY_MS: ${FAKE_ENGINE_SLOW_LATENCY_MS:-5000}
+  FAKE_ENGINE_FAILURE_RATE: ${FAKE_ENGINE_FAILURE_RATE:-0}
+  FAKE_ENGINE_SCENARIO: ${FAKE_ENGINE_SCENARIO:-ok}
+  FAKE_ENGINE_SCENARIOS: ${FAKE_ENGINE_SCENARIOS:-disabled}
+  # Reservadas para S1 (a API de F1 ainda não lê): mesmos nomes em produção (Vercel + Postgres próprio).
+  DATABASE_URL: postgres://${POSTGRES_USER:-resort3d}:${POSTGRES_PASSWORD:?rode infra/scripts/init-env.sh}@db:5432/${POSTGRES_DB:-resort3d}
+  MIGRATE_DATABASE_URL: postgres://${POSTGRES_USER:-resort3d}:${POSTGRES_PASSWORD:?rode infra/scripts/init-env.sh}@db:5432/${POSTGRES_DB:-resort3d}
+  CACHE_URL: redis://:${REDIS_PASSWORD:?rode infra/scripts/init-env.sh}@cache:6379/0
+  STORAGE_ENDPOINT: http://storage:9000
+  STORAGE_REGION: ${STORAGE_REGION:-us-east-1}
+  STORAGE_BUCKET: ${STORAGE_BUCKET:-resort3d-assets}
+  STORAGE_ACCESS_KEY_ID: ${STORAGE_ACCESS_KEY_ID:?rode infra/scripts/init-env.sh}
+  STORAGE_SECRET_ACCESS_KEY: ${STORAGE_SECRET_ACCESS_KEY:?rode infra/scripts/init-env.sh}
+  STORAGE_FORCE_PATH_STYLE: "true"
+  STORAGE_PUBLIC_BASE_URL: ${STORAGE_PUBLIC_BASE_URL:-http://localhost:8080/media}
+  OTEL_SERVICE_NAME: resort3d-api
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+
+services:
+  proxy:
+    build:
+      context: infra/proxy
+      args:
+        VCS_REF: ${IMAGE_TAG:-dev}
+    image: ${IMAGE_NAMESPACE:-resort3d}/resort3d-proxy:${IMAGE_TAG:-dev}
+    restart: unless-stopped
+    environment:
+      STORAGE_BUCKET: ${STORAGE_BUCKET:-resort3d-assets}
+      MEDIA_CORS_ORIGIN: ${MEDIA_CORS_ORIGIN:-http://localhost:8080}
+    ports:
+      - "${PROXY_BIND:-127.0.0.1}:${PROXY_HTTP_PORT:-8080}:8080"
+      - "${PROXY_BIND:-127.0.0.1}:${PROXY_HTTPS_PORT:-8443}:8443"
+    volumes:
+      - proxy-data:/data
+      - proxy-config:/config
+    networks: [edge, backend]
+    depends_on:
+      api:
+        condition: service_healthy
+      guest-web:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/proxy/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logging
+
+  guest-web:
+    build:
+      context: .
+      dockerfile: apps/guest/Dockerfile
+      args:
+        VCS_REF: ${IMAGE_TAG:-dev}
+        VITE_API_BASE_URL: /
+        VITE_API_MOCK: "false"
+    image: ${IMAGE_NAMESPACE:-resort3d}/resort3d-guest:${IMAGE_TAG:-dev}
+    restart: unless-stopped
+    networks: [backend]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logging
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      args:
+        VCS_REF: ${IMAGE_TAG:-dev}
+    image: ${IMAGE_NAMESPACE:-resort3d}/resort3d-api:${IMAGE_TAG:-dev}
+    restart: unless-stopped
+    environment: *api-env
+    networks: [backend]
+    # F1: a API usa adaptadores em memória e NÃO depende de db/cache/storage para ficar saudável.
+    # Quando o adaptador Postgres/Redis chegar (S1), acrescentar db e cache com condition: service_healthy
+    # e incluí-los nas verificações de /health/ready.
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health/ready').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 15s
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logging
+
+  migrate:
+    # Job: mesma imagem da API; roda migrações + seed e encerra (C8). Em F1 não há banco:
+    # o seed vive em memória na API. Em S1 vira `node dist/migrate.js` (Backend) e passa a depender do db.
+    image: ${IMAGE_NAMESPACE:-resort3d}/resort3d-api:${IMAGE_TAG:-dev}
+    pull_policy: never
+    restart: "no"
+    environment: *api-env
+    networks: [backend]
+    command:
+      - node
+      - -e
+      - "console.log(JSON.stringify({level:'info',time:new Date().toISOString(),msg:'migrate: F1 sem banco (adaptadores em memória); nada a migrar'}))"
+    healthcheck:
+      disable: true # job de execução única: o sinal de saúde é o código de saída 0
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logging
+
+  db:
+    image: postgres:17.12-alpine3.24
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-resort3d}
+      POSTGRES_DB: ${POSTGRES_DB:-resort3d}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?rode infra/scripts/init-env.sh}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    security_opt: ["no-new-privileges:true"]
+    logging: *logging
+
+  cache:
+    image: redis:7.4.12-alpine3.22
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?rode infra/scripts/init-env.sh}
+    command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
+    volumes:
+      - cache-data:/data
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    security_opt: ["no-new-privileges:true"]
+    logging: *logging
+
+  storage:
+    # S3 local. MinIO deixou de publicar imagens públicas; RustFS (Apache-2.0, API S3) ocupa o lugar.
+    # Troca por outra implementação S3 só mudando STORAGE_IMAGE e as credenciais.
+    image: ${STORAGE_IMAGE:-rustfs/rustfs:1.0.7}
+    restart: unless-stopped
+    environment:
+      RUSTFS_ACCESS_KEY: ${STORAGE_ACCESS_KEY_ID:?rode infra/scripts/init-env.sh}
+      RUSTFS_SECRET_KEY: ${STORAGE_SECRET_ACCESS_KEY:?rode infra/scripts/init-env.sh}
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ENABLE: "false"
+      RUSTFS_VOLUMES: /data
+    volumes:
+      - storage-data:/data
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:9000/health >/dev/null"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    security_opt: ["no-new-privileges:true"]
+    logging: *logging
+
+  observability:
+    profiles: [observability]
+    image: grafana/otel-lgtm:0.42.0
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3001}:3000"
+    networks: [backend, edge]
+    volumes:
+      - observability-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:3000/api/health >/dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    logging: *logging
+
+  mailpit:
+    profiles: [mail]
+    image: axllent/mailpit:v1.34.1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"
+    networks: [backend, edge]
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+    logging: *logging
+
+  e2e:
+    # Runner do QA (Playwright oficial, mesma versão do lockfile). Usa o checkout montado e o
+    # node_modules Linux do host (CI). No Windows, rode a suíte no host com E2E_BASE_URL (README).
+    profiles: [e2e]
+    image: mcr.microsoft.com/playwright:v1.65.2-noble
+    restart: "no"
+    working_dir: /work
+    user: "${E2E_UID:-1001}:${E2E_GID:-1001}"
+    environment:
+      CI: ${CI:-}
+      E2E_BASE_URL: http://proxy:8080
+      HOME: /tmp
+    volumes:
+      - ./:/work
+    networks: [edge]
+    ipc: host
+    depends_on:
+      proxy:
+        condition: service_healthy
+    command: ["npm", "run", "test:e2e"]
+    healthcheck:
+      disable: true # job de execução única
+    logging: *logging
+
+networks:
+  edge: {}
+  backend:
+    internal: true
+
+volumes:
+  proxy-data: {}
+  proxy-config: {}
+  db-data: {}
+  cache-data: {}
+  storage-data: {}
+  observability-data: {}

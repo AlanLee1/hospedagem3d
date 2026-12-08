@@ -7,8 +7,21 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "lint": "npm run lint --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present",
+    "test": "npm run test -w apps -w packages --if-present",
+    "test:e2e": "npm test -w tests/e2e",
     "build": "npm run build --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present"
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "contracts:check": "npm run seed:manifest:check -w @resort3d/api && npm run lint:arch -w @resort3d/api && npm run generate:check -w @resort3d/api-client && python docs/design/tools/contrast.py check",
+    "bundle:check": "npm run measure:bundle -w @resort3d/guest",
+    "audit:deps": "npm audit --omit=dev --audit-level=high",
+    "audit:all": "npm audit --audit-level=high",
+    "env:init": "sh infra/scripts/init-env.sh",
+    "up": "sh infra/scripts/dev.sh up",
+    "down": "sh infra/scripts/dev.sh down",
+    "reset": "sh infra/scripts/dev.sh reset",
+    "seed": "sh infra/scripts/dev.sh seed",
+    "compose:config": "sh infra/scripts/dev.sh config",
+    "e2e:compose": "sh infra/scripts/dev.sh e2e",
+    "test:restart": "sh infra/scripts/restart-test.sh"
   }
 }
