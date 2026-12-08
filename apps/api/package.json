@@ -16,10 +16,11 @@
     "lint": "eslint . && npm run lint:openapi && npm run lint:arch",
     "lint:openapi": "redocly lint --config redocly.yaml ../../contracts/api/guest.openapi.yaml ../../contracts/api/admin.openapi.yaml",
     "lint:arch": "depcruise src --config .dependency-cruiser.cjs",
-    "test": "vitest run",
+    "test": "vitest run --coverage",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage",
-    "seed:manifest": "tsx scripts/generate-scene-manifests.ts"
+    "test:unit": "vitest run src",
+    "seed:manifest": "tsx scripts/generate-scene-manifests.ts",
+    "seed:manifest:check": "tsx scripts/generate-scene-manifests.ts --check"
   },
   "dependencies": {
     "@nestjs/common": "^12.6.3",

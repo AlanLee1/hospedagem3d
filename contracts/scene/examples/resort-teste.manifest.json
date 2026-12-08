@@ -1,0 +1,243 @@
+{
+  "schemaVersion": "0.1.0",
+  "resortId": "19e9e93a-359b-5ec1-8b87-0a0d9f3622bb",
+  "resortSlug": "resort-teste",
+  "assets": {
+    "model": {
+      "url": "/assets/resort-teste/models/resort.glb",
+      "format": "glTF-binary",
+      "compression": [
+        "meshopt"
+      ]
+    },
+    "lods": []
+  },
+  "camera": {
+    "home": {
+      "position": [
+        0,
+        60,
+        90
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ]
+    },
+    "limits": {
+      "minDistance": 15,
+      "maxDistance": 200,
+      "minPolar": 0.2,
+      "maxPolar": 1.3
+    }
+  },
+  "pois": [
+    {
+      "id": "reception",
+      "type": "reception",
+      "label": {
+        "pt-BR": "Recepção",
+        "es": "Recepción",
+        "en": "Reception"
+      },
+      "nodeName": "POI_Reception",
+      "viewpoint": {
+        "position": [
+          0,
+          20,
+          60
+        ],
+        "target": [
+          0,
+          0,
+          30
+        ]
+      }
+    },
+    {
+      "id": "main-pool",
+      "type": "pool",
+      "label": {
+        "pt-BR": "Piscina",
+        "es": "Piscina",
+        "en": "Pool"
+      },
+      "nodeName": "POI_MainPool",
+      "viewpoint": {
+        "position": [
+          30,
+          20,
+          40
+        ],
+        "target": [
+          30,
+          0,
+          10
+        ]
+      }
+    }
+  ],
+  "buildings": [
+    {
+      "id": "a",
+      "label": "Bloco A",
+      "nodeName": "BUILDING_A",
+      "floors": [
+        {
+          "id": "a-f1",
+          "level": 1,
+          "plan2d": {
+            "url": "/assets/resort-teste/plans/a-f1.svg"
+          }
+        }
+      ]
+    }
+  ],
+  "rooms": [
+    {
+      "roomId": "1e3737af-d168-5577-ae0f-f93d5f126400",
+      "number": "A-101",
+      "categoryId": "6b007804-5a21-5007-96e7-61c52bf8e527",
+      "floorId": "a-f1",
+      "nodeName": "ROOM_A_101",
+      "plan2dShapeId": "room-A-101",
+      "walkingMinutes": {
+        "reception": 2,
+        "main-pool": 2
+      }
+    },
+    {
+      "roomId": "d5664c22-8f2c-5826-8b47-616f11b400e2",
+      "number": "A-102",
+      "categoryId": "6b007804-5a21-5007-96e7-61c52bf8e527",
+      "floorId": "a-f1",
+      "nodeName": "ROOM_A_102",
+      "plan2dShapeId": "room-A-102",
+      "walkingMinutes": {
+        "reception": 2,
+        "main-pool": 2
+      }
+    },
+    {
+      "roomId": "2fc4b034-7534-5d35-88d3-a035ce575e23",
+      "number": "A-103",
+      "categoryId": "6b007804-5a21-5007-96e7-61c52bf8e527",
+      "floorId": "a-f1",
+      "nodeName": "ROOM_A_103",
+      "plan2dShapeId": "room-A-103",
+      "walkingMinutes": {
+        "reception": 1,
+        "main-pool": 2
+      }
+    },
+    {
+      "roomId": "5be515c9-c57e-501b-8205-cef2b66dd1c1",
+      "number": "A-104",
+      "categoryId": "6b007804-5a21-5007-96e7-61c52bf8e527",
+      "floorId": "a-f1",
+      "nodeName": "ROOM_A_104",
+      "plan2dShapeId": "room-A-104",
+      "walkingMinutes": {
+        "reception": 1,
+        "main-pool": 2
+      }
+    },
+    {
+      "roomId": "a591547d-69b1-5417-9d7d-6e03c84dc6d4",
+      "number": "A-105",
+      "categoryId": "6b007804-5a21-5007-96e7-61c52bf8e527",
+      "floorId": "a-f1",
+      "nodeName": "ROOM_A_105",
+      "plan2dShapeId": "room-A-105",
+      "walkingMinutes": {
+        "reception": 1,
+        "main-pool": 2
+      }
+    },
+    {
+      "roomId": "7f149c2f-2a88-553b-bac9-52bcf03678c0",
+      "number": "A-106",
+      "categoryId": "6b007804-5a21-5007-96e7-61c52bf8e527",
+      "floorId": "a-f1",
+      "nodeName": "ROOM_A_106",
+      "plan2dShapeId": "room-A-106",
+      "walkingMinutes": {
+        "reception": 1,
+        "main-pool": 1
+      }
+    },
+    {
+      "roomId": "45462f7f-19f4-568d-aab9-43f3089f66f0",
+      "number": "A-107",
+      "categoryId": "6b007804-5a21-5007-96e7-61c52bf8e527",
+      "floorId": "a-f1",
+      "nodeName": "ROOM_A_107",
+      "plan2dShapeId": "room-A-107",
+      "walkingMinutes": {
+        "reception": 1,
+        "main-pool": 1
+      }
+    },
+    {
+      "roomId": "6e06b7e4-6f4c-5c9a-a10a-52ae294b7adc",
+      "number": "A-108",
+      "categoryId": "6b007804-5a21-5007-96e7-61c52bf8e527",
+      "floorId": "a-f1",
+      "nodeName": "ROOM_A_108",
+      "plan2dShapeId": "room-A-108",
+      "walkingMinutes": {
+        "reception": 1,
+        "main-pool": 1
+      }
+    },
+    {
+      "roomId": "4a3a3bf4-2257-5724-bcfe-64471e185634",
+      "number": "A-109",
+      "categoryId": "14cc7a58-ec51-53f1-8373-d810286d58b7",
+      "floorId": "a-f1",
+      "nodeName": "ROOM_A_109",
+      "plan2dShapeId": "room-A-109",
+      "walkingMinutes": {
+        "reception": 1,
+        "main-pool": 1
+      }
+    },
+    {
+      "roomId": "5b085b87-8d72-5f7c-a852-6c3a8fc7d8ea",
+      "number": "A-110",
+      "categoryId": "14cc7a58-ec51-53f1-8373-d810286d58b7",
+      "floorId": "a-f1",
+      "nodeName": "ROOM_A_110",
+      "plan2dShapeId": "room-A-110",
+      "walkingMinutes": {
+        "reception": 1,
+        "main-pool": 1
+      }
+    },
+    {
+      "roomId": "9d69425d-8a0e-56ac-b530-273407c253b0",
+      "number": "A-111",
+      "categoryId": "14cc7a58-ec51-53f1-8373-d810286d58b7",
+      "floorId": "a-f1",
+      "nodeName": "ROOM_A_111",
+      "plan2dShapeId": "room-A-111",
+      "walkingMinutes": {
+        "reception": 2,
+        "main-pool": 1
+      }
+    },
+    {
+      "roomId": "67e60ee1-8f15-53e3-837d-2334e397484e",
+      "number": "A-112",
+      "categoryId": "14cc7a58-ec51-53f1-8373-d810286d58b7",
+      "floorId": "a-f1",
+      "nodeName": "ROOM_A_112",
+      "plan2dShapeId": "room-A-112",
+      "walkingMinutes": {
+        "reception": 2,
+        "main-pool": 1
+      }
+    }
+  ]
+}

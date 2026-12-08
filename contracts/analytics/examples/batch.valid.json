@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "0.1.0",
+  "resortSlug": "resort-demo",
+  "events": [
+    {
+      "eventId": "5b8a3f0e-1c2d-4e5f-8a9b-0c1d2e3f4a5b",
+      "name": "scene_loaded",
+      "occurredAt": "2027-01-10T12:00:00.000Z",
+      "sessionId": "6c9b4a1f-2d3e-4f5a-9b0c-1d2e3f4a5b6c",
+      "lang": "pt-BR",
+      "surface": "page",
+      "device": { "type": "mobile", "viewportWidth": 390, "webgl": true },
+      "properties": { "durationMs": 4200, "quality": "low", "mode": "2d" }
+    },
+    {
+      "eventId": "7d0c5b2a-3e4f-4a6b-8c1d-2e3f4a5b6c7d",
+      "name": "handoff_started",
+      "occurredAt": "2027-01-10T12:03:10.000Z",
+      "sessionId": "6c9b4a1f-2d3e-4f5a-9b0c-1d2e3f4a5b6c",
+      "lang": "pt-BR",
+      "surface": "widget",
+      "device": { "type": "mobile" },
+      "properties": { "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc", "boardType": "all-inclusive", "nights": 4, "adults": 2, "children": 2, "totalAmount": 768000 }
+    }
+  ]
+}

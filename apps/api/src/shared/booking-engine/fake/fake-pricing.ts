@@ -1,5 +1,5 @@
 import type { BoardType } from '../../kernel/index.js';
-import { CalendarDate } from '../../kernel/index.js';
+import { type CalendarDate } from '../../kernel/index.js';
 import type { SeedRatePlan } from '../../../seed/types.js';
 
 /**

@@ -448,7 +448,7 @@ components:
           oneOf:
             - $ref: '#/components/schemas/Money'
             - type: 'null'
-          description: '"A partir de" por noite (menor oferta). null quando indisponível.'
+          description: '"A partir de" por noite (menor oferta listada). null quando indisponível ou quando nenhuma oferta passa no filtro de regime.'
         fromTotal:
           oneOf:
             - $ref: '#/components/schemas/Money'
@@ -633,7 +633,7 @@ components:
     AvailabilitySearchResultFamily:
       summary: Resultado resumido (2 categorias, 2 quartos)
       value:
-        resortId: 3c1f0a52-8b7e-5d0a-9f4e-2a6b1c7d8e90
+        resortId: 1b5f6371-b226-5c6c-9817-a731ca1f34db
         checkIn: '2027-01-10'
         checkOut: '2027-01-14'
         nights: 4
@@ -644,7 +644,7 @@ components:
         nearThresholdMinutes: 3
         exactRoomPolicy: { active: true, fee: { amount: 15000, currency: BRL } }
         categories:
-          - categoryId: 0b8e8f43-1d6e-5c1a-8a37-6f0f7a2f1c11
+          - categoryId: 445f08b4-2448-5087-8713-7188a9dc1bbc
             available: true
             availableRooms: 5
             matchingRooms: 2
@@ -655,7 +655,7 @@ components:
                 nightlyFrom: { amount: 186000, currency: BRL }
                 nightlyAverage: { amount: 192000, currency: BRL }
                 total: { amount: 768000, currency: BRL }
-          - categoryId: 7d3c1e2a-4b5f-5a6e-8c9d-0e1f2a3b4c5d
+          - categoryId: af4ddb29-af42-5136-8a92-f423f51fd719
             available: false
             availableRooms: 0
             matchingRooms: 0
@@ -664,22 +664,22 @@ components:
             offers: []
             unavailableReason: sold-out
         rooms:
-          - roomId: 9a8b7c6d-5e4f-5a3b-8c2d-1e0f9a8b7c6d
+          - roomId: 11f87103-3242-5652-8fce-16a32f7d339a
             number: A-214
-            categoryId: 0b8e8f43-1d6e-5c1a-8a37-6f0f7a2f1c11
+            categoryId: 445f08b4-2448-5087-8713-7188a9dc1bbc
             available: true
             matchesFilters: true
             exactRoomSelectable: true
-          - roomId: 1a2b3c4d-5e6f-5a7b-8c9d-0e1f2a3b4c5d
+          - roomId: 4aa50437-207c-5ee3-853c-9137f4c2e538
             number: A-215
-            categoryId: 0b8e8f43-1d6e-5c1a-8a37-6f0f7a2f1c11
+            categoryId: 445f08b4-2448-5087-8713-7188a9dc1bbc
             available: false
             matchesFilters: true
             exactRoomSelectable: false
     PublicResortDemo:
       summary: Resort Demo (resumido)
       value:
-        id: 3c1f0a52-8b7e-5d0a-9f4e-2a6b1c7d8e90
+        id: 1b5f6371-b226-5c6c-9817-a731ca1f34db
         slug: resort-demo
         name: Resort Demo
         location: { city: Foz do Iguaçu, state: PR, country: BR }
@@ -696,7 +696,7 @@ components:
           radius: { scale: 1 }
         sceneManifest: { url: /v1/resorts/resort-demo/scene-manifest, schemaVersion: 0.1.0, etag: '"5f1c0e2a"' }
         categories:
-          - id: 0b8e8f43-1d6e-5c1a-8a37-6f0f7a2f1c11
+          - id: 445f08b4-2448-5087-8713-7188a9dc1bbc
             code: luxo-vista-lago
             name: Luxo Vista Lago
             description: Quarto amplo com varanda voltada para o lago.

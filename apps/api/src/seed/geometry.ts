@@ -1,7 +1,7 @@
 import type { SeedPoi, Vec3 } from './types.js';
 
-/** Walking pace of a family with children, in metres per minute. */
-const WALKING_METRES_PER_MINUTE = 45;
+/** Effective walking pace of a family along paths (not straight lines), in metres per minute. */
+const WALKING_METRES_PER_MINUTE = 25;
 /** Extra minutes per floor above the ground floor (stairs or lift wait). */
 const MINUTES_PER_FLOOR = 0.5;
 

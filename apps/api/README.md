@@ -1,0 +1,60 @@
+# apps/api · API do Resort 3D
+
+Monólito modular NestJS (ADR-0001/0002). Contratos que esta API publica: C3 `contracts/api/guest.openapi.yaml`, C4 (rascunho) `contracts/api/admin.openapi.yaml`, C5 `contracts/scene/scene-manifest.schema.json`, C7 `src/shared/booking-engine/booking-engine.gateway.ts`, C9 `contracts/analytics/events.schema.json`.
+
+## Comandos (da raiz do monorepo)
+
+| Comando | O que faz |
+|---|---|
+| `npm run dev -w apps/api` | API em `http://localhost:3000` com recarga |
+| `npm run build -w apps/api` e `npm start -w apps/api` | Compila para `dist/` e roda |
+| `npm test -w apps/api` | Todos os testes + cobertura do domínio (falha abaixo de 80 %) |
+| `npm run lint -w apps/api` | ESLint + lint do OpenAPI (Redocly) + regras de arquitetura (dependency-cruiser) |
+| `npm run typecheck -w apps/api` | `tsc --noEmit` |
+| `npm run seed:manifest -w apps/api` | Gera `contracts/scene/examples/*.manifest.json` a partir do seed |
+| `npm run seed:manifest:check -w apps/api` | Falha se os exemplos estiverem desatualizados (CI) |
+
+## Estrutura
+
+```
+src/
+  modules/<contexto>/{domain,application,adapters}   tenancy, catalog, availability, booking-handoff, analytics, assets
+  shared/kernel/          value objects (Money, DateRange, Occupancy, ...), sem dependências
+  shared/booking-engine/  porta C7, decorador de resiliência (timeout + retry) e FakeBookingEngine
+  shared/http/            logs JSON, contexto da requisição, Problem Details
+  seed/                   fonte única dos dados de resort-demo e resort-teste
+  bootstrap/              composition root: único lugar que conhece todos os módulos
+```
+
+Módulos não importam uns aos outros; o `bootstrap/` liga o serviço público de um módulo à porta de outro.
+
+## Variáveis de ambiente
+
+| Variável | Padrão | Uso |
+|---|---|---|
+| `PORT` | `3000` | Porta HTTP |
+| `LOG_LEVEL` | `info` | `debug`, `info`, `warn`, `error` |
+| `CORS_ORIGINS` | vazio (CORS desligado) | Origens permitidas, separadas por vírgula |
+| `BOOKING_ENGINE_TIMEOUT_MS` | `3000` | Tempo limite por chamada ao motor |
+| `BOOKING_ENGINE_RETRIES` | `1` | Novas tentativas da busca (só quando o motor responde indisponível) |
+| `BOOKING_ENGINE_BACKOFF_MS` | `100` | Espera da 1ª nova tentativa (dobra a cada uma) |
+| `AVAILABILITY_CACHE_TTL_SECONDS` | `60` | Cache fresco por tenant + resort + datas + ocupação |
+| `AVAILABILITY_CACHE_STALE_SECONDS` | `1800` | Até quando o último preço serve como `stale: true` se o motor falhar |
+| `FAKE_ENGINE_LATENCY_MS` | `80` | Latência simulada do motor fake |
+| `FAKE_ENGINE_SLOW_LATENCY_MS` | `5000` | Latência do cenário `slow` |
+| `FAKE_ENGINE_FAILURE_RATE` | `0` | Probabilidade (0–1) de 503 aleatório |
+| `FAKE_ENGINE_SCENARIO` | `ok` | Cenário padrão: `ok`, `slow`, `down`, `invalid`, `sold-out` (aceita `normal`, `lento`, `fora-do-ar`, `dados-invalidos`, `esgotado`) |
+| `FAKE_ENGINE_SCENARIOS` | `disabled` | `enabled` aceita o cabeçalho `X-Fake-Engine-Scenario` por requisição. Só em perfis de teste |
+
+Health: `GET /health/live`, `GET /health/ready`. Logs: uma linha JSON por evento no stdout, com `traceId` (de `traceparent`, `X-Request-Id` ou gerado) e `tenantId`; corpo de requisição nunca é registrado.
+
+## Motor fake (para QA e Frontend)
+
+Determinístico: mesmas datas e ocupação, mesmos quartos livres e preços. Preços ilustrativos (`[A_PREENCHER]` com tarifas reais).
+
+- Noite reservada: `fnv1a("<roomId>|<AAAA-MM-DD>") % 100 < occupancyPercent` (25 no resort-demo, 40 no resort-teste).
+- Preço por noite: `round100(baseNightly × fator)`; fator 1,20 em noites de sexta e sábado, × 1,15 em janeiro, julho e dezembro;
+  + `extraAdultNightly` por adulto além de 2; crianças 0–5 grátis, 6–11 `childNightly`, 12–17 `extraAdultNightly`;
+  + suplemento do regime × adultos + metade × crianças de 6–17 (café da manhã = 0).
+- Total = soma das noites. Implementação e tarifas: `src/shared/booking-engine/fake/fake-pricing.ts` e `src/seed/resort-*.ts`.
+- Cenários `down` (503), `invalid` (preço ausente/negativo → 502) e `slow` (→ 504 pelo tempo limite) nunca devolvem preço. Uma falha real do motor com cache ainda válido responde `stale: true`; cenários escolhidos pelo cabeçalho usam cache separado, então o erro nunca é mascarado.

@@ -1,4 +1,4 @@
-import { DEFAULT_LANGUAGE, type Language } from './enums.js';
+import type { Language } from './enums.js';
 import { DomainValidationError } from './domain-error.js';
 
 /** Text in the supported languages; pt-BR is mandatory and is the fallback. */
@@ -15,7 +15,7 @@ export class LocalizedText {
   }
 
   in(language: Language): string {
-    return this.value[language] ?? this.value[DEFAULT_LANGUAGE];
+    return this.value[language] ?? this.value['pt-BR'];
   }
 
   toJSON(): LocalizedTextValue {
