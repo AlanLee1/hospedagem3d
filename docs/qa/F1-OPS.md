@@ -1,5 +1,86 @@
 # Parecer QA · F1-OPS
 
+### Parecer QA F1-OPS · ciclo 2
+- Resultado: **APROVADO COM RESSALVAS** (D01–D09 corrigidos e verificados; P01 e P02 corrigidos; CI verde na `main` de ponta a ponta com GHCR publicado e Pages no ar; 3 achados novos S4, sem S1/S2/S3 aberto)
+- Data: 2026-12-09 · Commits retestados: `138369e` (D09), `670a1f1` (P02), `9f0c155` (P01), `38eb384` (D01–D08, C8 0.1.1)
+- Escopo verificado: só os itens reprovados ou registrados no ciclo 1 (D01–D09, P01–P03) + regressão automatizada (unidade, e2e, reinício, varreduras, CI completo). Critérios de aceite 4 e A1 do envelope, que falharam no ciclo 1, reavaliados.
+- Ambiente:
+  - **Local (indicativo):** WSL2 Ubuntu 24.04, **clone limpo do GitHub** em `~/qa-ops2/hospedagem3d` (commit `38eb384`, sem `.env`, sem `node_modules`), projeto isolado `COMPOSE_PROJECT_NAME=r3dqa2 IMAGE_NAMESPACE=r3dqa2 PROXY_HTTP_PORT=18180 PROXY_HTTPS_PORT=18543`. A stack `resort3d` (outra, na porta 8080) ficou de pé e não foi tocada. E2E no Windows (checkout em `C:\`, suíte em `9f0c155`) contra a porta 18180. Ao fim, `docker compose down -v` só do projeto `r3dqa2`.
+  - **CI GitHub (oficial):** run [48214212347](https://github.com/AlanLee1/hospedagem3d/actions/runs/48214212347) (push de `38eb384`), acompanhado com `gh run watch`: **success**, 6m15s.
+- Evidências (scratchpad `C:\Users\aland\AppData\Local\Temp\claude\s\821157370743\scratchpad\`: `ci2-full.log`, `c2-e2e-18180-1.txt`, `c2-e2e-18180-2.txt`, `c2-e2e-break.txt`, `c2-npmtest.txt`, `lh2/`, `pages-*.png`; logs do WSL em `~/qa-ops2/`): detalhadas por defeito abaixo.
+- Quebra proposital: (1) `check-nonroot.sh` com override `user: "0:0"` no `cache` → `FALHA cache: processo com uid 0`, rc 1; restaurado → ok. (2) `audit-dev-check.mjs` com relatórios simulados (`AUDIT_ALL_JSON`/`AUDIT_RUNTIME_JSON`): critical de dev fora da lista → rc 1; critical em runtime → rc 1; exceção válida → rc 0; exceção vencida → rc 1; severidade acima da aceita → rc 1. (3) Teste "/ abre o resort demo no modo inicial da regra" contra imagem `guest-web` reconstruída com `defaultViewMode` sempre `'plan'` → **falha** no `desktop-chrome` (`banner-slow` ausente) e passa nos outros perfis; regra restaurada → 3/3.
+- Checklist DevOps (5.5): itens ok 4 (compose do zero só com o README; health checks e reinício; pipeline testa e publica GHCR e Pages sem passo manual; nenhum segredo no repositório, imagens ou logs, menor privilégio em todos os serviços) · não verificado 1 (backup e restauração: F4/F5, prompt 05). Do 5.1: CI verde; 2 testes pulados por desenho (guarda "sem WebGL" só roda no perfil `sem-webgl`); nenhum `.only`.
+
+#### Reteste dos defeitos do ciclo 1
+| ID | Sev. | Verificação | Resultado |
+|---|---|---|---|
+| F1-OPS-D01 | S2 | Clone limpo: `docker top r3dqa2-cache-1` → `999 redis-server`; `check-nonroot.sh` → api 1000, cache 999, db 70, guest-web 101, proxy 10002, storage 10001, rc 0. AOF gravando como 999 (`aof_last_write_status:ok`, arquivos `999:1000` em `/data/appendonlydir`). Também após reset e após o `restart-test`. CI: passo "Nenhum processo como root" no job de reinício, mesmos uids. Quebra proposital detectada (acima) | **corrigido** |
+| F1-OPS-D02 | S3 | Run 48214212347: artefato `lighthouse` (1,9 MB) com `assertion-results.json` e 5 `lhr-*.json/html`; `if-no-files-found: error` no workflow | **corrigido** |
+| F1-OPS-D03 | S3 | Workflow: passo de varredura com `if: always()`; no run rodou (`scan-logs-pii: 0 ocorrência`). O caminho "e2e vermelho" não foi exercitado no CI (e2e verde); a condição é estática e foi conferida no diff | **corrigido** |
+| F1-OPS-D04 | S3 | `npm audit` local e CI: 0 vulnerabilidades; passo `audit:dev` bloqueante no `verify` (`audit-dev-check: ok`); `infra/audit/exceptions.md` vazio; gate testado com quebra proposital (5 casos acima) | **corrigido** (ver ressalva sobre a política de critical) |
+| F1-OPS-D05 | S3 | Segui a seção 5 do README (`Start-Process wsl … sleep infinity` oculto, `E2E_BASE_URL`, `Stop-Process`): 2 execuções da suíte no Windows contra `r3dqa2` → **13 passaram, 2 pularam, 0 `ERR_CONNECTION_REFUSED`**, 9,0 s e 8,2 s | **corrigido** |
+| F1-OPS-D06 | S4 | Clone sem `.env`: `docker compose config --quiet` rc 0; `docker compose build` rc 0 (20 s); `up cache` sem `.env` → recusa com "REDIS_PASSWORD vazio: rode infra/scripts/init-env.sh". Depois, `dev.sh up` criou `.env` 600 | **corrigido** |
+| F1-OPS-D07 | S4 | `storage-init` Exited (0), usuário `rustfs`: bucket criado, leitura anônima, `_probe.txt`. Pelo proxy: `/media/_probe.txt` 200 `text/plain` corpo `ok`; objeto inexistente 404; listagem anônima `/media/` 403; `PUT` anônimo 403. Segundo `up` e `reset` (17 s) → 200 de novo. CI: `compose-up` agora exige `_probe.txt` | **corrigido** |
+| F1-OPS-D08 | S4 | Workflow: `pages-deploy` `needs: [verify, pages-build]`; no run, o deploy terminou 02:36:25, antes de e2e e imagens | **corrigido** |
+| F1-OPS-D09 | S4 | ADR-0004, prompts 04 e 05 citam RustFS; nenhuma menção a MinIO nos ADRs e prompts (a do C8 é histórica e explica a troca) | **corrigido** |
+| F1-OPS-P01 | S2 | Teste reescrito segue `defaultViewMode`; verde no compose local 2/2 e no CI (13 passaram, 2 pularam); falha com a regra quebrada (acima). Novo teste `?view=plan` exige a planta em todo perfil | **corrigido** |
+| F1-OPS-P02 | S3 | `overrides` na raiz: `cross-spawn@7.1.2`, `js-yaml@4.3.3` (`npm ls`); `npm audit` 0 local e no CI; `contracts:check` (drift do api-client) verde no CI | **corrigido** |
+| F1-OPS-P03 | — | Não reproduzido de novo: `npm test` local 236/236 (8 workspaces); `verify` verde | fechado (não reproduzido) |
+
+#### CI (estado real) · run 48214212347 (`38eb384`)
+| Job | Estado | Observação |
+|---|---|---|
+| lint · unit · contratos | ✓ 57s | `audit:deps` e `audit:dev` bloqueantes, 0 vulnerabilidades; sem anotação de falha do audit |
+| gitleaks (histórico) | ✓ 7s | |
+| CodeQL | ✓ 1m13s | |
+| build das imagens + Trivy | ✓ 2m22s | |
+| build da demo (Pages) | ✓ 25s | |
+| deploy da demo (Pages) | ✓ 9s | depende só de `verify` + `pages-build` (D08) |
+| compose + e2e (QA) | ✓ 1m41s | 13 passaram, 2 pularam (guarda sem WebGL); varredura de PII rodou: 0 ocorrência |
+| teste de reinício | ✓ 1m57s | `check-nonroot` ok (6 serviços); 12/12 em 6–7 s |
+| Lighthouse CI (4G emulado) | ✓ 1m54s | artefato publicado; LCP 754–760 ms, mediana **755 ms** |
+| carga k6 | ✓ 56s | pulado com aviso: `tests/e2e/load/availability.js` ainda não existe (pendência do QA) |
+| publicar no GHCR | ✓ 45s | `ghcr.io/alanlee1/resort3d-{api,guest,proxy}` com tags `38eb384…` e `main` |
+
+- **GHCR:** `gh api /users/AlanLee1/packages?package_type=container` → 403 (o token local do `gh` não tem o escopo `read:packages`; não alterei a autenticação). Conferido pelo registro, sem login: token anônimo de pull e `GET /v2/alanlee1/resort3d-{api,guest,proxy}/tags/list` → tags `38eb38472b3072554fd2c4f6413715746e88f458` e `main` nos 3; manifesto do SHA → 200. Os pacotes estão **públicos** (pull anônimo funciona); confirmar se é a visibilidade desejada.
+- **Pages:** `https://alanlee1.github.io/hospedagem3d/` → 200, redireciona para `/hospedagem3d/resort-demo`. Playwright: 390 px abre em **Planta** com a planta visível (Bloco A, térreo, A-101…A-110); 1440 px abre em **3D** com o canvas e `scene-viewport` visíveis (regra do produto); `?view=plan` em 1440 px mostra a planta. Prints `pages-mobile.png`, `pages-desktop.png`, `pages-desktop-3d.png`, `pages-desktop-plan.png`.
+
+#### Defeitos novos (achados na regressão)
+| ID | Severidade | Título | Dono | Status |
+|---|---|---|---|---|
+| F1-OPS-D10 | S4 | Pages: deep link (`/hospedagem3d/resort-demo?view=plan`) responde **HTTP 404** com o HTML do app (fallback por `404.html`); no navegador funciona, mas monitor, prévia de link e crawler veem 404 | DevOps | registrado |
+| F1-OPS-D11 | S4 | `restart-report.json` (e `compose-logs.txt`/`npm-audit.json`, se gerados localmente) caem na raiz e não estão no `.gitignore`; após `restart-test.sh` o clone fica com `?? restart-report.json` | DevOps | registrado |
+| F1-OPS-P04 | S4 | Demo do Pages: o logo vem de `http://resort-demo.localhost/assets/logo.svg` (fixture gravada `apps/guest/src/mocks/fixtures/api-recording.json`) e falha (`net::ERR_FAILED` no console); o nome do resort aparece como texto | Frontend/Backend (seed e fixtures) | registrado |
+
+#### Métricas (ciclo 2)
+| Meta | Perfil | Medido | Limiar | Ciclo 1 | Situação |
+|---|---|---|---|---|---|
+| `make up` do zero (clone limpo, imagens já construídas sem `.env`) | WSL2 | 15 s (build 20 s) | < 1 min | 33 s | ok |
+| `make reset` | WSL2 | 17 s | — | 19 s | ok |
+| Recuperação kill/restart | WSL2 / CI | 3–7 s / 6–7 s | ≤ 60 s | 3–7 s / 6–7 s | ok |
+| LCP mediano `/resort-demo` 4G | CI, Lighthouse 5× | 755 ms | ≤ 2,5 s | sem número | ok |
+| Pipeline completo (com GHCR e Pages) | CI | 6m15s | < 15 min | ~8 min sem publicar | ok |
+| `npm audit` (runtime + dev) | local e CI | 0 | 0 crítico | dev 3 critical, 2 high | ok |
+| Processos como root | WSL2 / CI | 0 de 6 serviços | 0 | 1 (cache) | ok |
+| Segredos do `.env` nos logs do compose | WSL2 | 0 (Postgres, Redis, S3) | 0 | 0 | ok |
+| PII nos logs | WSL2 / CI | 0 / 0 | 0 | 0 / pulado | ok |
+| E2E contra o compose | Windows → WSL2 (2×) / CI | 13 ✓ 2 pulados / 13 ✓ 2 pulados | 0 falha | 9 ✓ 1 ✗ | ok |
+| Unidade | local | 236/236 | 100 % | 236/236 | ok |
+
+- Ressalvas e itens para o backlog:
+  - Política do audit: `infra/audit/exceptions.md` admite exceção de **critical** em dev (com prazo e dono); a estratégia 6.4 diz "0 crítico; high só com exceção". O texto atribui a regra a decisão do Orquestrador no ciclo 2; se confirmada, o QA alinha a 6.4 da `estrategia.md`. Hoje não há exceção, então não há efeito prático.
+  - k6 continua pulado: script `tests/e2e/load/availability.js` é pendência do QA.
+  - Backup e restauração do banco: F4/F5 (prompt 05).
+  - D10, D11, P04 (S4).
+- Riscos de qualidade observados:
+  - D03 só foi verificado estaticamente: o ramo "e2e vermelho" não aconteceu neste run.
+  - Imagens do GHCR públicas: ok para um repositório público de demo, mas convém decidir explicitamente antes de imagens com configuração de cliente.
+  - O token do `gh` desta máquina não lê pacotes (`read:packages`); a verificação do GHCR foi pelo registro anônimo.
+  - Continuam válidos do ciclo 1: Docker não reinicia container *unhealthy*; o teste de reinício só terá valor para db/cache/storage quando a API usar esses serviços (S1).
+- Próximo passo: encaminhar ao Orquestrador para revisão. D10, D11 e P04 vão para o backlog; Orquestrador confirma a política de critical em dev.
+
+---
+
 ### Parecer QA F1-OPS · ciclo 1
 - Resultado: **REPROVADO** (1 defeito S2 de infraestrutura aberto: F1-OPS-D01; o pipeline ainda não chegou ao fim verde nem publicou GHCR/Pages)
 - Data: 2026-12-08 · Relatório analisado: relatório de entrega F1-OPS do Agente de DevOps (resumo repassado pelo Orquestrador: compose com proxy Caddy, guest-web nginx, api, migrate, db Postgres, cache Redis, storage RustFS; perfis observability/mail/e2e; Dockerfiles não root; `.env.example`; `Makefile` e `infra/scripts/dev.sh`; `restart-test.sh`; `scan-logs-pii.sh`; `ci.yml`; C8 v0.1.0; `vercel.json` e `infra/vercel/README.md`; problemas declarados: e2e desktop, teste do guest instável, `npm audit` crítico em devDependencies, exceção Trivy do Caddy)
