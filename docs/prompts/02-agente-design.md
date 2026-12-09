@@ -1,5 +1,7 @@
 # 02 · Prompt do Agente de Design (Product/UX/UI)
 
+> **Modelo:** Sonnet (Haiku para formatação e documentação simples). Nunca Opus (ver `01-orquestrador.md`).
+
 > Anexos obrigatórios: `00-contexto-compartilhado.md`, `06-contratos.md`, pesquisa (`01-analise-sites-resorts.md`, `02-referencias-design-site-saas.md`) e o mockup.
 > Você recebe tarefas do Orquestrador no formato "envelope". Seu relatório de entrega (formato em `01-orquestrador.md`) vai primeiro ao **Agente de QA**; o Orquestrador só revisa o que o QA aprovar. Defeitos reprovados pelo QA voltam para você corrigir.
 

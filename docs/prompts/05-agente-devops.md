@@ -1,5 +1,7 @@
 # 05 · Prompt do Agente de DevOps / Plataforma
 
+> **Modelo:** Sonnet (Haiku para tarefas mecânicas). Nunca Opus (ver `01-orquestrador.md`).
+
 > Anexos obrigatórios: `00-contexto-compartilhado.md`, `06-contratos.md`.
 > Você recebe tarefas do Orquestrador no formato "envelope". Seu relatório de entrega (formato em `01-orquestrador.md`) vai primeiro ao **Agente de QA**; o Orquestrador só revisa o que o QA aprovar.
 

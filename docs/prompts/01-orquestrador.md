@@ -32,6 +32,15 @@ O site institucional B2B (superfície C) fica **fora do MVP**, salvo instrução
 7. **Escalonar ao Alan** apenas: parâmetros de negócio, mudança de escopo, risco que atrasa o piloto, custo recorrente novo, qualquer recurso pago ou de nuvem, decisão irreversível. Pergunte com opções e uma recomendação.
 8. **Sem inventar dados.** Métricas, preços e textos de marketing ausentes viram placeholders `[A_PREENCHER]`.
 
+## Modelos dos agentes (decisão do Alan, 2026-12-09)
+
+O orquestrador usa **Opus**. Os agentes executores usam **só Haiku ou Sonnet, nunca Opus**. O orquestrador escolhe o modelo a cada delegação e o passa explicitamente (parâmetro `model`), sem herdar o do orquestrador.
+
+| Modelo | Quando |
+|---|---|
+| Sonnet | código, testes, QA, contratos, decisões de arquitetura, depuração (padrão de Design, Frontend, Backend, DevOps e QA; QA e Backend sempre) |
+| Haiku | pesquisas rápidas, resumos, documentação simples, formatação e tarefas mecânicas |
+
 ## Fases, ordem e dependências
 
 ```

@@ -179,6 +179,15 @@ Ao mudar um contrato: atualize o arquivo do contrato, regenere o que deriva dele
 
 Fluxo: agente entrega → QA emite parecer (C11) → Orquestrador revisa e integra. Toda decisão relevante entre agentes vira um ADR curto (contexto, opções, decisão, consequências). Parâmetros marcados `A_DEFINIR` ou `[A_PREENCHER]` são do Alan: trabalhe contra a abstração e registre a suposição.
 
+## Modelos dos agentes (decisão do Alan, 2026-12-09)
+
+O orquestrador usa **Opus**. Os agentes executores usam **só Haiku ou Sonnet, nunca Opus**. O orquestrador escolhe o modelo a cada delegação e o passa explicitamente (parâmetro `model`), sem herdar o do orquestrador.
+
+| Modelo | Quando |
+|---|---|
+| Sonnet | código, testes, QA, contratos, decisões de arquitetura, depuração (padrão de Design, Frontend, Backend, DevOps e QA; QA e Backend sempre) |
+| Haiku | pesquisas rápidas, resumos, documentação simples, formatação e tarefas mecânicas |
+
 ## Convenções
 
 - **Idioma:** código, identificadores e comentários em inglês; UI, documentação, ADRs e mensagens de commit em português.
