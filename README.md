@@ -10,7 +10,7 @@ SaaS B2B white label: o hóspede escolhe o quarto navegando no resort em 3D e se
 |---|---|
 | Desenvolvimento | `docker compose` local (este README) |
 | Teste | GitHub Actions (`.github/workflows/ci.yml`), imagens no GHCR, demo estática no GitHub Pages |
-| Produção (alvo) | Vercel (front + API) com Postgres próprio; preparado em `vercel.json` e `infra/vercel/README.md`, sem conta ainda |
+| Produção (alvo) | Vercel (front + API) com PostgreSQL gerenciado; preparado em `vercel.json` e `infra/vercel/README.md`, sem conta ainda |
 
 ## 1. Pré-requisitos
 
@@ -92,7 +92,7 @@ Só o `proxy` publica portas, e só em `127.0.0.1` (mude `PROXY_BIND` no `.env` 
 npm ci
 npm run lint && npm run typecheck
 npm test                 # unidade de apps/* e packages/* (o e2e não entra)
-npm run contracts:check  # seed:manifest:check, lint:arch, drift do api-client, contraste C1
+npm run contracts:check  # seed:manifest:check, lint:arch, generate:check (api-client, i18n), contraste C1, C8 e gate do audit
 npm run test:e2e         # suíte Playwright do QA (tests/e2e)
 npm run dev -w apps/api  # API em :3000
 npm run dev -w apps/guest
@@ -121,7 +121,7 @@ Para os cenários do motor fake por cabeçalho, suba com `FAKE_ENGINE_SCENARIOS=
 
 `.github/workflows/ci.yml`, em todo PR e na `main`:
 
-1. **verify:** `npm ci` com cache → lint → typecheck → unidade → contratos → orçamento de bundle → `npm audit` (runtime: high+ bloqueia; dev: high+ só com exceção válida em `infra/audit/exceptions.md`) → actionlint, hadolint e `docker compose config`.
+1. **verify:** `npm ci` com cache → lint → typecheck → unidade → contratos → orçamento de bundle → `npm audit` (runtime: high+ bloqueia; dev: `critical` sempre bloqueia; `high` só com exceção válida em `infra/audit/exceptions.md`) → actionlint, hadolint e `docker compose config`.
 2. **secrets-scan** (gitleaks no histórico) e **CodeQL**, em paralelo.
 3. **images:** build de `api`, `guest`, `proxy`; usuário não root conferido; Trivy (HIGH/CRITICAL corrigíveis + segredos).
 4. Com as imagens: **e2e** (compose com `FAKE_ENGINE_SCENARIOS=enabled`, runner Playwright, varredura de dados pessoais nos logs sempre, mesmo com e2e vermelho), **restart-test** (antes, confere que nenhum processo roda como root), **lighthouse** (4G emulado, 5 execuções, LCP mediano ≤ 2,5 s) e **k6** (roda quando `tests/e2e/load/availability.js` existir).

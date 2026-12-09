@@ -44,15 +44,17 @@ jobs:
         run: npm run lint
       - name: Typecheck
         run: npm run typecheck
-      - name: Testes de unidade (apps/* e packages/*, com cobertura)
+      # Testes de contrato (mapa em contracts/runtime.md, seção 6): `npm test` roda C1 (temas), C3, C5, C6, C7 e C9;
+      # `typecheck` cobre os exemplos de tipo de C6/C7; `contracts:check` cobre C1 (contraste), C8 e os geradores.
+      - name: Testes de unidade e de contrato (apps/* e packages/*, com cobertura)
         run: npm test
-      - name: Contratos (seed:manifest:check, lint:arch, drift do api-client, contraste dos tokens C1)
+      - name: Contratos (seed:manifest:check, lint:arch, generate:check de api-client e i18n, contraste C1, C8 e gate do audit)
         run: npm run contracts:check
       - name: Orçamento de bundle (JS inicial < 200 KB gzip)
         run: npm run bundle:check
       - name: npm audit (dependências de runtime, high+ bloqueia)
         run: npm run audit:deps
-      - name: npm audit de dev (high/critical só com exceção válida em infra/audit/exceptions.md)
+      - name: npm audit de dev (critical sempre bloqueia; high só com exceção válida em infra/audit/exceptions.md)
         run: npm run audit:dev
       - name: Relatório completo do npm audit (artefato)
         if: always()

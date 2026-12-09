@@ -1,5 +1,5 @@
 # Resort 3D · ambiente de desenvolvimento e de CI (C8, contracts/runtime.md).
-# Espelha o alvo de produção (front e API na Vercel; banco Postgres próprio acessível por DATABASE_URL):
+# Espelha o alvo de produção (front e API na Vercel; PostgreSQL gerenciado acessível por DATABASE_URL):
 # Postgres 17 é o mesmo motor da produção; o S3 local substitui o armazenamento S3-compatível de produção
 # (provedor a definir); Redis local substitui o cache de produção (a definir, ADR-0006).
 #
@@ -34,7 +34,7 @@ x-api-env: &api-env
   FAKE_ENGINE_FAILURE_RATE: ${FAKE_ENGINE_FAILURE_RATE:-0}
   FAKE_ENGINE_SCENARIO: ${FAKE_ENGINE_SCENARIO:-ok}
   FAKE_ENGINE_SCENARIOS: ${FAKE_ENGINE_SCENARIOS:-disabled}
-  # Reservadas para S1 (a API de F1 ainda não lê): mesmos nomes em produção (Vercel + Postgres próprio).
+  # Reservadas para S1 (a API de F1 ainda não lê): mesmos nomes em produção (Vercel + PostgreSQL gerenciado).
   DATABASE_URL: postgres://${POSTGRES_USER:-resort3d}:${POSTGRES_PASSWORD:-}@db:5432/${POSTGRES_DB:-resort3d}
   MIGRATE_DATABASE_URL: postgres://${POSTGRES_USER:-resort3d}:${POSTGRES_PASSWORD:-}@db:5432/${POSTGRES_DB:-resort3d}
   CACHE_URL: redis://:${REDIS_PASSWORD:-}@cache:6379/0
@@ -148,7 +148,7 @@ services:
     command:
       - node
       - -e
-      - "console.log(JSON.stringify({level:'info',time:new Date().toISOString(),msg:'migrate: F1 sem banco (adaptadores em memória); nada a migrar'}))"
+      - "console.log(JSON.stringify({level:'info',time:new Date().toISOString(),message:'migrate: F1 sem banco (adaptadores em memória); nada a migrar'}))"
     healthcheck:
       disable: true # job de execução única: o sinal de saúde é o código de saída 0
     read_only: true

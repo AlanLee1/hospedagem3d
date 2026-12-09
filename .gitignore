@@ -8,3 +8,15 @@ playwright-report/
 test-results/
 .DS_Store
 __pycache__/
+
+# Saídas de build e relatórios gerados por scripts locais (os mesmos viram artefatos no CI) · F1-OPS-D11
+dist-api/
+spike-report/
+bundle-report.json
+.lighthouseci/
+/restart-report.json
+/compose-logs.txt
+/npm-audit.json
+/gitleaks.sarif
+/trivy/
+/k6/

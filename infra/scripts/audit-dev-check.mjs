@@ -1,11 +1,12 @@
 // Gate do npm audit para devDependencies (infra/audit/exceptions.md).
-// Falha se um high/critical que só existe com as devDependencies não estiver na lista,
-// se a severidade passar da aceita ou se o prazo vencer. Runtime é coberto por `npm run audit:deps`.
+// Critical sempre falha: não existe exceção de critical, nem em dev (decisão do Orquestrador, F1-OPS).
+// High que só existe com as devDependencies falha se não estiver na lista ou se o prazo vencer.
+// Runtime é coberto por `npm run audit:deps`.
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
 const RANK = { info: 0, low: 1, moderate: 2, high: 3, critical: 4 };
-// AUDIT_ALL_JSON / AUDIT_RUNTIME_JSON: arquivos com a saída de `npm audit --json` (testes do próprio gate).
+// AUDIT_ALL_JSON / AUDIT_RUNTIME_JSON / AUDIT_EXCEPTIONS: arquivos com a saída de `npm audit --json` (testes do próprio gate).
 const audit = (args) => {
   const file = args ? process.env.AUDIT_RUNTIME_JSON : process.env.AUDIT_ALL_JSON;
   if (file) return JSON.parse(readFileSync(file, 'utf8'));
@@ -22,7 +23,7 @@ const all = highPlus(audit(''));
 const runtime = highPlus(audit('--omit=dev'));
 const devOnly = Object.entries(all).filter(([name]) => !(name in runtime));
 
-const rows = readFileSync(new URL('../audit/exceptions.md', import.meta.url), 'utf8')
+const rows = readFileSync(process.env.AUDIT_EXCEPTIONS ?? new URL('../audit/exceptions.md', import.meta.url), 'utf8')
   .split('\n')
   .filter((l) => /^\|\s*[^|\s-][^|]*\|\s*(high|critical)\s*\|/.test(l))
   .map((l) => l.split('|').map((c) => c.trim()))
@@ -31,10 +32,12 @@ const exceptions = new Map(rows.map((r) => [r.pkg, r]));
 const today = new Date().toISOString().slice(0, 10);
 
 const problems = [];
+// Uma linha de critical na tabela é erro mesmo sem achado correspondente.
+for (const r of rows) if (r.severity === 'critical') problems.push(`${r.pkg}: exceção de critical não é permitida; remova a linha`);
 for (const [name, v] of devOnly) {
   const ex = exceptions.get(name);
-  if (!ex) problems.push(`${name} (${v.severity}): fora da lista de exceções`);
-  else if (RANK[v.severity] > RANK[ex.severity]) problems.push(`${name}: ${v.severity} acima do aceito (${ex.severity})`);
+  if (v.severity === 'critical') problems.push(`${name}: critical não admite exceção`);
+  else if (!ex) problems.push(`${name} (${v.severity}): fora da lista de exceções`);
   else if (ex.until < today) problems.push(`${name}: exceção vencida em ${ex.until} (dono: ${ex.owner})`);
   else console.log(`exceção ok   ${name} (${v.severity}) até ${ex.until} · ${ex.owner}`);
 }
