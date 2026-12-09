@@ -1,4 +1,5 @@
 import pg from 'pg';
+import { DependencyUnavailableError } from '../application/errors.js';
 import type { TenantId } from '../kernel/index.js';
 import { migrationNames } from './migrator.js';
 
@@ -9,6 +10,20 @@ export interface DatabaseOptions {
   /** Small on purpose: serverless instances and a transaction-mode pooler (ADR-0006). */
   readonly max?: number;
   readonly onError?: (error: Error) => void;
+}
+
+const NETWORK_CODES = new Set(['ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT', 'ENOTFOUND', 'EAI_AGAIN', 'EHOSTUNREACH', 'ENETUNREACH', 'EPIPE']);
+/** SQLSTATE: class 08 (connection), server shutting down or starting up, too many connections. */
+const UNAVAILABLE_SQLSTATE = /^(08...|57P0[123]|53300)$/;
+/** pg reports its own timeouts and dropped sockets without a code. */
+const UNAVAILABLE_MESSAGE = /connection terminated|timeout exceeded when trying to connect|query read timeout|not queryable/i;
+
+/** True when the database could not be reached, as opposed to a query that is wrong. */
+export function isConnectionFailure(error: unknown): error is Error {
+  if (!(error instanceof Error)) return false;
+  const { code } = error as Error & { code?: unknown };
+  if (typeof code === 'string' && (NETWORK_CODES.has(code) || UNAVAILABLE_SQLSTATE.test(code))) return true;
+  return UNAVAILABLE_MESSAGE.test(error.message);
 }
 
 /**
@@ -53,6 +68,14 @@ export class Database {
   }
 
   private async transaction<T>(tenant: string, work: (client: pg.PoolClient) => Promise<T>): Promise<T> {
+    try {
+      return await this.run(tenant, work);
+    } catch (error) {
+      throw isConnectionFailure(error) ? new DependencyUnavailableError('database', error) : error;
+    }
+  }
+
+  private async run<T>(tenant: string, work: (client: pg.PoolClient) => Promise<T>): Promise<T> {
     const client = await this.pool.connect();
     let broken = false;
     try {

@@ -1,5 +1,5 @@
 import { BookingEngineError } from '../booking-engine/booking-engine.gateway.js';
-import { NotFoundError } from '../application/errors.js';
+import { DependencyUnavailableError, NotFoundError } from '../application/errors.js';
 import { DEFAULT_LANGUAGE, DomainValidationError, isSlug, type Language } from '../kernel/index.js';
 import { PROBLEM_MESSAGES } from './problem-messages.js';
 
@@ -53,6 +53,9 @@ export function toProblem(error: unknown, language: Language = DEFAULT_LANGUAGE)
       default:
         return { type: urn('booking-engine-unavailable'), status: 503, ...text.engineUnavailable };
     }
+  }
+  if (error instanceof DependencyUnavailableError) {
+    return { type: urn('service-unavailable'), status: 503, ...text.serviceUnavailable };
   }
   return { type: urn('internal'), status: 500, ...text.internal };
 }

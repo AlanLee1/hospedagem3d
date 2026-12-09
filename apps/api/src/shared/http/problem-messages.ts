@@ -15,6 +15,7 @@ export interface ProblemMessages {
   readonly engineTimeout: { readonly title: string; readonly detail: string };
   readonly engineInvalid: { readonly title: string; readonly detail: string };
   readonly engineUnavailable: { readonly title: string; readonly detail: string };
+  readonly serviceUnavailable: { readonly title: string; readonly detail: string };
   readonly internal: { readonly title: string; readonly detail: string };
 }
 
@@ -34,6 +35,7 @@ export const PROBLEM_MESSAGES: Record<Language, ProblemMessages> = {
     engineTimeout: { title: 'Motor de reservas sem resposta', detail: 'O motor de reservas demorou demais. Tente novamente em instantes.' },
     engineInvalid: { title: 'Resposta inválida do motor de reservas', detail: 'Não foi possível confirmar preços agora. Tente novamente em instantes.' },
     engineUnavailable: { title: 'Motor de reservas indisponível', detail: 'Não foi possível consultar preços agora. Tente novamente em instantes.' },
+    serviceUnavailable: { title: 'Serviço indisponível', detail: 'O serviço está temporariamente indisponível. Tente novamente em instantes.' },
     internal: { title: 'Erro inesperado', detail: 'Ocorreu um erro inesperado.' },
   },
   es: {
@@ -49,6 +51,7 @@ export const PROBLEM_MESSAGES: Record<Language, ProblemMessages> = {
     engineTimeout: { title: 'El motor de reservas no responde', detail: 'El motor de reservas tardó demasiado. Inténtelo de nuevo en unos instantes.' },
     engineInvalid: { title: 'Respuesta no válida del motor de reservas', detail: 'No fue posible confirmar los precios. Inténtelo de nuevo en unos instantes.' },
     engineUnavailable: { title: 'Motor de reservas no disponible', detail: 'No fue posible consultar los precios. Inténtelo de nuevo en unos instantes.' },
+    serviceUnavailable: { title: 'Servicio no disponible', detail: 'El servicio no está disponible temporalmente. Inténtelo de nuevo en unos instantes.' },
     internal: { title: 'Error inesperado', detail: 'Se produjo un error inesperado.' },
   },
   en: {
@@ -64,6 +67,7 @@ export const PROBLEM_MESSAGES: Record<Language, ProblemMessages> = {
     engineTimeout: { title: 'Booking engine did not respond', detail: 'The booking engine took too long. Please try again shortly.' },
     engineInvalid: { title: 'Invalid booking engine response', detail: 'Prices could not be confirmed right now. Please try again shortly.' },
     engineUnavailable: { title: 'Booking engine unavailable', detail: 'Prices could not be checked right now. Please try again shortly.' },
+    serviceUnavailable: { title: 'Service unavailable', detail: 'The service is temporarily unavailable. Please try again shortly.' },
     internal: { title: 'Unexpected error', detail: 'An unexpected error occurred.' },
   },
 };
