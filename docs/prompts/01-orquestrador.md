@@ -41,6 +41,10 @@ O orquestrador da construção usa **Sonnet** (confirmado pelo Alan em 2026-12-0
 | Sonnet | código, testes, QA, contratos, decisões de arquitetura, depuração (padrão de Design, Frontend, Backend, DevOps e QA; QA e Backend sempre) |
 | Haiku | pesquisas rápidas, resumos, documentação simples, formatação e tarefas mecânicas |
 
+## Painel de acompanhamento (pedido do Alan, 2026-12-09)
+
+A cada mudança o orquestrador atualiza `../painel/status.json` (fora do Git) com `node ../painel/status.mjs ...`: `run start` ao delegar, `run end` no retorno, `task`/`phase`/`project`/`log` nas transições. Protocolo em `../painel/README.md`.
+
 ## Fases, ordem e dependências
 
 ```
