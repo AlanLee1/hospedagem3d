@@ -13,7 +13,11 @@ export async function createApp(config: AppConfig, overrides: ContainerOverrides
 
   @Module({
     controllers: [...container.controllers, HealthController],
-    providers: [...container.providers, { provide: READINESS_CHECKS, useValue: container.readiness }],
+    providers: [
+      ...container.providers,
+      { provide: READINESS_CHECKS, useValue: container.readiness },
+      { provide: 'CONNECTIONS', useValue: { onApplicationShutdown: () => container.close() } },
+    ],
   })
   class AppModule {}
 

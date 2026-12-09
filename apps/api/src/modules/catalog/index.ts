@@ -9,3 +9,7 @@ export type { BookingInfoPort, BookingInfo } from './application/ports/booking-i
 export type { ContentHasher } from './application/ports/content-hasher.js';
 export { InMemoryResortRepository, resortFromSeed } from './adapters/out/memory/in-memory-resort-repository.js';
 export { ResortsController } from './adapters/in/http/resorts.controller.js';
+export { PostgresResortRepository } from './adapters/out/db/postgres-resort-repository.js';
+export { GetFloorPlan, type FloorPlanResult } from './application/get-floor-plan.js';
+export { renderFloorPlanSvg } from './application/floor-plan-svg.js';
+export { FloorPlansController } from './adapters/in/http/floor-plans.controller.js';

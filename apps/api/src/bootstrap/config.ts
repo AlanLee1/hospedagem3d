@@ -6,6 +6,10 @@ export interface AppConfig {
   readonly port: number;
   readonly logLevel: LogLevel;
   readonly corsOrigins: readonly string[];
+  /** null = in-memory repositories (dev and tests only). */
+  readonly databaseUrl: string | null;
+  /** null = in-memory availability cache (dev and tests only). */
+  readonly cacheUrl: string | null;
   readonly bookingEngine: { readonly timeoutMs: number; readonly retries: number; readonly backoffMs: number };
   readonly availabilityCache: { readonly ttlMs: number; readonly staleTtlMs: number };
   readonly fakeEngine: {
@@ -37,7 +41,11 @@ export function loadConfig(env: Env = process.env): AppConfig {
   if (!scenario) throw new Error(`FAKE_ENGINE_SCENARIO inválido. Use: ${FAKE_SCENARIOS.join(', ')}.`);
   const scenarios = env.FAKE_ENGINE_SCENARIOS ?? 'disabled';
   if (!['enabled', 'disabled'].includes(scenarios)) throw new Error('FAKE_ENGINE_SCENARIOS deve ser "enabled" ou "disabled".');
+  const cacheUrl = env.CACHE_URL || null;
+  if (cacheUrl && !/^rediss?:\/\//.test(cacheUrl)) throw new Error('CACHE_URL deve começar com redis:// ou rediss://.');
   return {
+    databaseUrl: env.DATABASE_URL || null,
+    cacheUrl,
     port: int(env, 'PORT', 3000, 1),
     logLevel,
     corsOrigins: (env.CORS_ORIGINS ?? '').split(',').map((o) => o.trim()).filter(Boolean),
@@ -58,4 +66,11 @@ export function loadConfig(env: Env = process.env): AppConfig {
       scenariosEnabled: scenarios === 'enabled',
     },
   };
+}
+
+/** The migrate job uses a direct connection (no pooler) when one is given. */
+export function loadMigrationConfig(env: Env = process.env): { readonly databaseUrl: string } {
+  const databaseUrl = env.MIGRATE_DATABASE_URL || env.DATABASE_URL;
+  if (!databaseUrl) throw new Error('Defina MIGRATE_DATABASE_URL ou DATABASE_URL.');
+  return { databaseUrl };
 }

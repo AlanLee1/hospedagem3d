@@ -13,6 +13,26 @@ Monólito modular NestJS (ADR-0001/0002). Contratos que esta API publica: C3 `co
 | `npm run typecheck -w apps/api` | `tsc --noEmit` |
 | `npm run seed:manifest -w apps/api` | Gera `contracts/scene/examples/*.manifest.json` a partir do seed |
 | `npm run seed:manifest:check -w apps/api` | Falha se os exemplos estiverem desatualizados (CI) |
+| `npm run migrate -w apps/api` | Migrações + seed no banco de `MIGRATE_DATABASE_URL`/`DATABASE_URL` (na imagem: `node dist/migrate.js`) |
+| `npm run test:integration -w apps/api` | Isolamento entre tenants contra Postgres real (ver abaixo) |
+| `npm run plans:export -w apps/api -- <dir>` | Grava as plantas SVG como arquivos estáticos (caminho relativo = a partir da raiz do repositório) |
+
+## Persistência, cache e resiliência
+
+- Sem `DATABASE_URL`, os repositórios são em memória (dev e testes). Com ela, Postgres: migrações em `src/shared/db/migrations/` (aplicadas em ordem, uma vez), seed recarregado a cada execução do job (substitui o catálogo dos tenants do seed; eventos não são tocados).
+- RLS por tenant (ADR-0003): cada consulta roda numa transação com `SET LOCAL ROLE resort3d_app` e `app.tenant_id`. O usuário de `DATABASE_URL` precisa ser membro desse papel (a migração concede ao usuário que a executa; se forem usuários diferentes, `GRANT resort3d_app TO <usuário da API>`). As únicas leituras sem tenant são as funções `resolve_tenant_by_slug`/`_by_host`.
+- Sem `CACHE_URL`, cache em memória; com ela, Redis. Falha do cache vira consulta direta ao motor (e `/health/ready` 503).
+- Circuit breaker por resort: abre após 5 falhas seguidas, por 30 s, devolve o mesmo tipo de erro (o preço `stale` continua valendo) e então testa uma chamada. Estado por processo.
+- `/health/ready` verifica `database` (alcançável e migrado) e `cache`.
+- Plantas 2D: `GET /assets/{slug}/plans/{andar}.svg` (o `plan2d.url` do manifesto), uma forma por quarto com `id="room-<número>"`, duas fileiras e um corredor.
+
+Teste de integração (banco descartável: o schema `public` é recriado):
+
+```sh
+docker run -d --rm -p 127.0.0.1:55432:5432 -e POSTGRES_PASSWORD=test postgres:17.12-alpine3.24
+TEST_DATABASE_URL=postgres://postgres:test@127.0.0.1:55432/postgres npm run test:integration -w apps/api
+# opcional: TEST_CACHE_URL=redis://127.0.0.1:56379/0
+```
 
 ## Estrutura
 
@@ -20,7 +40,8 @@ Monólito modular NestJS (ADR-0001/0002). Contratos que esta API publica: C3 `co
 src/
   modules/<contexto>/{domain,application,adapters}   tenancy, catalog, availability, booking-handoff, analytics, assets
   shared/kernel/          value objects (Money, DateRange, Occupancy, ...), sem dependências
-  shared/booking-engine/  porta C7, decorador de resiliência (timeout + retry) e FakeBookingEngine
+  shared/booking-engine/  porta C7, resiliência (timeout + retry + circuit breaker) e FakeBookingEngine
+  shared/db/, cache/      conexão Postgres com RLS, migrações SQL, cliente Redis
   shared/http/            logs JSON, contexto da requisição, Problem Details
   seed/                   fonte única dos dados de resort-demo e resort-teste
   bootstrap/              composition root: único lugar que conhece todos os módulos
@@ -33,6 +54,9 @@ Módulos não importam uns aos outros; o `bootstrap/` liga o serviço público d
 | Variável | Padrão | Uso |
 |---|---|---|
 | `PORT` | `3000` | Porta HTTP |
+| `DATABASE_URL` | vazio (memória) | Postgres da API |
+| `MIGRATE_DATABASE_URL` | `DATABASE_URL` | Conexão direta do job de migração |
+| `CACHE_URL` | vazio (memória) | `redis://` ou `rediss://` |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn`, `error` |
 | `CORS_ORIGINS` | vazio (CORS desligado) | Origens permitidas, separadas por vírgula |
 | `BOOKING_ENGINE_TIMEOUT_MS` | `3000` | Tempo limite por chamada ao motor |

@@ -1,0 +1,145 @@
+/**
+ * Integration with a real Postgres (and Redis, when TEST_CACHE_URL is set). Skipped without
+ * TEST_DATABASE_URL, which must point at a disposable database: the schema is recreated.
+ *   TEST_DATABASE_URL=postgres://postgres:test@localhost:55432/postgres npm run test:integration -w apps/api
+ */
+import pg from 'pg';
+import request from 'supertest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { runMigrations } from '../../src/bootstrap/run-migrations.js';
+import { PostgresEventSink } from '../../src/modules/analytics/index.js';
+import { AnalyticsEvent } from '../../src/modules/analytics/domain/analytics-event.js';
+import { PostgresResortRepository } from '../../src/modules/catalog/index.js';
+import { PostgresTenantRepository } from '../../src/modules/tenancy/index.js';
+import { seed } from '../../src/seed/index.js';
+import { Database } from '../../src/shared/db/postgres.js';
+import { tenantId } from '../../src/shared/kernel/index.js';
+import { startTestApp, type TestApp } from '../helpers/app.js';
+
+const DATABASE_URL = process.env.TEST_DATABASE_URL;
+const CACHE_URL = process.env.TEST_CACHE_URL;
+
+const [demo, teste] = seed.resorts as [(typeof seed.resorts)[number], (typeof seed.resorts)[number]];
+const DEMO = tenantId(demo.tenantId);
+const TESTE = tenantId(teste.tenantId);
+const TABLES = ['tenants', 'resorts', 'buildings', 'floors', 'pois', 'categories', 'rooms', 'exact_room_policies', 'analytics_events'];
+const owner = (table: string) => (table === 'tenants' ? 'id' : 'tenant_id');
+
+describe.skipIf(!DATABASE_URL)('PostgreSQL with RLS', () => {
+  let db: Database;
+
+  beforeAll(async () => {
+    const admin = new pg.Client({ connectionString: DATABASE_URL });
+    await admin.connect();
+    await admin.query('DROP SCHEMA public CASCADE; CREATE SCHEMA public; GRANT USAGE ON SCHEMA public TO PUBLIC');
+    await admin.end();
+    await runMigrations(DATABASE_URL!, seed);
+    db = new Database({ connectionString: DATABASE_URL! });
+    const event = AnalyticsEvent.create({
+      eventId: '11111111-1111-4111-8111-111111111111', sessionId: '22222222-2222-4222-8222-222222222222',
+      name: 'poi_focused', occurredAt: '2026-12-07T15:00:00Z', properties: { poiId: 'reception' },
+    });
+    const sink = new PostgresEventSink(db);
+    await sink.append(DEMO, [event]);
+    await sink.append(DEMO, [event]); // idempotent by eventId
+    await sink.append(TESTE, [event]);
+  });
+
+  afterAll(async () => {
+    await db.close();
+  });
+
+  it('migrations and seed are idempotent', async () => {
+    expect(await runMigrations(DATABASE_URL!, seed)).toEqual({ applied: [] });
+    expect(await db.isReady()).toBe(true);
+    const { rows } = await db.withTenant(DEMO, (c) => c.query('SELECT count(*)::int AS n FROM rooms'));
+    expect(rows[0].n).toBe(120);
+  });
+
+  it.each(TABLES)('%s: a query without WHERE only returns the current tenant', async (table) => {
+    for (const tenant of [DEMO, TESTE]) {
+      const { rows } = await db.withTenant(tenant, (c) => c.query(`SELECT DISTINCT ${owner(table)} AS t FROM ${table}`));
+      expect(rows).toEqual([{ t: tenant }]);
+    }
+  });
+
+  it.each(TABLES)('%s: nothing is visible without a tenant', async (table) => {
+    const { rows } = await db.withoutTenant((c) => c.query(`SELECT 1 FROM ${table}`));
+    expect(rows).toEqual([]);
+  });
+
+  it('cannot read another tenant even when asking for it by id', async () => {
+    const { rows } = await db.withTenant(TESTE, (c) => c.query('SELECT 1 FROM rooms WHERE tenant_id = $1', [DEMO]));
+    expect(rows).toEqual([]);
+    expect(await new PostgresResortRepository(db).findBySlug(TESTE, demo.slug)).toBeNull();
+  });
+
+  it('cannot write into another tenant, nor change the catalog at all', async () => {
+    const insert = (target: string) =>
+      db.withTenant(TESTE, (c) =>
+        c.query(
+          `INSERT INTO analytics_events VALUES ($1, gen_random_uuid(), 'scene_loaded', now(), gen_random_uuid(), '{}')`,
+          [target],
+        ),
+      );
+    await expect(insert(DEMO)).rejects.toThrow(/row-level security/);
+    await expect(db.withTenant(TESTE, (c) => c.query('UPDATE rooms SET number = number'))).rejects.toThrow(/permission denied/);
+    await expect(db.withTenant(TESTE, (c) => c.query('DELETE FROM tenants'))).rejects.toThrow(/permission denied/);
+  });
+
+  it('the tenant setting does not survive the transaction (pooled connections)', async () => {
+    const single = new Database({ connectionString: DATABASE_URL!, max: 1 });
+    await single.withTenant(DEMO, (c) => c.query('SELECT 1'));
+    const { rows } = await single.withoutTenant((c) => c.query('SELECT 1 FROM rooms'));
+    expect(rows).toEqual([]);
+    await single.close();
+  });
+
+  it('resolves tenants by slug and by host', async () => {
+    const tenants = new PostgresTenantRepository(db);
+    expect((await tenants.findBySlug('resort-teste'))?.id).toBe(TESTE);
+    expect((await tenants.findByHost('Resort-Demo.localhost:8080'))?.id).toBe(DEMO);
+    expect(await tenants.findBySlug("x' OR '1'='1")).toBeNull();
+  });
+
+  describe('API over Postgres', () => {
+    let memory: TestApp;
+    let postgres: TestApp;
+    beforeAll(async () => {
+      memory = await startTestApp();
+      postgres = await startTestApp({ DATABASE_URL: DATABASE_URL!, ...(CACHE_URL ? { CACHE_URL } : {}) });
+    });
+    afterAll(async () => {
+      await memory.app.close();
+      await postgres.app.close();
+    });
+
+    const search = { checkIn: '2027-01-10', checkOut: '2027-01-14', occupancy: { adults: 2, childrenAges: [4, 9] } };
+
+    it('is ready only with the database (and cache) answering', async () => {
+      const res = await request(postgres.server).get('/health/ready');
+      expect(res.status).toBe(200);
+      expect(Object.keys(res.body.checks)).toEqual(['database', ...(CACHE_URL ? ['cache'] : []), 'booking-engine']);
+    });
+
+    it.each(['resort-demo', 'resort-teste'])('%s: same answers as the in-memory adapters', async (slug) => {
+      for (const path of [`/v1/resorts/${slug}`, `/v1/resorts/${slug}/scene-manifest`, `/assets/${slug}/plans/a-f1.svg`]) {
+        const [a, b] = await Promise.all([request(memory.server).get(path), request(postgres.server).get(path)]);
+        expect(b.status, path).toBe(200);
+        expect(b.text ?? b.body.toString(), path).toBe(a.text ?? a.body.toString());
+      }
+      const send = (app: TestApp) => request(app.server).post(`/v1/resorts/${slug}/availability-search`).send(search);
+      const first = await send(postgres);
+      expect(first.body).toEqual((await send(memory)).body);
+      expect((await send(postgres)).body).toEqual(first.body); // served from the cache
+    });
+
+    it('never mixes tenants in a response', async () => {
+      const res = await request(postgres.server).post('/v1/resorts/resort-teste/availability-search').send(search);
+      const own = new Set(teste.rooms.map((r) => r.id));
+      expect(res.body.rooms).toHaveLength(12);
+      expect(res.body.rooms.every((r: { roomId: string }) => own.has(r.roomId))).toBe(true);
+      expect((await request(postgres.server).get('/assets/resort-teste/plans/b-f1.svg')).status).toBe(404);
+    });
+  });
+});

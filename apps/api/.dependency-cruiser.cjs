@@ -38,7 +38,7 @@ module.exports = {
       comment: 'Dependencies point inwards: application never imports adapters, seed, bootstrap or concrete engines.',
       severity: 'error',
       from: { path: '^src/modules/([^/]+)/application/' },
-      to: { path: ['^src/modules/$1/adapters/', '^src/seed/', '^src/bootstrap/', '^src/shared/http/', '^src/shared/booking-engine/(fake|resilient)'] },
+      to: { path: ['^src/modules/$1/adapters/', '^src/seed/', '^src/bootstrap/', '^src/shared/http/', '^src/shared/booking-engine/(fake|resilient|circuit)', '^src/shared/(db|cache)/'] },
     },
     {
       name: 'no-cross-module',

@@ -1,35 +1,50 @@
 import { createHash } from 'node:crypto';
-import { InMemoryEventSink, IngestAnalyticsEvents } from '../modules/analytics/index.js';
+import { InMemoryEventSink, IngestAnalyticsEvents, PostgresEventSink } from '../modules/analytics/index.js';
 import {
   AvailabilityController,
   InMemoryAvailabilityCache,
+  RedisAvailabilityCache,
   SearchAvailability,
   type ExactRoomPolicyPort,
   type RoomInventoryPort,
 } from '../modules/availability/index.js';
-import { GetExactRoomPolicy, InMemoryExactRoomPolicyRepository, exactRoomPolicyFromSeed } from '../modules/booking-handoff/index.js';
 import {
+  GetExactRoomPolicy,
+  InMemoryExactRoomPolicyRepository,
+  PostgresExactRoomPolicyRepository,
+  exactRoomPolicyFromSeed,
+} from '../modules/booking-handoff/index.js';
+import {
+  FloorPlansController,
+  GetFloorPlan,
   GetPublicResort,
   GetResortInventory,
   GetSceneManifest,
   InMemoryResortRepository,
+  PostgresResortRepository,
   ResortsController,
   resortFromSeed,
   type BookingInfoPort,
   type ContentHasher,
   type TenantDirectory,
 } from '../modules/catalog/index.js';
-import { InMemoryTenantRepository, ResolveTenant, tenantFromSeed } from '../modules/tenancy/index.js';
+import { InMemoryTenantRepository, PostgresTenantRepository, ResolveTenant, tenantFromSeed } from '../modules/tenancy/index.js';
 import { seed as defaultSeed, type Seed } from '../seed/index.js';
 import { systemClock, type Clock } from '../shared/application/clock.js';
 import type { BookingEngineGateway } from '../shared/booking-engine/booking-engine.gateway.js';
+import { CircuitBreakerBookingEngineGateway } from '../shared/booking-engine/circuit-breaker.js';
 import { FakeBookingEngine } from '../shared/booking-engine/fake/fake-booking-engine.js';
 import { FakeEngineServer } from '../shared/booking-engine/fake/fake-engine-server.js';
 import { ResilientBookingEngineGateway } from '../shared/booking-engine/resilient-booking-engine.js';
+import { RedisCache } from '../shared/cache/redis.js';
+import { Database } from '../shared/db/postgres.js';
 import { JsonLogger, type LogSink } from '../shared/http/json-logger.js';
 import { requestContext } from '../shared/http/request-context.js';
 import { tenantId } from '../shared/kernel/index.js';
 import type { AppConfig } from './config.js';
+
+/** Not environment variables: C8 1.0.0 has none for the circuit breaker. */
+const CIRCUIT_BREAKER = { failureThreshold: 5, openMs: 30_000 };
 
 export interface ContainerOverrides {
   readonly clock?: Clock;
@@ -62,15 +77,32 @@ export function createContainer(config: AppConfig, overrides: ContainerOverrides
     now: () => clock.now(),
     ...(overrides.random ? { random: overrides.random } : {}),
   });
-  const engine: BookingEngineGateway = new ResilientBookingEngineGateway(new FakeBookingEngine(fakeServer), {
+  /** Test mode keeps cache entries and circuits apart per fake-engine scenario. */
+  const fakeScenario = () => requestContext.current()?.fakeScenario ?? '';
+  const resilient = new ResilientBookingEngineGateway(new FakeBookingEngine(fakeServer), {
     ...config.bookingEngine,
     ...(overrides.sleep ? { sleep: overrides.sleep } : {}),
   });
+  const engine: BookingEngineGateway = new CircuitBreakerBookingEngineGateway(resilient, {
+    ...CIRCUIT_BREAKER,
+    now: () => clock.now().getTime(),
+    scope: fakeScenario,
+  });
+
+  // Outbound adapters: chosen by the environment variables, never by NODE_ENV.
+  const warn = (message: string) => (error: unknown) =>
+    logger.write('warn', message, { error: error instanceof Error ? error.message : String(error) });
+  const db = config.databaseUrl ? new Database({ connectionString: config.databaseUrl, onError: warn('database connection error') }) : null;
+  const redis = config.cacheUrl ? new RedisCache(config.cacheUrl, warn('cache connection error')) : null;
 
   // Modules.
-  const resolveTenant = new ResolveTenant(new InMemoryTenantRepository(data.tenants.map(tenantFromSeed)));
-  const resortRepository = new InMemoryResortRepository(data.resorts.map(resortFromSeed));
-  const getExactRoomPolicy = new GetExactRoomPolicy(new InMemoryExactRoomPolicyRepository(data.resorts.map(exactRoomPolicyFromSeed)));
+  const resolveTenant = new ResolveTenant(
+    db ? new PostgresTenantRepository(db) : new InMemoryTenantRepository(data.tenants.map(tenantFromSeed)),
+  );
+  const resortRepository = db ? new PostgresResortRepository(db) : new InMemoryResortRepository(data.resorts.map(resortFromSeed));
+  const getExactRoomPolicy = new GetExactRoomPolicy(
+    db ? new PostgresExactRoomPolicyRepository(db) : new InMemoryExactRoomPolicyRepository(data.resorts.map(exactRoomPolicyFromSeed)),
+  );
 
   // Bridges (module A's public service → module B's port).
   const tenantDirectory: TenantDirectory = {
@@ -98,30 +130,41 @@ export function createContainer(config: AppConfig, overrides: ContainerOverrides
     },
   };
   const exactRoomPolicy: ExactRoomPolicyPort = { forResort: (t, r) => getExactRoomPolicy.execute(t, r) };
-  const availabilityCache = new InMemoryAvailabilityCache({
-    ...config.availabilityCache,
-    now: () => clock.now().getTime(),
-    namespace: () => requestContext.current()?.fakeScenario ?? '',
-  });
+  const cacheOptions = { ...config.availabilityCache, now: () => clock.now().getTime(), namespace: fakeScenario };
+  const availabilityCache = redis
+    ? new RedisAvailabilityCache(redis, { ...cacheOptions, onError: warn('availability cache error') })
+    : new InMemoryAvailabilityCache(cacheOptions);
   const searchAvailability = new SearchAvailability(roomInventory, engine, availabilityCache, exactRoomPolicy, clock);
-  const ingestAnalyticsEvents = new IngestAnalyticsEvents(new InMemoryEventSink());
+  const ingestAnalyticsEvents = new IngestAnalyticsEvents(db ? new PostgresEventSink(db) : new InMemoryEventSink());
+  const getFloorPlan = new GetFloorPlan(tenantDirectory, resortRepository, hasher);
 
   const readiness: ReadinessCheck[] = [
-    { name: 'catalog', check: async () => ({ ok: data.resorts.length > 0, detail: `${data.resorts.length} resorts` }) },
+    ...(db
+      ? [{ name: 'database', check: async () => ((await db.isReady()) ? { ok: true } : { ok: false, detail: 'migrations pending' }) }]
+      : [{ name: 'catalog', check: async () => ({ ok: data.resorts.length > 0, detail: `${data.resorts.length} resorts` }) }]),
+    ...(redis ? [{ name: 'cache', check: async () => ({ ok: await redis.ping() }) }] : []),
     { name: 'booking-engine', check: async () => ({ ok: true, detail: 'fake' }) },
   ];
+
+  /** Releases the connections on shutdown (C8 R12). */
+  const close = async () => {
+    redis?.close();
+    await db?.close();
+  };
 
   return {
     config,
     logger,
     readiness,
+    close,
     providers: [
       { provide: GetPublicResort, useValue: getPublicResort },
       { provide: GetSceneManifest, useValue: getSceneManifest },
       { provide: SearchAvailability, useValue: searchAvailability },
       { provide: IngestAnalyticsEvents, useValue: ingestAnalyticsEvents },
+      { provide: GetFloorPlan, useValue: getFloorPlan },
     ],
-    controllers: [ResortsController, AvailabilityController],
+    controllers: [ResortsController, AvailabilityController, FloorPlansController],
     // Exposed for tests and scripts.
     services: { getSceneManifest, getPublicResort, searchAvailability, availabilityCache },
   };

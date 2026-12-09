@@ -1,0 +1,8 @@
+{
+  "selection": {
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "boardType": "all-inclusive",
+    "total": { "amount": 1, "currency": "BRL" }
+  },
+  "search": { "checkIn": "2027-01-10", "checkOut": "2027-01-14", "occupancy": { "adults": 2 } }
+}

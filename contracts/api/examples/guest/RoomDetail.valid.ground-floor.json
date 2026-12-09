@@ -1,0 +1,14 @@
+{
+  "roomId": "603e98d1-6472-54ab-bf19-793bf62ea409",
+  "number": "A-101",
+  "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+  "buildingId": "a",
+  "floorLevel": 0,
+  "view": "garden",
+  "areaM2": 30,
+  "accessible": true,
+  "petFriendly": false,
+  "photos": [{ "url": "/assets/resort-demo/photos/a-101.jpg", "alt": "Quarto A-101" }],
+  "tourUrl": null,
+  "walkingMinutes": { "reception": 4, "main-pool": 2 }
+}

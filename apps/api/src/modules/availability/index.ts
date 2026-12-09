@@ -5,3 +5,4 @@ export type { ExactRoomPolicyPort, ExactRoomPolicyView } from './application/por
 export type { AvailabilityCache } from './application/ports/availability-cache.js';
 export { InMemoryAvailabilityCache, type InMemoryCacheOptions } from './adapters/out/cache/in-memory-availability-cache.js';
 export { AvailabilityController } from './adapters/in/http/availability.controller.js';
+export { RedisAvailabilityCache, type RedisCacheOptions } from './adapters/out/cache/redis-availability-cache.js';
