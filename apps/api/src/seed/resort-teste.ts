@@ -22,7 +22,7 @@ export const resortTesteTenant: SeedTenant = {
     version: 1,
     brand: { primary: '#7FD1B9', accent: '#E9B949' },
     font: { display: 'Fraunces', body: 'Manrope' },
-    logo: { url: `http://${SLUG}.localhost/assets/logo.svg`, alt: 'Resort Teste' },
+    logo: { url: `${ASSETS}/logo.svg`, alt: 'Resort Teste' },
     radius: { scale: 1.5 },
   },
   panelUsers: [{ email: 'gestor@resort-teste.example.test', role: 'manager' }],
@@ -60,13 +60,13 @@ const rooms: SeedRoom[] = Array.from({ length: 12 }, (_, i) => {
     categoryId: category.id,
     buildingId: 'a',
     floorId: 'a-f1',
-    floorLevel: 1,
+    floorLevel: 0,
     view: chalet ? 'forest' : 'garden',
     accessible: false,
     petFriendly: chalet,
     nodeName: `ROOM_${number.replace('-', '_')}`,
     plan2dShapeId: `room-${number}`,
-    walkingMinutes: walkingMinutes([(pos - 6.5) * 5, 0, 0], centre, 1, placements),
+    walkingMinutes: walkingMinutes([(pos - 6.5) * 5, 0, 0], centre, 0, placements),
   } satisfies SeedRoom;
 });
 
@@ -88,7 +88,7 @@ export const resortTeste: SeedResort = {
       limits: { minDistance: 15, maxDistance: 200, minPolar: 0.2, maxPolar: 1.3 },
     },
   },
-  buildings: [{ id: 'a', label: 'Bloco A', nodeName: 'BUILDING_A', floors: [{ id: 'a-f1', level: 1, plan2dUrl: `${ASSETS}/plans/a-f1.svg` }] }],
+  buildings: [{ id: 'a', label: 'Bloco A', nodeName: 'BUILDING_A', floors: [{ id: 'a-f1', level: 0, plan2dUrl: `${ASSETS}/plans/a-f1.svg` }] }],
   pois: placements.map((p) => p.poi),
   categories,
   rooms,

@@ -3,7 +3,7 @@ import { seed, seedIds } from '../../src/seed/index.js';
 import { BookingEngineError, type BookingEngineGateway, type EngineStaySearch, type ResortRef } from '../../src/shared/booking-engine/booking-engine.gateway.js';
 import { FakeBookingEngine } from '../../src/shared/booking-engine/fake/fake-booking-engine.js';
 import { FakeEngineServer } from '../../src/shared/booking-engine/fake/fake-engine-server.js';
-import { fnv1a, nightlyPrice, seasonFactor } from '../../src/shared/booking-engine/fake/fake-pricing.js';
+import { divideHalfUp, fnv1a, nightlyPrice, roomNightPrice, seasonFactor } from '../../src/shared/booking-engine/fake/fake-pricing.js';
 import { parseFakeScenario, type FakeScenario } from '../../src/shared/booking-engine/fake/fake-scenario.js';
 import { ResilientBookingEngineGateway } from '../../src/shared/booking-engine/resilient-booking-engine.js';
 import { CalendarDate, DateRange, Occupancy, tenantId } from '../../src/shared/kernel/index.js';
@@ -22,10 +22,28 @@ function engine(scenario: FakeScenario = 'ok', extra: Partial<ConstructorParamet
 
 describe('fake pricing (published formula)', () => {
   it('applies weekend and high-season factors', () => {
-    expect(seasonFactor(CalendarDate.parse('2027-03-10'))).toBe(1); // Wednesday, March
-    expect(seasonFactor(CalendarDate.parse('2027-03-12'))).toBeCloseTo(1.2); // Friday
-    expect(seasonFactor(CalendarDate.parse('2027-01-13'))).toBeCloseTo(1.15); // Wednesday, January
-    expect(seasonFactor(CalendarDate.parse('2027-01-16'))).toBeCloseTo(1.38); // Saturday, January
+    expect(seasonFactor(CalendarDate.parse('2027-03-10'))).toBe(10000); // Wednesday, March
+    expect(seasonFactor(CalendarDate.parse('2027-03-12'))).toBe(12000); // Friday
+    expect(seasonFactor(CalendarDate.parse('2027-01-13'))).toBe(11500); // Wednesday, January
+    expect(seasonFactor(CalendarDate.parse('2027-01-16'))).toBe(13800); // Saturday, January
+  });
+
+  it('rounds exact halves up with integer arithmetic (F1-BE-D01)', () => {
+    expect([divideHalfUp(149, 100), divideHalfUp(150, 100), divideHalfUp(151, 100), divideHalfUp(5, 2), divideHalfUp(0, 2)]).toEqual([1, 2, 2, 3, 0]);
+    const thursday = CalendarDate.parse('2027-01-07');
+    expect(roomNightPrice(89000, thursday)).toBe(102400); // 102 350 → floating point gave 102 300
+    expect(roomNightPrice(219000, thursday)).toBe(251900); // 251 850 → floating point gave 251 800
+  });
+
+  it('matches the published formula for every demo rate on every kind of night', () => {
+    const nights = { '2027-03-10': 10000n, '2027-03-12': 12000n, '2027-01-07': 11500n, '2027-01-09': 13800n };
+    for (const plan of Object.values(demo.fakeEngine.rates)) {
+      for (const [date, factor] of Object.entries(nights)) {
+        // Independent oracle in BigInt (exact): half-up to a multiple of 100 cents.
+        const expected = ((BigInt(plan.baseNightly) * factor + 500_000n) / 1_000_000n) * 100n;
+        expect(roomNightPrice(plan.baseNightly, CalendarDate.parse(date)), `${plan.baseNightly} ${date}`).toBe(Number(expected));
+      }
+    }
   });
 
   it('prices extra adults, children by age band and board supplements', () => {

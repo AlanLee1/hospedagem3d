@@ -1,0 +1,84 @@
+{
+  "resortId": "1b5f6371-b226-5c6c-9817-a731ca1f34db",
+  "checkIn": "2027-01-10",
+  "checkOut": "2027-01-14",
+  "nights": 4,
+  "occupancy": {
+    "adults": 2,
+    "childrenAges": [
+      4,
+      9
+    ]
+  },
+  "currency": "BRL",
+  "quotedAt": "2026-12-07T22:00:00.000Z",
+  "nearThresholdMinutes": 3,
+  "exactRoomPolicy": {
+    "active": true,
+    "fee": {
+      "amount": 15000,
+      "currency": "BRL"
+    }
+  },
+  "categories": [
+    {
+      "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+      "available": true,
+      "availableRooms": 5,
+      "matchingRooms": 2,
+      "fromNightly": {
+        "amount": 186000,
+        "currency": "BRL"
+      },
+      "fromTotal": {
+        "amount": 768000,
+        "currency": "BRL"
+      },
+      "offers": [
+        {
+          "boardType": "all-inclusive",
+          "nightlyFrom": {
+            "amount": 186000,
+            "currency": "BRL"
+          },
+          "nightlyAverage": {
+            "amount": 192000,
+            "currency": "BRL"
+          },
+          "total": {
+            "amount": 768000,
+            "currency": "BRL"
+          }
+        }
+      ]
+    },
+    {
+      "categoryId": "af4ddb29-af42-5136-8a92-f423f51fd719",
+      "available": false,
+      "availableRooms": 0,
+      "matchingRooms": 0,
+      "fromNightly": null,
+      "fromTotal": null,
+      "offers": [],
+      "unavailableReason": "sold-out"
+    }
+  ],
+  "rooms": [
+    {
+      "roomId": "11f87103-3242-5652-8fce-16a32f7d339a",
+      "number": "A-214",
+      "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+      "available": true,
+      "matchesFilters": true,
+      "exactRoomSelectable": true
+    },
+    {
+      "roomId": "4aa50437-207c-5ee3-853c-9137f4c2e538",
+      "number": "A-215",
+      "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+      "available": false,
+      "matchesFilters": true,
+      "exactRoomSelectable": false
+    }
+  ]
+}

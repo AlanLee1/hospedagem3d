@@ -25,7 +25,7 @@ export function walkingMinutes(
   for (const { poi, ground } of pois) {
     const target = ground === 'perBuilding' ? buildingCentre : ground;
     const metres = Math.hypot(roomGround[0] - target[0], roomGround[2] - target[2]);
-    const floorPenalty = ground === 'perBuilding' ? 0 : (floorLevel - 1) * MINUTES_PER_FLOOR;
+    const floorPenalty = ground === 'perBuilding' ? 0 : floorLevel * MINUTES_PER_FLOOR;
     result[poi.id] = Math.max(1, Math.round(metres / WALKING_METRES_PER_MINUTE + floorPenalty));
   }
   return result;

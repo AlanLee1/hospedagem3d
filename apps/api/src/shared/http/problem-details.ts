@@ -1,6 +1,7 @@
 import { BookingEngineError } from '../booking-engine/booking-engine.gateway.js';
 import { NotFoundError } from '../application/errors.js';
-import { DomainValidationError } from '../kernel/index.js';
+import { DEFAULT_LANGUAGE, DomainValidationError, isSlug, type Language } from '../kernel/index.js';
+import { PROBLEM_MESSAGES } from './problem-messages.js';
 
 /** RFC 9457 body. `type` uses the URN namespace urn:resort3d:problem:<code>. */
 export interface Problem {
@@ -13,38 +14,54 @@ export interface Problem {
   errors?: Array<{ pointer: string; code: string; message: string }>;
 }
 
-export class HttpProblem extends Error {
-  constructor(readonly problem: Omit<Problem, 'instance' | 'traceId'>) {
-    super(problem.detail ?? problem.title);
-  }
-}
+export type ProblemBody = Omit<Problem, 'instance' | 'traceId'>;
 
-const urn = (code: string) => `urn:resort3d:problem:${code}`;
+export const urn = (code: string) => `urn:resort3d:problem:${code}`;
 
-/** Maps known errors to Problem Details. Unknown errors become a 500 without internals. */
-export function toProblem(error: unknown): Omit<Problem, 'instance' | 'traceId'> {
-  if (error instanceof HttpProblem) return error.problem;
+const MAX_INSTANCE_LENGTH = 200;
+
+/** Request path for `instance`: no query string and a bounded length. */
+export const problemInstance = (url: string): string => url.split('?')[0]!.slice(0, MAX_INSTANCE_LENGTH);
+
+/**
+ * Maps known errors to Problem Details in the requested language. Unknown errors become a 500
+ * without internals. `errors[].message` stays in pt-BR (diagnostic): clients key on `code`.
+ */
+export function toProblem(error: unknown, language: Language = DEFAULT_LANGUAGE): ProblemBody {
+  const text = PROBLEM_MESSAGES[language];
   if (error instanceof DomainValidationError) {
+    const single = error.issues.length === 1 && language === DEFAULT_LANGUAGE;
     return {
       type: urn('validation'),
-      title: 'Requisição inválida',
+      title: text.validationTitle,
       status: 400,
-      detail: error.issues.length === 1 ? error.issues[0]!.message : `A requisição tem ${error.issues.length} erros.`,
+      detail: single ? error.issues[0]!.message : text.validationSummary(error.issues.length),
       errors: error.issues.map((i) => ({ pointer: i.pointer ?? '', code: i.code, message: i.message })),
     };
   }
   if (error instanceof NotFoundError) {
-    return { type: urn('not-found'), title: 'Recurso não encontrado', status: 404, detail: error.message };
+    // Never echo free text typed into the URL (F1-BE-D02): only well-formed slugs.
+    const identifier = isSlug(error.identifier) ? error.identifier : undefined;
+    return { type: urn('not-found'), title: text.notFoundTitle, status: 404, detail: text.notFoundDetail(error.resource, identifier) };
   }
   if (error instanceof BookingEngineError) {
     switch (error.failure) {
       case 'timeout':
-        return { type: urn('booking-engine-timeout'), title: 'Motor de reservas sem resposta', status: 504, detail: 'O motor de reservas demorou demais. Tente novamente em instantes.' };
+        return { type: urn('booking-engine-timeout'), status: 504, ...text.engineTimeout };
       case 'invalid-response':
-        return { type: urn('booking-engine-invalid-response'), title: 'Resposta inválida do motor de reservas', status: 502, detail: 'Não foi possível confirmar preços agora. Tente novamente em instantes.' };
+        return { type: urn('booking-engine-invalid-response'), status: 502, ...text.engineInvalid };
       default:
-        return { type: urn('booking-engine-unavailable'), title: 'Motor de reservas indisponível', status: 503, detail: 'Não foi possível consultar preços agora. Tente novamente em instantes.' };
+        return { type: urn('booking-engine-unavailable'), status: 503, ...text.engineUnavailable };
     }
   }
-  return { type: urn('internal'), title: 'Erro inesperado', status: 500, detail: 'Ocorreu um erro inesperado.' };
+  return { type: urn('internal'), status: 500, ...text.internal };
+}
+
+/** Errors raised by the HTTP layer itself (unknown route, unreadable or oversized body…). */
+export function httpStatusProblem(status: number, language: Language = DEFAULT_LANGUAGE): ProblemBody {
+  const text = PROBLEM_MESSAGES[language];
+  if (status === 404) return { type: urn('not-found'), title: text.notFoundTitle, status };
+  if (status === 400) return { type: urn('validation'), title: text.validationTitle, status, detail: text.unreadableBody };
+  const title = status === 413 ? text.payloadTooLargeTitle : status === 415 ? text.unsupportedMediaTitle : text.requestErrorTitle;
+  return { type: urn(`http-${status}`), title, status };
 }

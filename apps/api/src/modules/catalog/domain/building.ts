@@ -2,6 +2,7 @@ import { IssueCollector, assertSlug } from '../../../shared/kernel/index.js';
 
 export interface FloorProps {
   readonly id: string;
+  /** Ordinal of the floor: 0 = ground floor (C5). */
   readonly level: number;
   readonly plan2dUrl: string;
 }

@@ -1,0 +1,80 @@
+{
+  "id": "1b5f6371-b226-5c6c-9817-a731ca1f34db",
+  "slug": "resort-demo",
+  "name": "Resort Demo",
+  "location": {
+    "city": "Foz do Iguaçu",
+    "state": "PR",
+    "country": "BR"
+  },
+  "timezone": "America/Sao_Paulo",
+  "defaultLanguage": "pt-BR",
+  "languages": [
+    "pt-BR",
+    "es",
+    "en"
+  ],
+  "currency": "BRL",
+  "theme": {
+    "tenantId": "00000000-0000-4000-8000-000000000001",
+    "version": 1,
+    "brand": {
+      "primary": "#0E3B2E",
+      "accent": "#C8662B"
+    },
+    "font": {
+      "display": "Fraunces",
+      "body": "Manrope"
+    },
+    "logo": {
+      "url": "/assets/resort-demo/logo.svg",
+      "alt": "Resort Demo"
+    },
+    "radius": {
+      "scale": 1
+    }
+  },
+  "sceneManifest": {
+    "url": "/v1/resorts/resort-demo/scene-manifest",
+    "schemaVersion": "1.0.0",
+    "etag": "\"5f1c0e2a\""
+  },
+  "categories": [
+    {
+      "id": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+      "code": "luxo-vista-lago",
+      "name": "Luxo Vista Lago",
+      "description": "Quarto amplo com varanda voltada para o lago.",
+      "areaM2": 38,
+      "view": "lake",
+      "maxAdults": 3,
+      "maxChildren": 2,
+      "maxGuests": 4,
+      "boardTypes": [
+        "breakfast",
+        "half-board",
+        "all-inclusive"
+      ],
+      "accessible": false
+    }
+  ],
+  "pois": [
+    {
+      "id": "water-park",
+      "type": "water-park",
+      "label": "Parque aquático"
+    }
+  ],
+  "bookingEngine": {
+    "exactRoomSupported": true,
+    "childAgesSupported": true,
+    "boardTypesSupported": true
+  },
+  "exactRoomPolicy": {
+    "active": true,
+    "fee": {
+      "amount": 15000,
+      "currency": "BRL"
+    }
+  }
+}

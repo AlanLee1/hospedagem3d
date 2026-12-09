@@ -2,7 +2,9 @@ import { randomUUID } from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
 import { parseFakeScenario } from '../booking-engine/fake/fake-scenario.js';
 import type { JsonLogger } from './json-logger.js';
-import { HttpProblem, toProblem } from './problem-details.js';
+import { negotiateLanguage } from './language.js';
+import { PROBLEM_MESSAGES } from './problem-messages.js';
+import { problemInstance, urn } from './problem-details.js';
 import { requestContext, type RequestContext } from './request-context.js';
 
 const TRACEPARENT = /^[\da-f]{2}-([\da-f]{32})-[\da-f]{16}-[\da-f]{2}$/;
@@ -19,7 +21,7 @@ function traceIdFrom(req: Request): string {
 
 /**
  * Express middleware: opens the request context (traceId, optional fake scenario),
- * echoes X-Request-Id and writes one access-log line per request (no bodies, no query strings).
+ * echoes X-Request-Id and writes one access-log line per request (no bodies, no raw URLs).
  */
 export function requestContextMiddleware(logger: JsonLogger, options: { fakeScenariosEnabled: boolean }) {
   return (req: Request, res: Response, next: NextFunction): void => {
@@ -32,8 +34,11 @@ export function requestContextMiddleware(logger: JsonLogger, options: { fakeScen
       if (header !== undefined && options.fakeScenariosEnabled) {
         const scenario = parseFakeScenario(header);
         if (!scenario) {
-          const problem = toProblem(new HttpProblem({ type: 'urn:resort3d:problem:validation', title: 'Requisição inválida', status: 400, detail: `Cenário do motor fake desconhecido: "${header}".` }));
-          res.status(400).type('application/problem+json').send(JSON.stringify({ ...problem, instance: req.path, traceId }));
+          const language = negotiateLanguage(req.header('accept-language'));
+          const text = PROBLEM_MESSAGES[language];
+          const problem = { type: urn('validation'), title: text.validationTitle, status: 400, detail: text.unknownScenario };
+          res.setHeader('Content-Language', language);
+          res.status(400).type('application/problem+json').send(JSON.stringify({ ...problem, instance: problemInstance(req.originalUrl), traceId }));
           return;
         }
         ctx.fakeScenario = scenario;
@@ -45,7 +50,8 @@ export function requestContextMiddleware(logger: JsonLogger, options: { fakeScen
           traceId: ctx.traceId,
           ...(ctx.tenantId ? { tenantId: ctx.tenantId } : {}),
           method: req.method,
-          path: req.path,
+          // The route template, never the raw URL: it may carry free text (F1-BE-D02).
+          route: (req.route as { path?: string } | undefined)?.path ?? 'unmatched',
           status: res.statusCode,
           durationMs: Math.round(durationMs * 10) / 10,
           ...(ctx.fakeScenario ? { fakeScenario: ctx.fakeScenario } : {}),

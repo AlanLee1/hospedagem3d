@@ -31,7 +31,7 @@
     },
     "currency": "BRL",
     "stale": false,
-    "quotedAt": "2026-12-08T02:36:55.654Z",
+    "quotedAt": "2026-12-09T02:49:13.918Z",
     "nearThresholdMinutes": 3,
     "exactRoomPolicy": {
      "active": true,
@@ -60,55 +60,55 @@
        {
         "boardType": "breakfast",
         "nightlyFrom": {
-         "amount": 113300,
+         "amount": 113400,
          "currency": "BRL"
         },
         "nightlyAverage": {
-         "amount": 113300,
+         "amount": 113400,
          "currency": "BRL"
         },
         "total": {
-         "amount": 453200,
+         "amount": 453600,
          "currency": "BRL"
         }
        },
        {
         "boardType": "half-board",
         "nightlyFrom": {
-         "amount": 135800,
+         "amount": 135900,
          "currency": "BRL"
         },
         "nightlyAverage": {
-         "amount": 135800,
+         "amount": 135900,
          "currency": "BRL"
         },
         "total": {
-         "amount": 543200,
+         "amount": 543600,
          "currency": "BRL"
         }
        },
        {
         "boardType": "all-inclusive",
         "nightlyFrom": {
-         "amount": 173300,
+         "amount": 173400,
          "currency": "BRL"
         },
         "nightlyAverage": {
-         "amount": 173300,
+         "amount": 173400,
          "currency": "BRL"
         },
         "total": {
-         "amount": 693200,
+         "amount": 693600,
          "currency": "BRL"
         }
        }
       ],
       "fromNightly": {
-       "amount": 113300,
+       "amount": 113400,
        "currency": "BRL"
       },
       "fromTotal": {
-       "amount": 453200,
+       "amount": 453600,
        "currency": "BRL"
       }
      },
@@ -273,70 +273,70 @@
        {
         "boardType": "breakfast",
         "nightlyFrom": {
-         "amount": 267800,
+         "amount": 267900,
          "currency": "BRL"
         },
         "nightlyAverage": {
-         "amount": 267800,
+         "amount": 267900,
          "currency": "BRL"
         },
         "total": {
-         "amount": 1071200,
+         "amount": 1071600,
          "currency": "BRL"
         }
        },
        {
         "boardType": "half-board",
         "nightlyFrom": {
-         "amount": 290300,
+         "amount": 290400,
          "currency": "BRL"
         },
         "nightlyAverage": {
-         "amount": 290300,
+         "amount": 290400,
          "currency": "BRL"
         },
         "total": {
-         "amount": 1161200,
+         "amount": 1161600,
          "currency": "BRL"
         }
        },
        {
         "boardType": "full-board",
         "nightlyFrom": {
-         "amount": 307800,
+         "amount": 307900,
          "currency": "BRL"
         },
         "nightlyAverage": {
-         "amount": 307800,
+         "amount": 307900,
          "currency": "BRL"
         },
         "total": {
-         "amount": 1231200,
+         "amount": 1231600,
          "currency": "BRL"
         }
        },
        {
         "boardType": "all-inclusive",
         "nightlyFrom": {
-         "amount": 327800,
+         "amount": 327900,
          "currency": "BRL"
         },
         "nightlyAverage": {
-         "amount": 327800,
+         "amount": 327900,
          "currency": "BRL"
         },
         "total": {
-         "amount": 1311200,
+         "amount": 1311600,
          "currency": "BRL"
         }
        }
       ],
       "fromNightly": {
-       "amount": 267800,
+       "amount": 267900,
        "currency": "BRL"
       },
       "fromTotal": {
-       "amount": 1071200,
+       "amount": 1071600,
        "currency": "BRL"
       }
      },
@@ -1345,7 +1345,7 @@
     },
     "currency": "BRL",
     "stale": false,
-    "quotedAt": "2026-12-08T02:36:55.658Z",
+    "quotedAt": "2026-12-09T02:49:13.924Z",
     "nearThresholdMinutes": 3,
     "exactRoomPolicy": {
      "active": true,
@@ -2404,7 +2404,7 @@
     },
     "currency": "BRL",
     "stale": false,
-    "quotedAt": "2026-12-08T02:36:55.661Z",
+    "quotedAt": "2026-12-09T02:49:13.927Z",
     "nearThresholdMinutes": 3,
     "exactRoomPolicy": {
      "active": true,
@@ -2484,55 +2484,55 @@
        {
         "boardType": "breakfast",
         "nightlyFrom": {
-         "amount": 102300,
+         "amount": 102400,
          "currency": "BRL"
         },
         "nightlyAverage": {
-         "amount": 102300,
+         "amount": 102400,
          "currency": "BRL"
         },
         "total": {
-         "amount": 409200,
+         "amount": 409600,
          "currency": "BRL"
         }
        },
        {
         "boardType": "half-board",
         "nightlyFrom": {
-         "amount": 120300,
+         "amount": 120400,
          "currency": "BRL"
         },
         "nightlyAverage": {
-         "amount": 120300,
+         "amount": 120400,
          "currency": "BRL"
         },
         "total": {
-         "amount": 481200,
+         "amount": 481600,
          "currency": "BRL"
         }
        },
        {
         "boardType": "all-inclusive",
         "nightlyFrom": {
-         "amount": 150300,
+         "amount": 150400,
          "currency": "BRL"
         },
         "nightlyAverage": {
-         "amount": 150300,
+         "amount": 150400,
          "currency": "BRL"
         },
         "total": {
-         "amount": 601200,
+         "amount": 601600,
          "currency": "BRL"
         }
        }
       ],
       "fromNightly": {
-       "amount": 102300,
+       "amount": 102400,
        "currency": "BRL"
       },
       "fromTotal": {
-       "amount": 409200,
+       "amount": 409600,
        "currency": "BRL"
       }
      },
@@ -2697,70 +2697,70 @@
        {
         "boardType": "breakfast",
         "nightlyFrom": {
-         "amount": 251800,
+         "amount": 251900,
          "currency": "BRL"
         },
         "nightlyAverage": {
-         "amount": 251800,
+         "amount": 251900,
          "currency": "BRL"
         },
         "total": {
-         "amount": 1007200,
+         "amount": 1007600,
          "currency": "BRL"
         }
        },
        {
         "boardType": "half-board",
         "nightlyFrom": {
-         "amount": 269800,
+         "amount": 269900,
          "currency": "BRL"
         },
         "nightlyAverage": {
-         "amount": 269800,
+         "amount": 269900,
          "currency": "BRL"
         },
         "total": {
-         "amount": 1079200,
+         "amount": 1079600,
          "currency": "BRL"
         }
        },
        {
         "boardType": "full-board",
         "nightlyFrom": {
-         "amount": 283800,
+         "amount": 283900,
          "currency": "BRL"
         },
         "nightlyAverage": {
-         "amount": 283800,
+         "amount": 283900,
          "currency": "BRL"
         },
         "total": {
-         "amount": 1135200,
+         "amount": 1135600,
          "currency": "BRL"
         }
        },
        {
         "boardType": "all-inclusive",
         "nightlyFrom": {
-         "amount": 299800,
+         "amount": 299900,
          "currency": "BRL"
         },
         "nightlyAverage": {
-         "amount": 299800,
+         "amount": 299900,
          "currency": "BRL"
         },
         "total": {
-         "amount": 1199200,
+         "amount": 1199600,
          "currency": "BRL"
         }
        }
       ],
       "fromNightly": {
-       "amount": 251800,
+       "amount": 251900,
        "currency": "BRL"
       },
       "fromTotal": {
-       "amount": 1007200,
+       "amount": 1007600,
        "currency": "BRL"
       }
      },
@@ -3763,7 +3763,7 @@
     },
     "currency": "BRL",
     "stale": false,
-    "quotedAt": "2026-12-08T02:36:55.663Z",
+    "quotedAt": "2026-12-09T02:49:13.929Z",
     "nearThresholdMinutes": 3,
     "exactRoomPolicy": {
      "active": true,
@@ -4830,7 +4830,7 @@
     },
     "currency": "BRL",
     "stale": false,
-    "quotedAt": "2026-12-08T02:36:55.665Z",
+    "quotedAt": "2026-12-09T02:49:13.931Z",
     "nearThresholdMinutes": 3,
     "exactRoomPolicy": {
      "active": true,
@@ -5897,7 +5897,7 @@
     },
     "currency": "BRL",
     "stale": false,
-    "quotedAt": "2026-12-08T02:36:55.667Z",
+    "quotedAt": "2026-12-09T02:49:13.933Z",
     "nearThresholdMinutes": 3,
     "exactRoomPolicy": {
      "active": true,
@@ -6962,7 +6962,7 @@
     },
     "currency": "BRL",
     "stale": false,
-    "quotedAt": "2026-12-08T02:36:55.671Z",
+    "quotedAt": "2026-12-09T02:49:13.938Z",
     "nearThresholdMinutes": 3,
     "exactRoomPolicy": {
      "active": false,
@@ -7120,7 +7120,7 @@
     },
     "currency": "BRL",
     "stale": false,
-    "quotedAt": "2026-12-08T02:36:55.672Z",
+    "quotedAt": "2026-12-09T02:49:13.940Z",
     "nearThresholdMinutes": 3,
     "exactRoomPolicy": {
      "active": false,
@@ -7272,7 +7272,7 @@
     },
     "currency": "BRL",
     "stale": false,
-    "quotedAt": "2026-12-08T02:36:55.673Z",
+    "quotedAt": "2026-12-09T02:49:13.941Z",
     "nearThresholdMinutes": 3,
     "exactRoomPolicy": {
      "active": false,
@@ -7424,7 +7424,7 @@
     },
     "currency": "BRL",
     "stale": false,
-    "quotedAt": "2026-12-08T02:36:55.674Z",
+    "quotedAt": "2026-12-09T02:49:13.942Z",
     "nearThresholdMinutes": 3,
     "exactRoomPolicy": {
      "active": false,
@@ -7584,7 +7584,7 @@
     },
     "currency": "BRL",
     "stale": false,
-    "quotedAt": "2026-12-08T02:36:55.675Z",
+    "quotedAt": "2026-12-09T02:49:13.943Z",
     "nearThresholdMinutes": 3,
     "exactRoomPolicy": {
      "active": false,
@@ -7744,7 +7744,7 @@
     },
     "currency": "BRL",
     "stale": false,
-    "quotedAt": "2026-12-08T02:36:55.675Z",
+    "quotedAt": "2026-12-09T02:49:13.944Z",
     "nearThresholdMinutes": 3,
     "exactRoomPolicy": {
      "active": false,

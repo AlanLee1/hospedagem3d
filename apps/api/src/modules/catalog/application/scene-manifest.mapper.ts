@@ -3,7 +3,7 @@ import type { Resort } from '../domain/resort.js';
 import type { SceneManifestDto } from './dto.js';
 
 /** Version of C5 (contracts/scene/scene-manifest.schema.json) this mapper produces. */
-export const SCENE_MANIFEST_SCHEMA_VERSION = '0.1.0';
+export const SCENE_MANIFEST_SCHEMA_VERSION = '1.0.0';
 
 /** Builds the C5 manifest. Refuses unpublishable resorts (rooms without 3D node or 2D shape). */
 export function toSceneManifest(resort: Resort): SceneManifestDto {

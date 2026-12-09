@@ -1,13 +1,24 @@
 openapi: 3.1.0
 info:
   title: Resort 3D · API pública do hóspede (C3)
-  version: 0.1.0
+  version: 1.0.0
   summary: Dados públicos do resort, manifesto de cena e busca de disponibilidade.
   description: |
-    Contrato C3 (rascunho F1, congela em 1.0.0 na F2). Dono: Agente de Backend.
+    Contrato C3, **congelado em 1.0.0** (F2). Dono: Agente de Backend. Mudança incompatível exige `2.0.0`
+    e convivência das duas versões; acréscimos compatíveis são `MINOR`.
+    O corpo de `POST /v1/events` segue o C9, que continua rascunho e fica fora deste congelamento.
+
+    Changelog:
+    - 1.0.0: níveis de andar passam a ordinais com **0 = térreo** (antes 1); `theme.logo.url` aceita caminho
+      relativo à origem do app (`uri-reference`); textos de Problem Details seguem `Accept-Language`;
+      arredondamento de preço do motor fake publicado em `apps/api/README.md`.
+    - 0.1.0: rascunho da F1.
+
+    Exemplos válidos e inválidos testáveis: `contracts/api/examples/guest/`.
 
     Regras gerais:
-    - Erros no formato RFC 9457 (`application/problem+json`, schema `Problem`).
+    - Erros no formato RFC 9457 (`application/problem+json`, schema `Problem`). `title` e `detail` seguem
+      `Accept-Language`; `errors[].message` é texto de diagnóstico em pt-BR (a interface decide pelo `code`).
     - Preços em **centavos inteiros** (`Money.amount`) + `currency` (ISO 4217). Nenhum preço é inventado:
       se o motor de reservas falha, a API devolve o último preço em cache marcado `stale: true` ou um erro.
     - Datas de estadia em ISO 8601 sem hora (`YYYY-MM-DD`), no fuso do resort.
@@ -404,7 +415,7 @@ components:
         boardTypes: { type: array, items: { $ref: '#/components/schemas/BoardType' }, uniqueItems: true }
         accessible: { type: boolean, description: true = só quartos acessíveis; false ou ausente = sem filtro. }
         petFriendly: { type: boolean, description: true = só pet friendly; false ou ausente = sem filtro. }
-        floors: { type: array, items: { type: integer, minimum: 0 }, uniqueItems: true, description: 'Níveis de andar (1 = térreo).' }
+        floors: { type: array, items: { type: integer, minimum: 0 }, uniqueItems: true, description: 'Níveis de andar, ordinais do C5 (0 = térreo).' }
         priceRange:
           type: object
           additionalProperties: false
@@ -513,8 +524,25 @@ components:
         boardTypesSupported: { type: boolean }
 
     TenantTheme:
-      description: Tema do tenant no formato C1 (`contracts/design-tokens/tenant-theme.schema.json`), sem cores efetivas; o Frontend aplica o fallback de contraste.
-      $ref: '../design-tokens/tenant-theme.schema.json'
+      description: |
+        Tema do tenant no formato C1 (`contracts/design-tokens/tenant-theme.schema.json`), sem cores efetivas; o Frontend
+        aplica o fallback de contraste. Na API pública, `logo.url` pode ser um caminho relativo à origem do app.
+      type: object
+      additionalProperties: false
+      required: [tenantId, version, brand, font, logo]
+      properties:
+        tenantId: { $ref: '../design-tokens/tenant-theme.schema.json#/properties/tenantId' }
+        version: { $ref: '../design-tokens/tenant-theme.schema.json#/properties/version' }
+        brand: { $ref: '../design-tokens/tenant-theme.schema.json#/properties/brand' }
+        font: { $ref: '../design-tokens/tenant-theme.schema.json#/properties/font' }
+        logo:
+          type: object
+          additionalProperties: false
+          required: [url, alt]
+          properties:
+            url: { type: string, format: uri-reference, minLength: 1, description: 'SVG ou PNG; caminho relativo (ex. `/assets/<slug>/logo.svg`) ou URL absoluta.' }
+            alt: { $ref: '../design-tokens/tenant-theme.schema.json#/properties/logo/properties/alt' }
+        radius: { $ref: '../design-tokens/tenant-theme.schema.json#/properties/radius' }
 
     RoomCategory:
       type: object
@@ -584,7 +612,7 @@ components:
         number: { type: string }
         categoryId: { type: string, format: uuid }
         buildingId: { type: string }
-        floorLevel: { type: integer }
+        floorLevel: { type: integer, minimum: 0, description: 'Ordinal do andar (0 = térreo).' }
         view: { $ref: '#/components/schemas/ViewType' }
         areaM2: { type: number }
         accessible: { type: boolean }
@@ -692,9 +720,9 @@ components:
           version: 1
           brand: { primary: '#0E3B2E', accent: '#C8662B' }
           font: { display: Fraunces, body: Manrope }
-          logo: { url: 'http://resort-demo.localhost/assets/logo.svg', alt: Resort Demo }
+          logo: { url: /assets/resort-demo/logo.svg, alt: Resort Demo }
           radius: { scale: 1 }
-        sceneManifest: { url: /v1/resorts/resort-demo/scene-manifest, schemaVersion: 0.1.0, etag: '"5f1c0e2a"' }
+        sceneManifest: { url: /v1/resorts/resort-demo/scene-manifest, schemaVersion: 1.0.0, etag: '"5f1c0e2a"' }
         categories:
           - id: 445f08b4-2448-5087-8713-7188a9dc1bbc
             code: luxo-vista-lago

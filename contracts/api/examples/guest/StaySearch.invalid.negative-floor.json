@@ -1,0 +1,16 @@
+{
+  "checkIn": "2027-01-10",
+  "checkOut": "2027-01-14",
+  "occupancy": {
+    "adults": 2,
+    "childrenAges": [
+      4,
+      9
+    ]
+  },
+  "filters": {
+    "floors": [
+      -1
+    ]
+  }
+}

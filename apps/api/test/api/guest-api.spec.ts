@@ -41,7 +41,8 @@ describe('GET /v1/resorts/{slug}', () => {
     expect(res.body).toMatchObject({ id: demo.id, slug: 'resort-demo', currency: 'BRL', exactRoomPolicy: { active: true, fee: { amount: 15000, currency: 'BRL' } } });
     expect(res.body.categories).toHaveLength(6);
     expect(res.body.pois).toHaveLength(8);
-    expect(res.body.theme).toEqual(readJson('design-tokens/examples/tenant-theme.valid.json'));
+    const example = readJson('design-tokens/examples/tenant-theme.valid.json') as { logo: object };
+    expect(res.body.theme).toEqual({ ...example, logo: { ...example.logo, url: '/assets/resort-demo/logo.svg' } });
   });
 
   it('localizes texts by Accept-Language', async () => {
@@ -56,6 +57,61 @@ describe('GET /v1/resorts/{slug}', () => {
     expect(res.headers['content-type']).toContain('application/problem+json');
     expectContract(res, 'get', '/v1/resorts/{slug}');
     expect(res.body).toMatchObject({ type: 'urn:resort3d:problem:not-found', status: 404, traceId: 'trace-abc', instance: '/v1/resorts/nao-existe' });
+  });
+});
+
+describe('Problem Details texts and access log (F1-BE-D02, D03, D04)', () => {
+  it.each([
+    ['pt-BR', 'Recurso não encontrado', 'Resort "nao-existe" não encontrado.'],
+    ['es', 'Recurso no encontrado', 'Resort "nao-existe" no encontrado.'],
+    ['en', 'Resource not found', 'Resort "nao-existe" not found.'],
+  ])('404 follows Accept-Language %s', async (language, title, detail) => {
+    const res = await request(t.server).get('/v1/resorts/nao-existe').set('Accept-Language', language);
+    expect(res.headers['content-language']).toBe(language);
+    expect(res.headers.vary).toContain('Accept-Language');
+    expect(res.body).toMatchObject({ type: 'urn:resort3d:problem:not-found', title, detail });
+  });
+
+  it.each([
+    ['pt-BR', 'Corpo da requisição grande demais'],
+    ['es', 'El cuerpo de la solicitud es demasiado grande'],
+    ['en', 'Request body too large'],
+  ])('413 has a localized title (%s)', async (language, title) => {
+    const res = await search({ ...family, checkIn: 'x'.repeat(200_000) }, 'resort-demo', { 'Accept-Language': language });
+    expect(res.status).toBe(413);
+    expectContract(res, 'post', SEARCH);
+    expect(res.body).toMatchObject({ type: 'urn:resort3d:problem:http-413', title });
+  });
+
+  it('localizes validation and engine failures, keeping the codes', async () => {
+    const invalid = await search({ ...family, filters: { views: ['mar'] } }, 'resort-demo', { 'Accept-Language': 'en' });
+    expect(invalid.body).toMatchObject({ title: 'Invalid request', detail: 'The request has 1 error.' });
+    expect(invalid.body.errors[0]).toMatchObject({ code: 'VIEW_TYPE_INVALID', pointer: '/filters/views/0' });
+    const down = await search(family, 'resort-demo', { 'Accept-Language': 'es', 'X-Fake-Engine-Scenario': 'down' });
+    expect(down.body.title).toBe('Motor de reservas no disponible');
+  });
+
+  it('agrees in gender: "Vista inválida" and "Regime inválido"', async () => {
+    const res = await search({ ...family, filters: { views: ['mar'] } });
+    expect(res.body.detail).toBe('Vista inválida: "mar". Use: lake, pool, garden, forest.');
+    const board = await search({ ...family, filters: { boardTypes: ['buffet'] } });
+    expect(board.body.detail).toContain('Regime inválido: "buffet".');
+  });
+
+  it('logs the route template, never the raw URL, and does not echo free text', async () => {
+    t.logs.length = 0;
+    const typed = 'maria.silva@example.test';
+    const long = 'a'.repeat(3000);
+    const first = await search(family, typed);
+    const second = await request(t.server).get(`/v1/resorts/${long}`);
+    await request(t.server).get(`/nada/${typed}?cpf=123`);
+    expect([first.status, second.status]).toEqual([404, 404]);
+    expect(first.body.detail).toBe('Resort não encontrado.');
+    expect(second.body.detail).toBe('Resort não encontrado.');
+    expect(second.body.instance.length).toBeLessThanOrEqual(200);
+    const routes = t.logs.map((l) => JSON.parse(l)).filter((l) => l.message === 'request completed').map((l) => l.route);
+    expect(routes).toEqual(['/v1/resorts/:slug/availability-search', '/v1/resorts/:slug', 'unmatched']);
+    expect(t.logs.join('\n')).not.toMatch(/maria|aaaaaaaaaa|cpf/);
   });
 });
 
@@ -91,6 +147,13 @@ describe('POST /v1/resorts/{slug}/availability-search', () => {
     expect(second.body.rooms).toEqual(res.body.rooms);
   });
 
+  it('DS-01: Superior Piscina totals follow the published rounding (F1-BE-D01)', async () => {
+    const res = await search({ checkIn: '2027-01-07', checkOut: '2027-01-11', occupancy: { adults: 2 } });
+    const superior = res.body.categories.find((c: any) => c.categoryId === seedIds.category('resort-demo', 'superior-piscina'));
+    const breakfast = superior.offers.find((o: any) => o.boardType === 'breakfast');
+    expect([breakfast.nightlyFrom.amount, breakfast.total.amount]).toEqual([102400, 450400]); // 2 × 102 400 (Thu, Sun) + 2 × 122 800 (Fri, Sat)
+  });
+
   it('DS-03: accepts child ages 0 and 17', async () => {
     const res = await search({ checkIn: '2027-01-10', checkOut: '2027-01-12', occupancy: { adults: 2, childrenAges: [0, 17] } });
     expect(res.status).toBe(200);
@@ -120,7 +183,7 @@ describe('POST /v1/resorts/{slug}/availability-search', () => {
   });
 
   it('DS-07: accessible + ground floor → only Acessível Térreo rooms match', async () => {
-    const res = await search({ ...family, occupancy: { adults: 2 }, filters: { accessible: true, floors: [1] } });
+    const res = await search({ ...family, occupancy: { adults: 2 }, filters: { accessible: true, floors: [0] } });
     const matching = res.body.rooms.filter((r: any) => r.matchesFilters).map((r: any) => r.number).sort();
     expect(matching).toEqual(['A-101', 'A-102', 'B-101', 'B-102', 'C-101', 'C-102']);
     const accessibleCategory = seedIds.category('resort-demo', 'acessivel-terreo');

@@ -20,7 +20,7 @@ export const resortDemoTenant: SeedTenant = {
     version: 1,
     brand: { primary: '#0E3B2E', accent: '#C8662B' },
     font: { display: 'Fraunces', body: 'Manrope' },
-    logo: { url: `http://${SLUG}.localhost/assets/logo.svg`, alt: 'Resort Demo' },
+    logo: { url: `${ASSETS}/logo.svg`, alt: 'Resort Demo' },
     radius: { scale: 1 },
   },
   panelUsers: [{ email: 'gestor@resort-demo.example.test', role: 'manager' }],
@@ -79,7 +79,12 @@ const placements: PoiPlacement[] = [
 ];
 
 const BUILDING_CENTRES: Record<string, Vec3> = { A: [-60, 0, 0], B: [0, 0, 0], C: [60, 0, 0] };
+/**
+ * Floor digit used in room numbers (A-101) and floor ids (a-f1). The C5 `level` is the ordinal
+ * `digit − 1`: 0 = ground floor.
+ */
 const FLOORS = [1, 2, 3, 4];
+const levelOf = (floor: number): number => floor - 1;
 const ROOMS_PER_FLOOR = 10;
 const ROOM_WIDTH_M = 4;
 
@@ -91,7 +96,7 @@ interface RoomRule {
 
 /**
  * Room layout (position 1–10 on each floor):
- * - Floor 1 of every block: positions 1–2 are Acessível Térreo (the only accessible rooms).
+ * - Ground floor (digit 1) of every block: positions 1–2 are Acessível Térreo (the only accessible rooms).
  * - Block A faces the lake; block B faces the pool; block C faces the garden and the forest.
  * - Pet friendly: A-409, A-410 (lake) and C-103 to C-106 (garden).
  */
@@ -115,10 +120,10 @@ const buildings: SeedBuilding[] = Object.keys(BUILDING_CENTRES).map((block) => (
   id: block.toLowerCase(),
   label: `Bloco ${block}`,
   nodeName: `BUILDING_${block}`,
-  floors: FLOORS.map((level) => ({
-    id: `${block.toLowerCase()}-f${level}`,
-    level,
-    plan2dUrl: `${ASSETS}/plans/${block.toLowerCase()}-f${level}.svg`,
+  floors: FLOORS.map((floor) => ({
+    id: `${block.toLowerCase()}-f${floor}`,
+    level: levelOf(floor),
+    plan2dUrl: `${ASSETS}/plans/${block.toLowerCase()}-f${floor}.svg`,
   })),
 }));
 
@@ -136,13 +141,13 @@ const rooms: SeedRoom[] = Object.entries(BUILDING_CENTRES).flatMap(([block, cent
         categoryId: category.id,
         buildingId: block.toLowerCase(),
         floorId: `${block.toLowerCase()}-f${floor}`,
-        floorLevel: floor,
+        floorLevel: levelOf(floor),
         view: rule.view,
         accessible: category.accessible,
         petFriendly: rule.petFriendly ?? false,
         nodeName: `ROOM_${number.replace('-', '_')}`,
         plan2dShapeId: `room-${number}`,
-        walkingMinutes: walkingMinutes(ground, centre, floor, placements),
+        walkingMinutes: walkingMinutes(ground, centre, levelOf(floor), placements),
       } satisfies SeedRoom;
     }),
   ),

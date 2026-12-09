@@ -1,0 +1,8 @@
+{
+  "type": "urn:resort3d:problem:not-found",
+  "title": "Recurso não encontrado",
+  "status": 404,
+  "detail": "Resort \"nao-existe\" não encontrado.",
+  "instance": "/v1/resorts/nao-existe",
+  "traceId": "2f6c0d8e9b1a4c3d"
+}

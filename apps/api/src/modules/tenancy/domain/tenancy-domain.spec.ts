@@ -6,7 +6,7 @@ import { Theme, contrastRatio, type ThemeProps } from './theme.js';
 const ID = '00000000-0000-4000-8000-000000000001';
 const themeProps = (over: Partial<ThemeProps> = {}): ThemeProps => ({
   tenantId: ID, version: 1, brand: { primary: '#0E3B2E', accent: '#C8662B' }, font: { display: 'Fraunces', body: 'Manrope' },
-  logo: { url: 'http://resort-demo.localhost/assets/logo.svg', alt: 'Resort Demo' }, radius: { scale: 1 }, ...over,
+  logo: { url: '/assets/resort-demo/logo.svg', alt: 'Resort Demo' }, radius: { scale: 1 }, ...over,
 });
 const codes = (fn: () => unknown) => {
   try {

@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "1.0.0",
+  "resortId": "19e9e93a-359b-5ec1-8b87-0a0d9f3622bb",
+  "resortSlug": "resort-teste",
+  "assets": {
+    "model": {
+      "url": "/assets/resort-teste/models/resort.glb",
+      "format": "glTF-binary",
+      "compression": [
+        "meshopt"
+      ]
+    },
+    "lods": []
+  },
+  "camera": {
+    "home": {
+      "position": [
+        0,
+        60,
+        90
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ]
+    },
+    "limits": {
+      "minDistance": 15,
+      "maxDistance": 200,
+      "minPolar": 0.2,
+      "maxPolar": 1.3
+    }
+  },
+  "pois": [
+    {
+      "id": "reception",
+      "type": "reception",
+      "label": {
+        "pt-BR": "Recepção",
+        "es": "Recepción",
+        "en": "Reception"
+      },
+      "nodeName": "POI_Reception",
+      "viewpoint": {
+        "position": [
+          0,
+          20,
+          60
+        ],
+        "target": [
+          0,
+          0,
+          30
+        ]
+      }
+    }
+  ],
+  "buildings": [
+    {
+      "id": "a",
+      "label": "Bloco A",
+      "nodeName": "BUILDING_A",
+      "floors": [
+        {
+          "id": "a-f1",
+          "level": 0,
+          "plan2d": {
+            "url": "/assets/resort-teste/plans/a-f1.svg"
+          }
+        }
+      ]
+    }
+  ],
+  "rooms": [
+    {
+      "roomId": "1e3737af-d168-5577-ae0f-f93d5f126400",
+      "number": "A-101",
+      "categoryId": "6b007804-5a21-5007-96e7-61c52bf8e527",
+      "floorId": "a-f1",
+      "plan2dShapeId": "room-A-101",
+      "walkingMinutes": {
+        "reception": 2
+      }
+    }
+  ]
+}

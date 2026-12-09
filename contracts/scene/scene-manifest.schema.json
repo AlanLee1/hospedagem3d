@@ -1,13 +1,18 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "contracts/scene/scene-manifest.schema.json",
-  "title": "C5 · Manifesto de cena · v0.1.0",
-  "description": "Liga cada nó do modelo 3D e cada forma da planta 2D a uma entidade do domínio. Dono do schema: Backend. Convenções do modelo: nós ROOM_<número com '-' trocado por '_'> e POI_<id em PascalCase>; metros; Y para cima; planta 2D em SVG com id em cada forma de quarto (room-<número>). URLs podem ser relativas (uri-reference) e são resolvidas contra a origem dos assets.",
+  "title": "C5 · Manifesto de cena · v1.0.0",
+  "description": "Liga cada nó do modelo 3D e cada forma da planta 2D a uma entidade do domínio. Dono do schema: Backend. Convenções do modelo: nós ROOM_<número com '-' trocado por '_'> e POI_<id em PascalCase>; metros; Y para cima; planta 2D em SVG com id em cada forma de quarto (room-<número>). URLs podem ser relativas (uri-reference) e são resolvidas contra a origem dos assets. floors[].level é ordinal com 0 = térreo. Congelado em 1.0.0.",
+  "x-version": "1.0.0",
+  "x-changelog": [
+    "1.0.0 (F2): floors[].level é ordinal com 0 = térreo (antes 1); schemaVersion passa a exigir 1.x. Exemplos válidos e inválidos em examples/conformance/.",
+    "0.1.0 (F1): rascunho."
+  ],
   "type": "object",
   "additionalProperties": false,
   "required": ["schemaVersion", "resortId", "resortSlug", "assets", "camera", "pois", "buildings", "rooms"],
   "properties": {
-    "schemaVersion": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$", "description": "Versão do schema usada para gerar o manifesto." },
+    "schemaVersion": { "type": "string", "pattern": "^1\\.\\d+\\.\\d+$", "description": "Versão do schema usada para gerar o manifesto." },
     "resortId": { "type": "string", "format": "uuid" },
     "resortSlug": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
     "assets": {
@@ -88,7 +93,7 @@
               "required": ["id", "level", "plan2d"],
               "properties": {
                 "id": { "$ref": "#/$defs/slugId" },
-                "level": { "type": "integer", "minimum": 0, "description": "1 = térreo." },
+                "level": { "type": "integer", "minimum": 0, "description": "Ordinal do andar: 0 = térreo, 1 = primeiro andar acima dele. Não deriva do id nem da numeração dos quartos." },
                 "plan2d": {
                   "type": "object",
                   "additionalProperties": false,

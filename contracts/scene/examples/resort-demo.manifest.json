@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.1.0",
+  "schemaVersion": "1.0.0",
   "resortId": "1b5f6371-b226-5c6c-9817-a731ca1f34db",
   "resortSlug": "resort-demo",
   "assets": {
@@ -228,28 +228,28 @@
       "floors": [
         {
           "id": "a-f1",
-          "level": 1,
+          "level": 0,
           "plan2d": {
             "url": "/assets/resort-demo/plans/a-f1.svg"
           }
         },
         {
           "id": "a-f2",
-          "level": 2,
+          "level": 1,
           "plan2d": {
             "url": "/assets/resort-demo/plans/a-f2.svg"
           }
         },
         {
           "id": "a-f3",
-          "level": 3,
+          "level": 2,
           "plan2d": {
             "url": "/assets/resort-demo/plans/a-f3.svg"
           }
         },
         {
           "id": "a-f4",
-          "level": 4,
+          "level": 3,
           "plan2d": {
             "url": "/assets/resort-demo/plans/a-f4.svg"
           }
@@ -263,28 +263,28 @@
       "floors": [
         {
           "id": "b-f1",
-          "level": 1,
+          "level": 0,
           "plan2d": {
             "url": "/assets/resort-demo/plans/b-f1.svg"
           }
         },
         {
           "id": "b-f2",
-          "level": 2,
+          "level": 1,
           "plan2d": {
             "url": "/assets/resort-demo/plans/b-f2.svg"
           }
         },
         {
           "id": "b-f3",
-          "level": 3,
+          "level": 2,
           "plan2d": {
             "url": "/assets/resort-demo/plans/b-f3.svg"
           }
         },
         {
           "id": "b-f4",
-          "level": 4,
+          "level": 3,
           "plan2d": {
             "url": "/assets/resort-demo/plans/b-f4.svg"
           }
@@ -298,28 +298,28 @@
       "floors": [
         {
           "id": "c-f1",
-          "level": 1,
+          "level": 0,
           "plan2d": {
             "url": "/assets/resort-demo/plans/c-f1.svg"
           }
         },
         {
           "id": "c-f2",
-          "level": 2,
+          "level": 1,
           "plan2d": {
             "url": "/assets/resort-demo/plans/c-f2.svg"
           }
         },
         {
           "id": "c-f3",
-          "level": 3,
+          "level": 2,
           "plan2d": {
             "url": "/assets/resort-demo/plans/c-f3.svg"
           }
         },
         {
           "id": "c-f4",
-          "level": 4,
+          "level": 3,
           "plan2d": {
             "url": "/assets/resort-demo/plans/c-f4.svg"
           }

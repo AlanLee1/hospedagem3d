@@ -31,7 +31,7 @@
       "body": "Manrope"
      },
      "logo": {
-      "url": "http://resort-demo.localhost/assets/logo.svg",
+      "url": "/assets/resort-demo/logo.svg",
       "alt": "Resort Demo"
      },
      "radius": {
@@ -40,8 +40,8 @@
     },
     "sceneManifest": {
      "url": "/v1/resorts/resort-demo/scene-manifest",
-     "schemaVersion": "0.1.0",
-     "etag": "\"8de4a9e58286a304\""
+     "schemaVersion": "1.0.0",
+     "etag": "\"f317f138f5216bc2\""
     },
     "categories": [
      {
@@ -234,7 +234,7 @@
       "body": "Manrope"
      },
      "logo": {
-      "url": "http://resort-demo.localhost/assets/logo.svg",
+      "url": "/assets/resort-demo/logo.svg",
       "alt": "Resort Demo"
      },
      "radius": {
@@ -243,8 +243,8 @@
     },
     "sceneManifest": {
      "url": "/v1/resorts/resort-demo/scene-manifest",
-     "schemaVersion": "0.1.0",
-     "etag": "\"8de4a9e58286a304\""
+     "schemaVersion": "1.0.0",
+     "etag": "\"f317f138f5216bc2\""
     },
     "categories": [
      {
@@ -437,7 +437,7 @@
       "body": "Manrope"
      },
      "logo": {
-      "url": "http://resort-demo.localhost/assets/logo.svg",
+      "url": "/assets/resort-demo/logo.svg",
       "alt": "Resort Demo"
      },
      "radius": {
@@ -446,8 +446,8 @@
     },
     "sceneManifest": {
      "url": "/v1/resorts/resort-demo/scene-manifest",
-     "schemaVersion": "0.1.0",
-     "etag": "\"8de4a9e58286a304\""
+     "schemaVersion": "1.0.0",
+     "etag": "\"f317f138f5216bc2\""
     },
     "categories": [
      {
@@ -642,7 +642,7 @@
       "body": "Manrope"
      },
      "logo": {
-      "url": "http://resort-teste.localhost/assets/logo.svg",
+      "url": "/assets/resort-teste/logo.svg",
       "alt": "Resort Teste"
      },
      "radius": {
@@ -651,8 +651,8 @@
     },
     "sceneManifest": {
      "url": "/v1/resorts/resort-teste/scene-manifest",
-     "schemaVersion": "0.1.0",
-     "etag": "\"b5b82ce6f0e4b439\""
+     "schemaVersion": "1.0.0",
+     "etag": "\"08635d9dba2df917\""
     },
     "categories": [
      {
@@ -738,7 +738,7 @@
       "body": "Manrope"
      },
      "logo": {
-      "url": "http://resort-teste.localhost/assets/logo.svg",
+      "url": "/assets/resort-teste/logo.svg",
       "alt": "Resort Teste"
      },
      "radius": {
@@ -747,8 +747,8 @@
     },
     "sceneManifest": {
      "url": "/v1/resorts/resort-teste/scene-manifest",
-     "schemaVersion": "0.1.0",
-     "etag": "\"b5b82ce6f0e4b439\""
+     "schemaVersion": "1.0.0",
+     "etag": "\"08635d9dba2df917\""
     },
     "categories": [
      {
@@ -834,7 +834,7 @@
       "body": "Manrope"
      },
      "logo": {
-      "url": "http://resort-teste.localhost/assets/logo.svg",
+      "url": "/assets/resort-teste/logo.svg",
       "alt": "Resort Teste"
      },
      "radius": {
@@ -843,8 +843,8 @@
     },
     "sceneManifest": {
      "url": "/v1/resorts/resort-teste/scene-manifest",
-     "schemaVersion": "0.1.0",
-     "etag": "\"b5b82ce6f0e4b439\""
+     "schemaVersion": "1.0.0",
+     "etag": "\"08635d9dba2df917\""
     },
     "categories": [
      {
@@ -905,7 +905,7 @@
  },
  "manifests": {
   "resort-demo": {
-   "schemaVersion": "0.1.0",
+   "schemaVersion": "1.0.0",
    "resortId": "1b5f6371-b226-5c6c-9817-a731ca1f34db",
    "resortSlug": "resort-demo",
    "assets": {
@@ -1134,28 +1134,28 @@
      "floors": [
       {
        "id": "a-f1",
-       "level": 1,
+       "level": 0,
        "plan2d": {
         "url": "/assets/resort-demo/plans/a-f1.svg"
        }
       },
       {
        "id": "a-f2",
-       "level": 2,
+       "level": 1,
        "plan2d": {
         "url": "/assets/resort-demo/plans/a-f2.svg"
        }
       },
       {
        "id": "a-f3",
-       "level": 3,
+       "level": 2,
        "plan2d": {
         "url": "/assets/resort-demo/plans/a-f3.svg"
        }
       },
       {
        "id": "a-f4",
-       "level": 4,
+       "level": 3,
        "plan2d": {
         "url": "/assets/resort-demo/plans/a-f4.svg"
        }
@@ -1169,28 +1169,28 @@
      "floors": [
       {
        "id": "b-f1",
-       "level": 1,
+       "level": 0,
        "plan2d": {
         "url": "/assets/resort-demo/plans/b-f1.svg"
        }
       },
       {
        "id": "b-f2",
-       "level": 2,
+       "level": 1,
        "plan2d": {
         "url": "/assets/resort-demo/plans/b-f2.svg"
        }
       },
       {
        "id": "b-f3",
-       "level": 3,
+       "level": 2,
        "plan2d": {
         "url": "/assets/resort-demo/plans/b-f3.svg"
        }
       },
       {
        "id": "b-f4",
-       "level": 4,
+       "level": 3,
        "plan2d": {
         "url": "/assets/resort-demo/plans/b-f4.svg"
        }
@@ -1204,28 +1204,28 @@
      "floors": [
       {
        "id": "c-f1",
-       "level": 1,
+       "level": 0,
        "plan2d": {
         "url": "/assets/resort-demo/plans/c-f1.svg"
        }
       },
       {
        "id": "c-f2",
-       "level": 2,
+       "level": 1,
        "plan2d": {
         "url": "/assets/resort-demo/plans/c-f2.svg"
        }
       },
       {
        "id": "c-f3",
-       "level": 3,
+       "level": 2,
        "plan2d": {
         "url": "/assets/resort-demo/plans/c-f3.svg"
        }
       },
       {
        "id": "c-f4",
-       "level": 4,
+       "level": 3,
        "plan2d": {
         "url": "/assets/resort-demo/plans/c-f4.svg"
        }
@@ -3397,7 +3397,7 @@
    ]
   },
   "resort-teste": {
-   "schemaVersion": "0.1.0",
+   "schemaVersion": "1.0.0",
    "resortId": "19e9e93a-359b-5ec1-8b87-0a0d9f3622bb",
    "resortSlug": "resort-teste",
    "assets": {
@@ -3484,7 +3484,7 @@
      "floors": [
       {
        "id": "a-f1",
-       "level": 1,
+       "level": 0,
        "plan2d": {
         "url": "/assets/resort-teste/plans/a-f1.svg"
        }
@@ -3647,17 +3647,17 @@
    "status": 404,
    "detail": "Resort \"nao-existe\" não encontrado.",
    "instance": "/v1/resorts/nao-existe",
-   "traceId": "e1c48b108eb0429b805d76937e25f60c"
+   "traceId": "edff6e5e940a457f8f649fd167c1d117"
   },
   "engineDown": {
    "status": 503,
    "body": {
     "type": "urn:resort3d:problem:booking-engine-unavailable",
-    "title": "Motor de reservas indisponível",
     "status": 503,
+    "title": "Motor de reservas indisponível",
     "detail": "Não foi possível consultar preços agora. Tente novamente em instantes.",
     "instance": "/v1/resorts/resort-demo/availability-search",
-    "traceId": "a37ad71c681b44d683f5f3fe8ddb9464"
+    "traceId": "e882c8b194d74464b6f03a62a66a4941"
    }
   }
  }

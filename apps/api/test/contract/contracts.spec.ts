@@ -1,8 +1,9 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { renderManifests } from '../../scripts/generate-scene-manifests.js';
 import { seed, seedIds, uuidV5 } from '../../src/seed/index.js';
-import { contractPath, createContractsAjv, readJson, schemaRef } from '../helpers/contracts.js';
+import { CONTRACTS_DIR, contractPath, createContractsAjv, guestOpenApi, readJson, schemaRef } from '../helpers/contracts.js';
 
 const ajv = createContractsAjv();
 const manifestSchema = ajv.compile(schemaRef('scene/scene-manifest.schema.json'));
@@ -47,6 +48,54 @@ describe('C5 · scene manifest examples', () => {
   });
 });
 
+/** Files named `<subject>.valid[.<case>].json` or `<subject>.invalid.<case>.json`. */
+function conformanceCases(dir: string) {
+  return readdirSync(contractPath(dir))
+    .filter((f) => f.endsWith('.json'))
+    .map((file) => {
+      const [subject, verdict] = file.split('.') as [string, string];
+      return { file, subject, valid: verdict === 'valid', data: readJson(`${dir}/${file}`) };
+    });
+}
+
+describe('C5 1.0.0 · conformance examples', () => {
+  const cases = conformanceCases('scene/examples/conformance');
+
+  it('has valid and invalid examples', () => {
+    expect(cases.some((c) => c.valid)).toBe(true);
+    expect(cases.filter((c) => !c.valid).length).toBeGreaterThanOrEqual(5);
+  });
+
+  it.each(cases)('$file', ({ data, valid }) => {
+    expect(manifestSchema(data), JSON.stringify(manifestSchema.errors)).toBe(valid);
+  });
+
+  it('level 0 is the ground floor in the published manifests', () => {
+    for (const slug of ['resort-demo', 'resort-teste']) {
+      const m = readJson(`scene/examples/${slug}.manifest.json`) as any;
+      expect(m.schemaVersion).toBe('1.0.0');
+      for (const b of m.buildings) expect(b.floors.map((f: any) => f.level)).toEqual(b.floors.map((_: unknown, i: number) => i));
+    }
+  });
+});
+
+describe('C3 1.0.0 · conformance examples', () => {
+  const cases = conformanceCases('api/examples/guest');
+  const component = (name: string) => ajv.compile(schemaRef(`api/guest.openapi.yaml#/components/schemas/${name}`));
+
+  it('is frozen at 1.0.0 with valid and invalid examples', () => {
+    expect(guestOpenApi().info.version).toBe('1.0.0');
+    for (const subject of new Set(cases.map((c) => c.subject))) {
+      expect(cases.filter((c) => c.subject === subject).map((c) => c.valid), subject).toEqual(expect.arrayContaining([true, false]));
+    }
+  });
+
+  it.each(cases)('$file', ({ subject, data, valid }) => {
+    const validate = component(subject);
+    expect(validate(data), JSON.stringify(validate.errors)).toBe(valid);
+  });
+});
+
 describe('C9 · analytics events', () => {
   it('valid batch passes', () => {
     const ok = eventsSchema(readJson('analytics/examples/batch.valid.json'));
@@ -84,7 +133,7 @@ describe('seed (single source of the fictional resorts)', () => {
   });
 
   it('has attributes so every filter has results and non-results', () => {
-    expect(demo.rooms.filter((r) => r.accessible).every((r) => r.floorLevel === 1)).toBe(true);
+    expect(demo.rooms.filter((r) => r.accessible).every((r) => r.floorLevel === 0)).toBe(true);
     expect(demo.rooms.filter((r) => r.accessible)).toHaveLength(6);
     expect(demo.rooms.filter((r) => r.petFriendly).map((r) => r.number)).toEqual(['A-409', 'A-410', 'C-103', 'C-104', 'C-105', 'C-106']);
     expect(new Set(demo.rooms.map((r) => r.view))).toEqual(new Set(['lake', 'pool', 'garden', 'forest']));
@@ -102,12 +151,17 @@ describe('seed (single source of the fictional resorts)', () => {
     expect(teste.rooms.some((r) => demoIds.has(r.id))).toBe(false);
   });
 
-  it('themes are valid C1 and match the Design examples', () => {
+  it('themes are valid C1 and match the Design examples (logo.url is a served relative path)', () => {
+    // C1 still declares logo.url as an absolute `uri`; the public API (C3) accepts a relative path (F2 P4).
+    const anyLogoUrl = (theme: any) => ({ ...theme, logo: { ...theme.logo, url: 'https://assets.example.test/logo.svg' } });
     for (const tenant of seed.tenants) {
-      expect(themeSchema(tenant.theme), tenant.slug).toBe(true);
+      expect(themeSchema(anyLogoUrl(tenant.theme)), tenant.slug).toBe(true);
+      expect(tenant.theme.logo.url).toBe(`/assets/${tenant.slug}/logo.svg`);
+      const file = resolve(CONTRACTS_DIR, '../apps/guest/public', `.${tenant.theme.logo.url}`);
+      expect(existsSync(file), `${file} must be served`).toBe(true);
     }
-    expect(seed.tenants[0]!.theme).toEqual(readJson('design-tokens/examples/tenant-theme.valid.json'));
-    expect(seed.tenants[1]!.theme).toEqual(readJson('design-tokens/examples/tenant-theme.bad-contrast.json'));
+    expect(anyLogoUrl(seed.tenants[0]!.theme)).toEqual(anyLogoUrl(readJson('design-tokens/examples/tenant-theme.valid.json')));
+    expect(anyLogoUrl(seed.tenants[1]!.theme)).toEqual(anyLogoUrl(readJson('design-tokens/examples/tenant-theme.bad-contrast.json')));
   });
 
   it('panel users use reserved example.test addresses and carry no credentials', () => {

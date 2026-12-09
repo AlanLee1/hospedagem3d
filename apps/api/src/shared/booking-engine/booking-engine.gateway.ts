@@ -4,7 +4,19 @@ import type { BoardType, DateRange, Money, Occupancy, TenantId } from '../kernel
  * C7 · BookingEngineGateway (port). Every call to a hotel booking engine goes through it.
  * Domain and use cases never import an engine SDK; adapters (FakeBookingEngine, real engines)
  * translate and validate the engine's data before it reaches the application.
+ *
+ * Frozen at 1.0.0 (F2). Incompatible changes require 2.0.0.
+ * Changelog:
+ * - 1.0.0: same surface as 0.1.0, now with the adapter obligations below stated and tested
+ *   (examples: apps/api/test/contract/booking-engine-port.spec.ts).
+ * - 0.1.0: `capabilities(resort)` (ADR-0005).
+ *
+ * Adapter obligations: every amount is a non-negative integer in minor units of `ResortRef.currency`;
+ * `rates[].nightly` has one entry per night and adds up to `total`; failures are raised as
+ * BookingEngineError and never carry or invent a price.
  */
+
+export const BOOKING_ENGINE_PORT_VERSION = '1.0.0';
 
 export interface ResortRef {
   readonly tenantId: TenantId;

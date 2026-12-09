@@ -381,7 +381,7 @@ components:
                   required: [id, level]
                   properties:
                     id: { type: string }
-                    level: { type: integer, minimum: 0 }
+                    level: { type: integer, minimum: 0, description: 'Ordinal do andar, como no C5 (0 = térreo).' }
         categories:
           type: array
           items: { $ref: './guest.openapi.yaml#/components/schemas/RoomCategory' }

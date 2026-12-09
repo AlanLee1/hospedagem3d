@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.1.0",
+  "schemaVersion": "1.0.0",
   "resortId": "19e9e93a-359b-5ec1-8b87-0a0d9f3622bb",
   "resortSlug": "resort-teste",
   "assets": {
@@ -86,7 +86,7 @@
       "floors": [
         {
           "id": "a-f1",
-          "level": 1,
+          "level": 0,
           "plan2d": {
             "url": "/assets/resort-teste/plans/a-f1.svg"
           }

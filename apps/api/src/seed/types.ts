@@ -53,6 +53,7 @@ export interface SeedPoi {
 
 export interface SeedFloor {
   id: string;
+  /** C5 ordinal: 0 = ground floor. */
   level: number;
   plan2dUrl: string;
 }
