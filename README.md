@@ -58,7 +58,7 @@ No Ubuntu (WSL), na raiz do repositório (ex.: `/mnt/c/Users/<você>/.../app`):
 make up          # sem make: sh infra/scripts/dev.sh up   (ou: npm run up)
 ```
 
-O primeiro `up` cria o `.env` a partir do `.env.example` com senhas aleatórias (`infra/scripts/init-env.sh`), constrói as imagens e espera todos os healthchecks.
+O primeiro `up` cria o `.env` a partir do `.env.example` com senhas aleatórias (`infra/scripts/init-env.sh`), constrói as imagens, cria o bucket de assets (job `storage-init`) e espera todos os healthchecks. `docker compose config` e `docker compose build` funcionam mesmo sem `.env`; já `db`, `cache` e `storage` se recusam a subir com senha vazia (rode `sh infra/scripts/init-env.sh`).
 
 | URL (no navegador do Windows ou do WSL) | O quê |
 |---|---|
@@ -67,6 +67,7 @@ O primeiro `up` cria o `.env` a partir do `.env.example` com senhas aleatórias 
 | https://localhost:8443/resort-demo | O mesmo com TLS local (CA interna do Caddy; o navegador avisa) |
 | http://localhost:8080/health/ready | Prontidão da API |
 | http://localhost:8080/v1/resorts/resort-demo | API do hóspede (C3) |
+| http://localhost:8080/media/_probe.txt | Bucket público de assets no S3 local (objeto de prova do `storage-init`) |
 
 Só o `proxy` publica portas, e só em `127.0.0.1` (mude `PROXY_BIND` no `.env` para expor na rede).
 
@@ -81,6 +82,7 @@ Só o `proxy` publica portas, e só em `127.0.0.1` (mude `PROXY_BIND` no `.env` 
 | `make config` | Valida o `compose.yaml` |
 | `make e2e` | Sobe com `FAKE_ENGINE_SCENARIOS=enabled` e roda a suíte do QA no runner Playwright (precisa de `node_modules` Linux, ver 5) |
 | `make restart-test` | Mata e reinicia cada serviço e mede a recuperação (≤ 60 s) |
+| `npm run check:nonroot` | Confere que nenhum processo dos serviços roda como root |
 | `docker compose --profile observability up -d` | Grafana LGTM em http://localhost:3001 (OTLP em `observability:4318`) |
 | `docker compose --profile mail up -d` | Mailpit em http://localhost:8025 |
 
@@ -98,22 +100,31 @@ npm run dev -w apps/guest
 
 ## 5. E2E local contra o compose
 
-No Windows (o `node_modules` do checkout é Windows), com a stack em pé no WSL:
+O `node_modules` do checkout em `C:\` é do Windows, então a suíte roda no **PowerShell**, contra a stack que está no WSL. O WSL2 **desliga a VM quando fica ocioso** (nenhum processo Linux aberto) e a stack some no meio da suíte (`ERR_CONNECTION_REFUSED`). Mantenha o WSL acordado enquanto testa:
 
 ```powershell
+# 1. Segura o WSL acordado (janela oculta; feche com Stop-Process quando terminar)
+$keep = Start-Process wsl -ArgumentList '-d','Ubuntu-24.04','--','sleep','infinity' -WindowStyle Hidden -PassThru
+# 2. Garante a stack de pé (idempotente)
+wsl -d Ubuntu-24.04 --cd /mnt/c/Users/<você>/.../app -- sh infra/scripts/dev.sh up
+# 3. Roda a suíte contra o proxy
 $env:E2E_BASE_URL = "http://localhost:8080"; npm run test:e2e
+# 4. Libera o WSL
+Stop-Process $keep
 ```
 
-O serviço `e2e` do compose monta o checkout e usa o `node_modules` dele; serve ao CI (Linux) ou a um clone dentro do filesystem do WSL.
+Alternativa permanente (muda a configuração da máquina, decisão do dono do PC): em `%UserProfile%\.wslconfig`, seção `[wsl2]`, `vmIdleTimeout=-1`, e depois `wsl --shutdown`.
+
+Para os cenários do motor fake por cabeçalho, suba com `FAKE_ENGINE_SCENARIOS=enabled sh infra/scripts/dev.sh up`. O serviço `e2e` do compose (`make e2e`) monta o checkout e usa o `node_modules` dele: serve ao CI (Linux) ou a um clone dentro do filesystem do WSL.
 
 ## 6. CI (GitHub Actions)
 
 `.github/workflows/ci.yml`, em todo PR e na `main`:
 
-1. **verify:** `npm ci` com cache → lint → typecheck → unidade → contratos → orçamento de bundle → `npm audit` (runtime, high+) → actionlint, hadolint e `docker compose config`.
+1. **verify:** `npm ci` com cache → lint → typecheck → unidade → contratos → orçamento de bundle → `npm audit` (runtime: high+ bloqueia; dev: high+ só com exceção válida em `infra/audit/exceptions.md`) → actionlint, hadolint e `docker compose config`.
 2. **secrets-scan** (gitleaks no histórico) e **CodeQL**, em paralelo.
 3. **images:** build de `api`, `guest`, `proxy`; usuário não root conferido; Trivy (HIGH/CRITICAL corrigíveis + segredos).
-4. Com as imagens: **e2e** (compose com `FAKE_ENGINE_SCENARIOS=enabled`, runner Playwright, varredura de dados pessoais nos logs), **restart-test**, **lighthouse** (4G emulado, 5 execuções, LCP mediano ≤ 2,5 s) e **k6** (roda quando `tests/e2e/load/availability.js` existir).
-5. Só na `main`: **publish-ghcr** (`ghcr.io/<owner>/resort3d-*:<sha>` e `:main`) e **Pages** (demo estática com MSW em `/<repo>/`).
+4. Com as imagens: **e2e** (compose com `FAKE_ENGINE_SCENARIOS=enabled`, runner Playwright, varredura de dados pessoais nos logs sempre, mesmo com e2e vermelho), **restart-test** (antes, confere que nenhum processo roda como root), **lighthouse** (4G emulado, 5 execuções, LCP mediano ≤ 2,5 s) e **k6** (roda quando `tests/e2e/load/availability.js` existir).
+5. Só na `main`: **publish-ghcr** (`ghcr.io/<owner>/resort3d-*:<sha>` e `:main`, depois de e2e, reinício e gitleaks) e **Pages** (demo estática com MSW em `/<repo>/`; depende só do `verify` e do build da demo).
 
 Configuração única no GitHub: *Settings → Pages → Source: GitHub Actions*. Artefatos de cada execução: relatório Playwright e traces, logs do compose, Lighthouse, k6, Trivy, gitleaks, relatório de reinício, bundle e `npm audit`.

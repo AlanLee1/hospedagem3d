@@ -1,6 +1,6 @@
 # C8 · Contrato de runtime
 
-- Dono: DevOps · Versão: **0.1.0** (rascunho, congela em 1.0.0 no gate da F2) · 2026-12-08
+- Dono: DevOps · Versão: **0.1.1** (rascunho, congela em 1.0.0 no gate da F2) · 2026-12-08
 - Consumidores: Backend (`apps/api`), Frontend (`apps/guest`, futuros `apps/admin` e widget), QA.
 - Alvos: **dev e CI** = `docker compose` (`compose.yaml`); **produção** = Vercel (front estático + API em Vercel Functions) com **Postgres próprio** acessível por `DATABASE_URL` e armazenamento **S3-compatível** (provedor a definir). Fontes: ADR-0004, ADR-0006, `CLAUDE.md`.
 
@@ -11,7 +11,7 @@
 | R1 | Configuração **só por variáveis de ambiente**; nada de URL, chave ou senha no código ou no Git | `.env.example` lista todas; gitleaks no CI |
 | R2 | Mesmos nomes de variável nos dois alvos (dev e produção); só os valores mudam | Tabela da seção 2 |
 | R3 | `Dockerfile` multi-stage, versões fixadas, usuário **não root**, sem ferramentas de build no runtime | hadolint + `docker image inspect` (job `images`) |
-| R4 | Serviço declarado no `compose.yaml` com `healthcheck` e `restart`; jobs de execução única (`migrate`, `e2e`) com `restart: "no"` e saída 0 como sinal | `docker compose up --wait` |
+| R4 | Serviço declarado no `compose.yaml` com `healthcheck` e `restart`; jobs de execução única (`migrate`, `storage-init`, `e2e`) com `restart: "no"` e saída 0 como sinal | `docker compose up --wait` |
 | R5 | HTTP: `GET /health/live` (processo responde; nunca verifica dependências) e `GET /health/ready` (200 só se **todas** as dependências obrigatórias respondem; senão 503 com o detalhe por verificação) | Teste de reinício (`infra/scripts/restart-test.sh`) |
 | R6 | Logs: **uma linha JSON por evento no stdout**, com `time`, `level`, `message`, `traceId` e `tenantId` quando houver; corpo de requisição e dados pessoais nunca são registrados | `infra/scripts/scan-logs-pii.sh` no job `e2e` |
 | R7 | `traceId` vem de `traceparent` (W3C), `X-Request-Id` ou é gerado; propagado para chamadas de saída | Testes da API |
@@ -73,17 +73,20 @@ Legenda da coluna **Lida hoje**: ✔ a API de F1 já lê; **S1** = reservada, o 
 
 | Serviço | Imagem | Porta interna | Health | Depende de |
 |---|---|---|---|---|
-| `proxy` | `resort3d-proxy` (Caddy 2.11.9, uid 10002) | 8080 / 8443 → host `127.0.0.1:8080/8443` | `GET /proxy/healthz` | `api`, `guest-web` saudáveis |
+| `proxy` | `resort3d-proxy` (Caddy 2.11.9, uid 10002) | 8080 / 8443 → host `127.0.0.1:8080/8443` | `GET /proxy/healthz` | `api`, `guest-web` saudáveis; `storage-init` concluído |
 | `guest-web` | `resort3d-guest` (nginx-unprivileged 1.31.7, uid 101) | 8080 | `GET /healthz` | — |
-| `api` | `resort3d-api` (Node 22.23.5 alpine, usuário `node`) | 3000 | `GET /health/ready` | `migrate` concluído |
+| `api` | `resort3d-api` (Node 22.23.5 alpine, uid 1000) | 3000 | `GET /health/ready` | `migrate` concluído |
 | `migrate` | mesma da `api` | — | saída 0 | — (S1: `db` saudável) |
 | `db` | `postgres:17.12-alpine3.24` | 5432 | `pg_isready` | — |
-| `cache` | `redis:7.4.12-alpine3.22` | 6379 | `redis-cli ping` | — |
+| `cache` | `redis:7.4.12-alpine3.22` (uid 999) | 6379 | `redis-cli ping` | — |
 | `storage` | `rustfs/rustfs:1.0.7` (S3, uid 10001) | 9000 | `GET /health` | — |
+| `storage-init` | mesma do `storage` | — | saída 0 (cria o bucket `STORAGE_BUCKET` com leitura anônima e `_probe.txt`; idempotente) | `storage` saudável |
 | `observability` (perfil) | `grafana/otel-lgtm:0.42.0` | 3000 → host 3001; OTLP 4317/4318 | `GET /api/health` | — |
 | `mailpit` (perfil `mail`) | `axllent/mailpit:v1.34.1` | 8025 → host 8025 | `mailpit readyz` | — |
 | `e2e` (perfil) | `mcr.microsoft.com/playwright:v1.65.2-noble` | — | job | `proxy` saudável |
 | `admin-web` | **pendente** (sem `apps/admin`; entra em S5) | — | — | — |
+
+Segredos: `config` e `build` funcionam sem `.env` (interpolação com padrão vazio); `db`, `cache`, `storage` e `storage-init` recusam subir com segredo vazio. Nenhum processo roda como root (`infra/scripts/check-nonroot.sh`, também no CI).
 
 Roteamento do proxy: `/v1/*` e `/health/*` → `api`; `/media/*` → bucket público do `storage`; `<slug>.localhost/` → redireciona para `/<slug>`; o resto → `guest-web`. Redes: `edge` (proxy, runners) e `backend` (`internal: true`, sem saída para a internet). Logs dos containers: `json-file` com rotação (10 MB × 3).
 
@@ -108,4 +111,5 @@ Roteamento do proxy: `/v1/*` e `/health/*` → `api`; `/media/*` → bucket púb
 
 ## Changelog
 
+- 0.1.1 (2026-12-08): job `storage-init` (bucket público de assets); `cache` com uid 999; `config`/`build` sem `.env`; verificação de processos não root (F1-OPS ciclo 2).
 - 0.1.0 (2026-12-08): primeira versão (F1-OPS), com seções dev (compose) e produção (Vercel + Postgres próprio).

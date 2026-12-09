@@ -52,10 +52,11 @@ jobs:
         run: npm run bundle:check
       - name: npm audit (dependências de runtime, high+ bloqueia)
         run: npm run audit:deps
-      - name: npm audit completo (inclui dev; relatório, não bloqueia)
+      - name: npm audit de dev (high/critical só com exceção válida em infra/audit/exceptions.md)
+        run: npm run audit:dev
+      - name: Relatório completo do npm audit (artefato)
         if: always()
-        continue-on-error: true
-        run: npm audit --audit-level=high --json > npm-audit.json
+        run: npm audit --json > npm-audit.json || true
       - name: Lint dos workflows (actionlint) e Dockerfiles (hadolint)
         run: |
           docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color
@@ -241,6 +242,7 @@ jobs:
         if: always()
         run: docker compose logs --no-color --timestamps > compose-logs.txt
       - name: Varredura de dados pessoais nos logs (e-mail, CPF, telefone)
+        if: always()
         run: sh infra/scripts/scan-logs-pii.sh compose-logs.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
@@ -267,6 +269,8 @@ jobs:
         with:
           image-namespace: ${{ needs.images.outputs.namespace }}
           image-tag: ${{ needs.images.outputs.tag }}
+      - name: Nenhum processo como root (inclui db, cache e storage)
+        run: sh infra/scripts/check-nonroot.sh
       - name: Matar e reiniciar cada serviço (≤ 60 s)
         run: sh infra/scripts/restart-test.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -298,7 +302,8 @@ jobs:
         with:
           name: lighthouse
           path: .lighthouseci/
-          if-no-files-found: ignore
+          include-hidden-files: true
+          if-no-files-found: error
           retention-days: 14
 
   k6:
@@ -396,7 +401,8 @@ jobs:
 
   pages-deploy:
     name: deploy da demo (Pages)
-    needs: [pages-build, e2e]
+    # A demo estática não usa o compose: depende só do verify e do próprio build (F1-OPS-D08).
+    needs: [verify, pages-build]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

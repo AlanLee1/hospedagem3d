@@ -51,3 +51,4 @@ runs:
         docker compose ps -a
         curl -fsS http://localhost:8080/health/ready
         curl -fsS -o /dev/null http://localhost:8080/resort-demo
+        curl -fsS http://localhost:8080/media/_probe.txt

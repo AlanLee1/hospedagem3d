@@ -6,6 +6,9 @@
 #   sh infra/scripts/dev.sh up      (ou: make up / npm run up)
 #   http://localhost:8080/resort-demo
 #
+# Segredos (POSTGRES_PASSWORD, REDIS_PASSWORD, STORAGE_*) vêm do .env gerado por infra/scripts/init-env.sh.
+# `config` e `build` funcionam sem .env; db, cache e storage recusam subir com segredo vazio.
+#
 # Perfis: (nenhum) app completo · observability (Grafana LGTM) · mail (Mailpit) · e2e (runner Playwright do QA)
 # Pendente: admin-web (apps/admin ainda não existe; entra na fatia S5).
 name: resort3d
@@ -32,14 +35,14 @@ x-api-env: &api-env
   FAKE_ENGINE_SCENARIO: ${FAKE_ENGINE_SCENARIO:-ok}
   FAKE_ENGINE_SCENARIOS: ${FAKE_ENGINE_SCENARIOS:-disabled}
   # Reservadas para S1 (a API de F1 ainda não lê): mesmos nomes em produção (Vercel + Postgres próprio).
-  DATABASE_URL: postgres://${POSTGRES_USER:-resort3d}:${POSTGRES_PASSWORD:?rode infra/scripts/init-env.sh}@db:5432/${POSTGRES_DB:-resort3d}
-  MIGRATE_DATABASE_URL: postgres://${POSTGRES_USER:-resort3d}:${POSTGRES_PASSWORD:?rode infra/scripts/init-env.sh}@db:5432/${POSTGRES_DB:-resort3d}
-  CACHE_URL: redis://:${REDIS_PASSWORD:?rode infra/scripts/init-env.sh}@cache:6379/0
+  DATABASE_URL: postgres://${POSTGRES_USER:-resort3d}:${POSTGRES_PASSWORD:-}@db:5432/${POSTGRES_DB:-resort3d}
+  MIGRATE_DATABASE_URL: postgres://${POSTGRES_USER:-resort3d}:${POSTGRES_PASSWORD:-}@db:5432/${POSTGRES_DB:-resort3d}
+  CACHE_URL: redis://:${REDIS_PASSWORD:-}@cache:6379/0
   STORAGE_ENDPOINT: http://storage:9000
   STORAGE_REGION: ${STORAGE_REGION:-us-east-1}
   STORAGE_BUCKET: ${STORAGE_BUCKET:-resort3d-assets}
-  STORAGE_ACCESS_KEY_ID: ${STORAGE_ACCESS_KEY_ID:?rode infra/scripts/init-env.sh}
-  STORAGE_SECRET_ACCESS_KEY: ${STORAGE_SECRET_ACCESS_KEY:?rode infra/scripts/init-env.sh}
+  STORAGE_ACCESS_KEY_ID: ${STORAGE_ACCESS_KEY_ID:-}
+  STORAGE_SECRET_ACCESS_KEY: ${STORAGE_SECRET_ACCESS_KEY:-}
   STORAGE_FORCE_PATH_STYLE: "true"
   STORAGE_PUBLIC_BASE_URL: ${STORAGE_PUBLIC_BASE_URL:-http://localhost:8080/media}
   OTEL_SERVICE_NAME: resort3d-api
@@ -68,6 +71,9 @@ services:
         condition: service_healthy
       guest-web:
         condition: service_healthy
+      # /media/* precisa do bucket; também faz o `up --wait` aceitar a saída 0 do job.
+      storage-init:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/proxy/healthz"]
       interval: 10s
@@ -156,7 +162,7 @@ services:
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-resort3d}
       POSTGRES_DB: ${POSTGRES_DB:-resort3d}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?rode infra/scripts/init-env.sh}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
     volumes:
       - db-data:/var/lib/postgresql/data
     networks: [backend]
@@ -172,9 +178,14 @@ services:
   cache:
     image: redis:7.4.12-alpine3.22
     restart: unless-stopped
+    # Usuário redis (uid 999) explícito: o command com `sh -c` pula a troca de usuário do entrypoint oficial.
+    user: "999:1000"
     environment:
-      REDIS_PASSWORD: ${REDIS_PASSWORD:?rode infra/scripts/init-env.sh}
-    command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+    command:
+      - sh
+      - -c
+      - '[ -n "$$REDIS_PASSWORD" ] || { echo "REDIS_PASSWORD vazio: rode infra/scripts/init-env.sh" >&2; exit 1; }; exec redis-server --appendonly yes --requirepass "$$REDIS_PASSWORD"'
     volumes:
       - cache-data:/data
     networks: [backend]
@@ -192,9 +203,13 @@ services:
     # Troca por outra implementação S3 só mudando STORAGE_IMAGE e as credenciais.
     image: ${STORAGE_IMAGE:-rustfs/rustfs:1.0.7}
     restart: unless-stopped
+    entrypoint:
+      - sh
+      - -c
+      - '[ -n "$$RUSTFS_ACCESS_KEY" ] && [ -n "$$RUSTFS_SECRET_KEY" ] || { echo "STORAGE_ACCESS_KEY_ID/STORAGE_SECRET_ACCESS_KEY vazios: rode infra/scripts/init-env.sh" >&2; exit 1; }; exec /etc/rustfs/entrypoint.sh rustfs'
     environment:
-      RUSTFS_ACCESS_KEY: ${STORAGE_ACCESS_KEY_ID:?rode infra/scripts/init-env.sh}
-      RUSTFS_SECRET_KEY: ${STORAGE_SECRET_ACCESS_KEY:?rode infra/scripts/init-env.sh}
+      RUSTFS_ACCESS_KEY: ${STORAGE_ACCESS_KEY_ID:-}
+      RUSTFS_SECRET_KEY: ${STORAGE_SECRET_ACCESS_KEY:-}
       RUSTFS_ADDRESS: ":9000"
       RUSTFS_CONSOLE_ENABLE: "false"
       RUSTFS_VOLUMES: /data
@@ -207,6 +222,31 @@ services:
       timeout: 3s
       retries: 10
       start_period: 10s
+    security_opt: ["no-new-privileges:true"]
+    logging: *logging
+
+  storage-init:
+    # Job: cria o bucket público de leitura dos assets (/media/* no proxy). Idempotente.
+    # Usa a própria imagem do storage (tem curl com --aws-sigv4); nenhum pull extra.
+    image: ${STORAGE_IMAGE:-rustfs/rustfs:1.0.7}
+    restart: "no"
+    environment:
+      S3_ENDPOINT: http://storage:9000
+      S3_REGION: ${STORAGE_REGION:-us-east-1}
+      S3_BUCKET: ${STORAGE_BUCKET:-resort3d-assets}
+      S3_ACCESS_KEY: ${STORAGE_ACCESS_KEY_ID:-}
+      S3_SECRET_KEY: ${STORAGE_SECRET_ACCESS_KEY:-}
+    volumes:
+      - ./infra/storage/init-bucket.sh:/init-bucket.sh:ro
+    entrypoint: ["sh", "/init-bucket.sh"]
+    networks: [backend]
+    depends_on:
+      storage:
+        condition: service_healthy
+    healthcheck:
+      disable: true # job de execução única
+    read_only: true
+    cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     logging: *logging
 
