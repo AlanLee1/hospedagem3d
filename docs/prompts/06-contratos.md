@@ -1,9 +1,13 @@
-# 06 · Contratos entre agentes (v0, rascunho a congelar na Fase 2)
+# 06 · Contratos entre agentes (C1, C2, C3, C5, C6, C7 e C8 congelados em v1.0.0)
 
 > Fonte única das interfaces entre agentes. O dono do contrato é quem o **publica**; mudanças só entram por **pedido de mudança** ao orquestrador, com versão semântica (`MAJOR` quebra consumidor).
 > Os formatos abaixo são o **esqueleto mínimo**; o agente dono detalha e versiona no repositório em `/contracts`.
 
 ---
+
+## Estado na F2 (2026-12-09)
+
+Congelados em **v1.0.0**: C1, C2 (S1), C3, C5, C6, C7, C8. Rascunhos: C4, C9, C10. As versões vigentes e o changelog ficam nos próprios arquivos em `contracts/`; onde os esqueletos abaixo divergirem, **vale o arquivo versionado**.
 
 ## Mapa de contratos
 
