@@ -29,7 +29,7 @@ describe('Plan2DSceneController', () => {
     expect(c.currentFloorId).toBe('a-f1');
     expect(host.querySelectorAll('[role="button"]')).toHaveLength(10);
     expect(tile('A-101').id).toBe('room-A-101');
-    expect(host.querySelector('[role="group"]')!.getAttribute('aria-label')).toBe('Planta do Bloco A, nível 1');
+    expect(host.querySelector('[role="group"]')!.getAttribute('aria-label')).toBe('Planta do Bloco A, nível 0');
     expect(performance.getEntriesByName(PERF_MARKS.plan2dInteractive, 'mark')).toHaveLength(1);
   });
 

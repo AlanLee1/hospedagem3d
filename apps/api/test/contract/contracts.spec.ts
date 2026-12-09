@@ -152,16 +152,14 @@ describe('seed (single source of the fictional resorts)', () => {
   });
 
   it('themes are valid C1 and match the Design examples (logo.url is a served relative path)', () => {
-    // C1 still declares logo.url as an absolute `uri`; the public API (C3) accepts a relative path (F2 P4).
-    const anyLogoUrl = (theme: any) => ({ ...theme, logo: { ...theme.logo, url: 'https://assets.example.test/logo.svg' } });
     for (const tenant of seed.tenants) {
-      expect(themeSchema(anyLogoUrl(tenant.theme)), tenant.slug).toBe(true);
+      expect(themeSchema(tenant.theme), tenant.slug).toBe(true);
       expect(tenant.theme.logo.url).toBe(`/assets/${tenant.slug}/logo.svg`);
       const file = resolve(CONTRACTS_DIR, '../apps/guest/public', `.${tenant.theme.logo.url}`);
       expect(existsSync(file), `${file} must be served`).toBe(true);
     }
-    expect(anyLogoUrl(seed.tenants[0]!.theme)).toEqual(anyLogoUrl(readJson('design-tokens/examples/tenant-theme.valid.json')));
-    expect(anyLogoUrl(seed.tenants[1]!.theme)).toEqual(anyLogoUrl(readJson('design-tokens/examples/tenant-theme.bad-contrast.json')));
+    expect(seed.tenants[0]!.theme).toEqual(readJson('design-tokens/examples/tenant-theme.valid.json'));
+    expect(seed.tenants[1]!.theme).toEqual(readJson('design-tokens/examples/tenant-theme.bad-contrast.json'));
   });
 
   it('panel users use reserved example.test addresses and carry no credentials', () => {

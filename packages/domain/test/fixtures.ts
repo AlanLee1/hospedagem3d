@@ -21,8 +21,8 @@ export const manifest: SceneManifest = {
   camera: { home: { position: [0, 10, 10], target: [0, 0, 0] }, limits: { minDistance: 1, maxDistance: 50, minPolar: 0.2, maxPolar: 1.3 } },
   pois: [],
   buildings: [
-    { id: 'a', label: 'Bloco A', floors: [{ id: 'a-f2', level: 2, plan2d: { url: '/a2.svg' } }, { id: 'a-f1', level: 1, plan2d: { url: '/a1.svg' } }] },
-    { id: 'b', label: 'Bloco B', floors: [{ id: 'b-f1', level: 1, plan2d: { url: '/b1.svg' } }] },
+    { id: 'a', label: 'Bloco A', floors: [{ id: 'a-f2', level: 1, plan2d: { url: '/a2.svg' } }, { id: 'a-f1', level: 0, plan2d: { url: '/a1.svg' } }] },
+    { id: 'b', label: 'Bloco B', floors: [{ id: 'b-f1', level: 0, plan2d: { url: '/b1.svg' } }] },
   ],
   rooms: [
     room('B-101', 'b-f1', CAT_B, { spa: 1 }),

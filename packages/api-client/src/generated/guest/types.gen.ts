@@ -182,24 +182,9 @@ export type BookingEngineCapabilities = {
 };
 
 /**
- * Tema do tenant no formato C1 (`contracts/design-tokens/tenant-theme.schema.json`), sem cores efetivas; o Frontend
- * aplica o fallback de contraste. Na API pública, `logo.url` pode ser um caminho relativo à origem do app.
- *
+ * Tema do tenant no formato C1 (`contracts/design-tokens/tenant-theme.schema.json`), sem cores efetivas; o Frontend aplica o fallback de contraste.
  */
-export type TenantTheme = {
-    tenantId: TenantId;
-    version: Version;
-    brand: Brand;
-    font: Font;
-    logo: {
-        /**
-         * SVG ou PNG; caminho relativo (ex. `/assets/<slug>/logo.svg`) ou URL absoluta.
-         */
-        url: string;
-        alt: Alt;
-    };
-    radius?: Radius;
-};
+export type TenantTheme = TenantThemeSchema;
 
 export type RoomCategory = {
     id: string;
@@ -333,46 +318,54 @@ export type RoomId = string;
 
 export type Uuid = string;
 
-export type Brand = {
-    /**
-     * Cor principal: fundo de botão primário, chips ativos, títulos e links. Precisa de 4.5:1 com #FFFFFF e com color.surface.base.
-     */
-    primary: string;
-    /**
-     * Cor de destaque: ilustração e texto >= 24px. A cor do botão de ação (color.action.cta) é derivada dela até 4.5:1 com #FFFFFF.
-     */
-    accent: string;
-};
-
-export type Font = {
-    /**
-     * Família para títulos (Google Fonts ou enviada pelo resort). Fallback: Fraunces, Georgia, serif.
-     */
-    display: string;
-    /**
-     * Família para UI, legível em 13px. Fallback: Manrope, system-ui, sans-serif.
-     */
-    body: string;
-};
-
 /**
- * Nome do resort, lido por leitores de tela.
+ * C1 · Tema do tenant (resort) · v1.0.0
+ *
+ * Só estes campos podem mudar: brand.primary, brand.accent, font.display, font.body, logo e radius.scale (opcional). tenantId e version são metadados. Estados do 3D, cores de feedback, neutros, espaçamento e movimento são do SaaS e não são sobrescrevíveis (additionalProperties: false em todos os níveis).
  */
-export type Alt = string;
-
-export type Radius = {
+export type TenantThemeSchema = {
+    tenantId: string;
     /**
-     * Multiplica radius.sm/md/lg/sheet. 0.5 retos, 1 suaves (padrão), 1.5 redondos. radius.pill não muda.
+     * Incrementa a cada publicação do tema no painel.
      */
-    scale?: 0.5 | 1 | 1.5;
+    version: number;
+    brand: {
+        /**
+         * Cor principal: fundo de botão primário, chips ativos, títulos e links. Precisa de 4.5:1 com #FFFFFF e com color.surface.base.
+         */
+        primary: string;
+        /**
+         * Cor de destaque: ilustração e texto >= 24px. A cor do botão de ação (color.action.cta) é derivada dela até 4.5:1 com #FFFFFF.
+         */
+        accent: string;
+    };
+    font: {
+        /**
+         * Família para títulos (Google Fonts ou enviada pelo resort). Fallback: Fraunces, Georgia, serif.
+         */
+        display: string;
+        /**
+         * Família para UI, legível em 13px. Fallback: Manrope, system-ui, sans-serif.
+         */
+        body: string;
+    };
+    logo: {
+        /**
+         * SVG ou PNG; caminho relativo à origem do app (ex. `/assets/<slug>/logo.svg`) ou URL absoluta. Altura de exibição 28px (celular) e 32px (desktop).
+         */
+        url: string;
+        /**
+         * Nome do resort, lido por leitores de tela.
+         */
+        alt: string;
+    };
+    radius?: {
+        /**
+         * Multiplica radius.sm/md/lg/sheet. 0.5 retos, 1 suaves (padrão), 1.5 redondos. radius.pill não muda.
+         */
+        scale?: 0.5 | 1 | 1.5;
+    };
 };
-
-export type TenantId = string;
-
-/**
- * Incrementa a cada publicação do tema no painel.
- */
-export type Version = number;
 
 /**
  * C5 · Manifesto de cena · v1.0.0

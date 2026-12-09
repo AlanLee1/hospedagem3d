@@ -1,8 +1,8 @@
 import type { SceneManifest, SceneManifestFloor, SceneManifestRoom } from '@resort3d/api-client';
 import type { RoomStateMap } from './room-states';
 
-/** C5: floor level 1 = ground floor (térreo). */
-export const GROUND_LEVEL = 1;
+/** C5: floor level is an ordinal, 0 = ground floor (térreo); levels ≥ 1 are the floor number itself. */
+export const GROUND_LEVEL = 0;
 export const isGroundFloor = (level: number): boolean => level === GROUND_LEVEL;
 
 export function floorById(manifest: SceneManifest, floorId: string): (SceneManifestFloor & { buildingId: string }) | null {
@@ -70,6 +70,3 @@ export function nearestBuilding(manifest: SceneManifest, poiId: string): { build
   }
   return best;
 }
-
-/** Display number of a C5 level: ground (1) → 0, first floor above ground (2) → 1, … */
-export const floorDisplayNumber = (level: number): number => level - GROUND_LEVEL;

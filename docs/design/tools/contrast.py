@@ -193,7 +193,7 @@ def audit(tokens: dict) -> list[dict]:
 
 # ---------- schema (validador mínimo, cobre só o que o schema do tema usa) ----------
 UUID_RE = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
-URI_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*://\S+$")
+URI_REFERENCE_RE = re.compile(r"^\S+$")  # relative path or absolute URL
 
 
 def validate(instance, schema, path="$") -> list[str]:
@@ -222,8 +222,8 @@ def validate(instance, schema, path="$") -> list[str]:
         fmt = schema.get("format")
         if fmt == "uuid" and not UUID_RE.match(instance):
             errs.append(f"{path}: não é uuid")
-        if fmt == "uri" and not URI_RE.match(instance):
-            errs.append(f"{path}: não é uri")
+        if fmt == "uri-reference" and not URI_REFERENCE_RE.match(instance):
+            errs.append(f"{path}: não é uri-reference")
     if "minimum" in schema and isinstance(instance, (int, float)) and instance < schema["minimum"]:
         errs.append(f"{path}: menor que {schema['minimum']}")
     if "enum" in schema and instance not in schema["enum"]:

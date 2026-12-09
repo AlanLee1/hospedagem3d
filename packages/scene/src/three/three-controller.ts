@@ -19,6 +19,7 @@ import {
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { resolveAssetUrl } from '../asset-url';
 import { Listeners } from '../emitter';
 import {
   SceneLoadError,
@@ -50,12 +51,6 @@ function cameraEase(t: number): number {
     else hi = mid;
   }
   return bez(0, 1, (lo + hi) / 2);
-}
-
-function resolveUrl(url: string, base: string): string {
-  if (/^[a-z]+:/i.test(url)) return url;
-  const b = new URL(base, typeof location === 'undefined' ? 'http://localhost/' : location.href);
-  return new URL(url.replace(/^\//, ''), b.href.endsWith('/') ? b.href : `${b.href}/`).href;
 }
 
 /**
@@ -168,7 +163,7 @@ export class ThreeSceneController implements SceneController {
     const lods = [...(manifest.assets.lods ?? [])].sort((a, b) => a.level - b.level);
     // low → lightest LOD (highest level); medium/high → main model (LOD 0 when listed).
     const chosen = quality === 'low' && lods.length > 0 ? lods[lods.length - 1]!.url : manifest.assets.model.url;
-    return resolveUrl(chosen, this.options.assetBaseUrl);
+    return resolveAssetUrl(chosen, this.options.assetBaseUrl);
   }
 
   private async download(url: string, declaredBytes: number | null, opts: LoadOptions): Promise<ArrayBuffer> {

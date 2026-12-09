@@ -1,16 +1,14 @@
 import type { AvailabilitySearchResult, RoomCategory, SceneManifestBuilding, SceneManifestFloor, SceneManifestRoom } from '@resort3d/api-client';
-import { comparedPosition, floorDisplayNumber, nightlyPriceOfRoom, type RoomState } from '@resort3d/domain';
+import { comparedPosition, isGroundFloor, nightlyPriceOfRoom, type RoomState } from '@resort3d/domain';
 import type { Plan2DOptions, Plan2DRoomView } from '@resort3d/scene';
 import type { I18n } from '../../app/i18n';
 
 export function floorName(i18n: I18n, level: number): string {
-  const n = floorDisplayNumber(level);
-  return n === 0 ? i18n.t('floor.ground') : i18n.t('floor.level', { level: n });
+  return isGroundFloor(level) ? i18n.t('floor.ground') : i18n.t('floor.level', { level });
 }
 
 export function floorShort(i18n: I18n, level: number): string {
-  const n = floorDisplayNumber(level);
-  return n === 0 ? i18n.t('floor.groundShort') : i18n.t('floor.levelShort', { level: n });
+  return isGroundFloor(level) ? i18n.t('floor.groundShort') : i18n.t('floor.levelShort', { level });
 }
 
 export interface RoomLabelContext {

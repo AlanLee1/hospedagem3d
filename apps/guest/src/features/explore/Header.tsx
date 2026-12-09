@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import type { LanguageTag, PublicResort } from '@resort3d/api-client';
+import { resolveAssetUrl } from '@resort3d/scene';
 import { Button } from '@resort3d/ui';
 import { useAnnounce } from '../../app/announcer';
 import { useI18n } from '../../app/i18n';
 import { track } from '../../app/analytics';
+import { config } from '../../config';
 
 const LANG_KEYS = { 'pt-BR': 'language.ptBR', es: 'language.es', en: 'language.en' } as const;
 const LANG_CODES = { 'pt-BR': 'PT', es: 'ES', en: 'EN' } as const;
@@ -34,7 +36,7 @@ export function AppHeader(props: {
           {logoFailed ? (
             <span className="r3d-header__name">{resort.theme.logo.alt}</span>
           ) : (
-            <img src={resort.theme.logo.url} alt={resort.theme.logo.alt} height={28} onError={() => setLogoFailed(true)} />
+            <img src={resolveAssetUrl(resort.theme.logo.url, config.assetBaseUrl)} alt={resort.theme.logo.alt} height={28} onError={() => setLogoFailed(true)} />
           )}
         </a>
       </h1>

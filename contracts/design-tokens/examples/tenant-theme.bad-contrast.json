@@ -3,6 +3,6 @@
   "version": 1,
   "brand": { "primary": "#7FD1B9", "accent": "#E9B949" },
   "font": { "display": "Fraunces", "body": "Manrope" },
-  "logo": { "url": "http://resort-teste.localhost/assets/logo.svg", "alt": "Resort Teste" },
+  "logo": { "url": "/assets/resort-teste/logo.svg", "alt": "Resort Teste" },
   "radius": { "scale": 1.5 }
 }

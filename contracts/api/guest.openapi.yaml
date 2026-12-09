@@ -524,25 +524,8 @@ components:
         boardTypesSupported: { type: boolean }
 
     TenantTheme:
-      description: |
-        Tema do tenant no formato C1 (`contracts/design-tokens/tenant-theme.schema.json`), sem cores efetivas; o Frontend
-        aplica o fallback de contraste. Na API pública, `logo.url` pode ser um caminho relativo à origem do app.
-      type: object
-      additionalProperties: false
-      required: [tenantId, version, brand, font, logo]
-      properties:
-        tenantId: { $ref: '../design-tokens/tenant-theme.schema.json#/properties/tenantId' }
-        version: { $ref: '../design-tokens/tenant-theme.schema.json#/properties/version' }
-        brand: { $ref: '../design-tokens/tenant-theme.schema.json#/properties/brand' }
-        font: { $ref: '../design-tokens/tenant-theme.schema.json#/properties/font' }
-        logo:
-          type: object
-          additionalProperties: false
-          required: [url, alt]
-          properties:
-            url: { type: string, format: uri-reference, minLength: 1, description: 'SVG ou PNG; caminho relativo (ex. `/assets/<slug>/logo.svg`) ou URL absoluta.' }
-            alt: { $ref: '../design-tokens/tenant-theme.schema.json#/properties/logo/properties/alt' }
-        radius: { $ref: '../design-tokens/tenant-theme.schema.json#/properties/radius' }
+      description: Tema do tenant no formato C1 (`contracts/design-tokens/tenant-theme.schema.json`), sem cores efetivas; o Frontend aplica o fallback de contraste.
+      $ref: '../design-tokens/tenant-theme.schema.json'
 
     RoomCategory:
       type: object

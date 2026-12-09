@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  buildCategoryList, canUse3d, floorDisplayNumber, nearestBuilding, chooseQuality, computeRoomStates, defaultViewMode, floorById, floorSummaries, isGroundFloor,
+  buildCategoryList, canUse3d, nearestBuilding, chooseQuality, computeRoomStates, defaultViewMode, floorById, floorSummaries, isGroundFloor,
   nextAvailableRoom, nightlyPriceOfRoom, roomById, roomByNumber, roomsInOrder, roomsOnFloor, totalPriceOfRoom,
 } from '../src';
 import { availability, CAT_A, CAT_B, category, manifest, roomIds } from './fixtures';
@@ -14,21 +14,19 @@ describe('spatial helpers', () => {
   });
 
   it('finds floors and rooms', () => {
-    expect(floorById(manifest, 'b-f1')).toMatchObject({ buildingId: 'b', level: 1 });
+    expect(floorById(manifest, 'b-f1')).toMatchObject({ buildingId: 'b', level: 0 });
     expect(floorById(manifest, 'zz')).toBeNull();
     expect(roomByNumber(manifest, 'A-201')?.roomId).toBe('id-A-201');
     expect(roomByNumber(manifest, 'Z-1')).toBeNull();
     expect(roomById(manifest, 'id-B-101')?.number).toBe('B-101');
     expect(roomById(manifest, 'nope')).toBeNull();
-    expect(isGroundFloor(1)).toBe(true);
-    expect(isGroundFloor(0)).toBe(false);
+    expect(isGroundFloor(0)).toBe(true);
+    expect(isGroundFloor(1)).toBe(false);
   });
 
-  it('nearest building to a POI and floor display numbers (C5 level 1 = ground)', () => {
+  it('nearest building to a POI', () => {
     expect(nearestBuilding(manifest, 'spa')).toEqual({ buildingId: 'b', minutes: 1 });
     expect(nearestBuilding(manifest, 'nope')).toBeNull();
-    expect(floorDisplayNumber(1)).toBe(0);
-    expect(floorDisplayNumber(3)).toBe(2);
   });
 
   it('next available room skips dimmed/unavailable and wraps', () => {

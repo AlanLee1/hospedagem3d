@@ -31,7 +31,10 @@ async function call(path, init = {}) {
   return { status: res.status, body: await res.json() };
 }
 
-const fixture = { recordedFrom: 'apps/api (seed + FakeBookingEngine), in-process', resorts: {}, manifests: {}, searches: [], problems: {} };
+const recordedFrom = 'apps/api (seed + FakeBookingEngine), in-process';
+// Two files: the mock loads the searches lazily (src/mocks/handlers.ts), keeping them out of the first chunk.
+const fixture = { recordedFrom, resorts: {}, manifests: {}, problems: {} };
+const searches = [];
 for (const slug of SLUGS) {
   fixture.resorts[slug] = {};
   for (const lang of LANGS) {
@@ -48,7 +51,7 @@ for (const slug of SLUGS) {
         headers: { 'Content-Type': 'application/json', 'Accept-Language': 'pt-BR', 'X-Fake-Engine-Scenario': scenario },
         body: JSON.stringify(s.body),
       });
-      fixture.searches.push({ slug, id: s.id, scenario, request: s.body, status: r.status, body: r.body });
+      searches.push({ slug, id: s.id, scenario, request: s.body, status: r.status, body: r.body });
     }
   }
 }
@@ -62,5 +65,7 @@ const down = await call('/v1/resorts/resort-demo/availability-search', {
 fixture.problems.engineDown = { status: down.status, body: down.body };
 await app.close();
 
-writeFileSync(resolve(out, 'api-recording.json'), `${JSON.stringify(fixture, null, 1)}\n`);
-console.log(`gravado: ${SLUGS.length} resorts × ${LANGS.length} idiomas, ${fixture.searches.length} buscas, problemas: ${Object.keys(fixture.problems).join(', ')}`);
+const write = (name, data) => writeFileSync(resolve(out, name), `${JSON.stringify(data, null, 1)}\n`);
+write('api-recording.json', fixture);
+write('api-recording.searches.json', { recordedFrom, searches });
+console.log(`gravado: ${SLUGS.length} resorts × ${LANGS.length} idiomas, ${searches.length} buscas, problemas: ${Object.keys(fixture.problems).join(', ')}`);

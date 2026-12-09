@@ -142,7 +142,7 @@ export function modelFromManifest(manifest, { detail = true, terrainSegments = 0
   nodes.push({ name: 'GROUND', mesh: 'ground', translation: [0, -0.1, 0], scale: [Math.max(240, blocks.length * 80), 0.2, 220] });
   manifest.buildings.forEach((b, bi) => {
     const roomsOf = manifest.rooms.filter((r) => b.floors.some((f) => f.id === r.floorId));
-    const floors = Math.max(...b.floors.map((f) => f.level));
+    const floors = Math.max(...b.floors.map((f) => f.level)) + 1; // C5: level 0 = ground
     const children = [];
     if (detail) {
       nodes.push({ name: `${b.nodeName ?? `BUILDING_${b.id.toUpperCase()}`}_CORE`, mesh: 'shell', translation: [0, (floors * 3.2) / 2, -4.5], scale: [44, floors * 3.2, 3] });
@@ -151,7 +151,7 @@ export function modelFromManifest(manifest, { detail = true, terrainSegments = 0
     for (const room of roomsOf) {
       const floor = b.floors.find((f) => f.id === room.floorId);
       const pos = Number(room.number.split('-')[1].slice(-2));
-      nodes.push({ name: room.nodeName, mesh: 'room', translation: [(pos - 5.5) * 4, (floor.level - 1) * 3.2 + 1.5, 0], scale: [3.6, 2.8, 6] });
+      nodes.push({ name: room.nodeName, mesh: 'room', translation: [(pos - 5.5) * 4, floor.level * 3.2 + 1.5, 0], scale: [3.6, 2.8, 6] });
       children.push(nodes.length - 1);
     }
     nodes.push({ name: b.nodeName ?? `BUILDING_${b.id.toUpperCase()}`, translation: [centreX(bi), 0, 0], children });

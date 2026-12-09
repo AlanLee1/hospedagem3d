@@ -56,4 +56,5 @@
 | D3 | Arquivo citava "rascunho 2025" do W3C com dimensões em string | Notação declarada em `$extensions.com.hotelaria.meta.format`; strings mantidas | F1-DES-D07: o formato `{value, unit}` exigiria mudar `packages/ui/src/tokens.ts` (Frontend), que escreve o valor direto no CSS. Converter é mudança MAJOR do C1, por pedido de mudança |
 | D4 | Tabela de moeda mostrava `R$ 1.234` em es | `1234 R$`, com `currencyDisplay: 'narrowSymbol'` | F1-DES-D01 / P2 |
 | D5 | Térreo ambíguo entre C5 (1) e i18n (0) | `level` 0 = térreo; ≥ 1 = "Nº andar" | P1. C5, seed (Backend) e `packages/domain` (Frontend) precisam seguir a mesma regra |
+| D6 | `logo.url` com `format: uri` (só URL absoluta; exemplos em `*.localhost`) | `uri-reference` com `minLength: 1`: aceita caminho relativo servido pelo app; exemplos em `/assets/<slug>/logo.svg`; C3 volta a referenciar o C1 inteiro | P4, decisão do Orquestrador |
 

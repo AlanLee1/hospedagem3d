@@ -41,8 +41,7 @@ describe('GET /v1/resorts/{slug}', () => {
     expect(res.body).toMatchObject({ id: demo.id, slug: 'resort-demo', currency: 'BRL', exactRoomPolicy: { active: true, fee: { amount: 15000, currency: 'BRL' } } });
     expect(res.body.categories).toHaveLength(6);
     expect(res.body.pois).toHaveLength(8);
-    const example = readJson('design-tokens/examples/tenant-theme.valid.json') as { logo: object };
-    expect(res.body.theme).toEqual({ ...example, logo: { ...example.logo, url: '/assets/resort-demo/logo.svg' } });
+    expect(res.body.theme).toEqual(readJson('design-tokens/examples/tenant-theme.valid.json'));
   });
 
   it('localizes texts by Accept-Language', async () => {

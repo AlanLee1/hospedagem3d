@@ -31,9 +31,10 @@
 .r3d-progress { flex-basis: 100%; height: 4px; background: var(--color-border-subtle); border-radius: 2px; overflow: hidden; }
 .r3d-progress span { display: block; height: 100%; background: var(--color-feedback-focus-ring); transition: width var(--motion-base-duration) linear; }
 
-.r3d-chips { display: flex; gap: var(--space-2); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: var(--space-1); }
+.r3d-chips { display: flex; gap: var(--space-2); overflow-x: auto; scroll-snap-type: x mandatory; padding: 3px 3px var(--space-1); margin: -3px -3px 0; scroll-padding-inline: 3px; }
 .r3d-chip { flex: none; scroll-snap-align: start; min-height: var(--size-touch-min); padding: 0 var(--space-4); border-radius: var(--radius-pill); border: 0; box-shadow: inset 0 0 0 1px var(--color-border-control); background: var(--color-surface-raised); color: var(--color-text-primary); font: inherit; font-weight: 600; font-size: var(--typography-label-font-size); cursor: pointer; white-space: nowrap; }
 .r3d-chip[aria-pressed='true'] { background: var(--color-action-primary); color: var(--color-text-on-dark); box-shadow: none; }
+.r3d-chip:focus-visible { box-shadow: var(--shadow-focus); }
 
 .r3d-stage { display: grid; gap: var(--space-3); }
 .r3d-plan-card { background: var(--color-surface-raised); border-radius: var(--radius-lg); padding: var(--space-4); display: grid; gap: var(--space-3); }
@@ -50,6 +51,7 @@
 .r3d-floors { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 .r3d-floor { position: relative; width: var(--size-touch-min); height: var(--size-touch-min); border-radius: var(--radius-pill); border: 0; box-shadow: inset 0 0 0 1px var(--color-border-control); background: var(--color-surface-raised); font: inherit; font-weight: 600; color: var(--color-text-primary); cursor: pointer; }
 .r3d-floor[aria-checked='true'] { background: var(--color-action-primary); color: var(--color-text-on-dark); box-shadow: none; }
+.r3d-floor:focus-visible { box-shadow: var(--shadow-focus); }
 .r3d-floor--none::after { content: ''; position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--color-3d-unavailable-ring); }
 
 .r3d-scene { position: relative; height: min(70dvh, 640px); border-radius: var(--radius-lg); overflow: hidden; background: var(--color-surface-scene); }
@@ -57,6 +59,7 @@
 .r3d-scene__canvas { position: absolute; inset: 0; }
 .r3d-scene__canvas:focus-visible { box-shadow: var(--shadow-focus-on-dark); }
 .r3d-scene__controls { position: absolute; right: var(--space-3); top: var(--space-3); display: grid; gap: var(--space-2); justify-items: end; }
+.r3d-scene__controls .r3d-btn:focus-visible { box-shadow: var(--shadow-focus-on-dark); }
 .r3d-scene__none { color: var(--color-text-on-dark); font-size: var(--typography-small-font-size); }
 
 .r3d-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); font-size: var(--typography-small-font-size); }

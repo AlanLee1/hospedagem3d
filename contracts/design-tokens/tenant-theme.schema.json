@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "contracts/design-tokens/tenant-theme.schema.json",
-  "$comment": "C1 v1.0.0, congelado na F2. Regras de validação idênticas às da v0.2.0. O sufixo do title ainda diz v0.2.0 porque o texto é copiado para os tipos gerados de packages/api-client: trocar junto com a próxima regeneração.",
-  "title": "C1 · Tema do tenant (resort) · v0.2.0",
+  "$comment": "C1 v1.0.0, congelado na F2. Única diferença de validação para a v0.2.0: logo.url aceita uri-reference (caminho relativo ou URL absoluta).",
+  "title": "C1 · Tema do tenant (resort) · v1.0.0",
   "description": "Só estes campos podem mudar: brand.primary, brand.accent, font.display, font.body, logo e radius.scale (opcional). tenantId e version são metadados. Estados do 3D, cores de feedback, neutros, espaçamento e movimento são do SaaS e não são sobrescrevíveis (additionalProperties: false em todos os níveis).",
   "type": "object",
   "additionalProperties": false,
@@ -33,7 +33,7 @@
       "additionalProperties": false,
       "required": ["url", "alt"],
       "properties": {
-        "url": { "type": "string", "format": "uri", "description": "SVG ou PNG; altura de exibição 28px (celular) e 32px (desktop)." },
+        "url": { "type": "string", "format": "uri-reference", "minLength": 1, "description": "SVG ou PNG; caminho relativo à origem do app (ex. `/assets/<slug>/logo.svg`) ou URL absoluta. Altura de exibição 28px (celular) e 32px (desktop)." },
         "alt": { "type": "string", "minLength": 1, "maxLength": 80, "description": "Nome do resort, lido por leitores de tela." }
       }
     },
