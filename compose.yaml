@@ -177,7 +177,7 @@ services:
     logging: *logging
 
   cache:
-    image: redis:7.4.12-alpine3.22
+    image: redis:8.4.9-alpine3.22
     restart: unless-stopped
     # Usuário redis (uid 999) explícito: o command com `sh -c` pula a troca de usuário do entrypoint oficial.
     user: "999:1000"
