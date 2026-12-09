@@ -7,7 +7,7 @@
 O Alan decidiu: serviços Docker com `docker compose` em hospedagem local; GitHub (Actions, GHCR, Pages) como ambiente de teste. Hospedagem definitiva fica para depois.
 
 ## Decisão
-- Monorepo com `compose.yaml` (proxy Caddy, guest-web, admin-web, api, migrate, db, cache, storage MinIO; perfis `observability` e `e2e`).
+- Monorepo com `compose.yaml` (proxy Caddy, guest-web, admin-web, api, migrate, db, cache, storage S3 local (RustFS, imagem trocável por `STORAGE_IMAGE`); perfis `observability` e `e2e`).
 - CI no GitHub Actions sobe o mesmo compose no runner; imagens no GHCR com tag do commit; demo estática do app do hóspede no Pages com mock (MSW) do resort fictício.
 - Configuração só por variáveis de ambiente; interfaces padrão (Postgres, Redis, S3, OTLP).
 - O repositório começa como Git local; criação no GitHub e push só com OK do Alan.

@@ -24,7 +24,7 @@ Ser a fonte confiável de **onde fica cada quarto, o que está disponível e qua
 | `availability` | Busca de disponibilidade e tarifas via `BookingEngineGateway`, cache, normalização de regimes e ocupação | Persistir reservas |
 | `booking-handoff` | Validar seleção, aplicar regra de quarto exato, gerar `checkoutUrl` | Pagamento |
 | `analytics` | Ingestão de eventos C9, agregação do funil | Dados pessoais |
-| `assets` | Upload, validação (formato, tamanho, nomes de nó), URLs pré-assinadas via porta de armazenamento compatível com S3 (MinIO local) | Conversão pesada do modelo (job separado, se necessário) |
+| `assets` | Upload, validação (formato, tamanho, nomes de nó), URLs pré-assinadas via porta de armazenamento compatível com S3 (S3 local RustFS no compose) | Conversão pesada do modelo (job separado, se necessário) |
 | `billing` (futuro) | Plano do tenant conforme `{{MODELO_PRECO_SAAS}}` | Fora do MVP, mas com fronteira reservada |
 
 Módulos se comunicam **só por interfaces públicas (application services) ou eventos internos**, nunca acessando tabelas uns dos outros. Teste de arquitetura no CI garante isso (ex.: ArchUnit, dependency-cruiser ou equivalente).

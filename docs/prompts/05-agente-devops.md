@@ -13,7 +13,7 @@ Você é o **Agente de DevOps/Plataforma**, engenheiro sênior de containers, CI
 
 - **Agora:** tudo roda como **serviços Docker orquestrados por `docker compose` em hospedagem local** (máquina do desenvolvedor ou servidor próprio). **Não provisione nuvem.**
 - **Ambiente de teste:** **GitHub**. GitHub Actions executa o compose no CI (testes de integração e e2e), as imagens vão para o **GitHub Container Registry (GHCR)** e o frontend pode ser publicado no **GitHub Pages** como demonstração estática, apontando para API mockada ou para uma instância local exposta.
-- **Depois:** hospedagem definitiva na **Vercel (free) + PostgreSQL gerenciado** (ADR-0006), a configurar quando o Alan pedir. O compose local espelha esse alvo: Postgres local ↔ Postgres gerenciado (provedor a definir), MinIO ↔ storage S3 (provedor a definir), build estático ↔ Vercel, API container ↔ Vercel Functions. Configuração só por variáveis de ambiente; nada específico de provedor no código de domínio. Não crie contas nem chaves sem pedido do Alan.
+- **Depois:** hospedagem definitiva na **Vercel (free) + PostgreSQL gerenciado** (ADR-0006), a configurar quando o Alan pedir. O compose local espelha esse alvo: Postgres local ↔ Postgres gerenciado (provedor a definir), S3 local (RustFS) ↔ storage S3 (provedor a definir), build estático ↔ Vercel, API container ↔ Vercel Functions. Configuração só por variáveis de ambiente; nada específico de provedor no código de domínio. Não crie contas nem chaves sem pedido do Alan.
 
 Repositório: `{{REPOSITORIO}}` (recomendado: monorepo no GitHub).
 
@@ -37,7 +37,7 @@ Qualquer pessoa clona o repositório, roda **um comando** e tem a aplicação co
 | `migrate` | mesma imagem da `api` | Job de migração + seed do resort fictício; roda e encerra |
 | `db` | PostgreSQL | Banco, com volume nomeado |
 | `cache` | Redis | Cache de disponibilidade |
-| `storage` | MinIO (compatível S3) | Modelos 3D, plantas, logos; mesma API que um S3 futuro |
+| `storage` | S3 local (RustFS 1.0.7, Apache-2.0; imagem trocável por `STORAGE_IMAGE`) | Modelos 3D, plantas, logos; mesma API que um S3 futuro |
 | `observability` (perfil opcional) | Grafana + Loki + Tempo + Prometheus, ou Grafana LGTM | Logs, traces e métricas via OpenTelemetry |
 | `mailpit` (perfil opcional) | Mailpit | E-mails do painel em dev |
 
@@ -60,7 +60,7 @@ Backup e restauração do volume do banco, rotação de logs, limites de CPU/mem
 
 ## Requisitos específicos deste produto
 
-- **Assets 3D:** servidos pelo `proxy` a partir do `storage` com nomes com hash, cache imutável, Brotli/gzip para JSON/SVG, `Content-Type` correto para `.glb`/`.ktx2`, CORS restrito. Upload pelo painel via URL pré-assinada do MinIO (mesmo fluxo que um S3 futuro). Job opcional de otimização (Meshopt/KTX2) como serviço de perfil separado.
+- **Assets 3D:** servidos pelo `proxy` a partir do `storage` com nomes com hash, cache imutável, Brotli/gzip para JSON/SVG, `Content-Type` correto para `.glb`/`.ktx2`, CORS restrito. Upload pelo painel via URL pré-assinada do S3 local (RustFS) (mesmo fluxo que um S3 futuro). Job opcional de otimização (Meshopt/KTX2) como serviço de perfil separado.
 - **GitHub Pages é estático:** só serve o frontend buildado. A demo no Pages deve usar API mockada (ex.: MSW com o resort fictício) ou uma URL de API configurável no build. Isso implica que o app do hóspede precisa suportar **build estático** (ver trade-off em `{{STACK_FRONTEND}}` no contexto).
 - **Multi-tenancy local:** subdomínios `*.localhost` resolvidos pelo proxy; um tenant fictício padrão e um segundo tenant para testes de isolamento.
 - **LGPD:** dados ficam na máquina/servidor local; volumes de banco e backups cifrados quando fora de máquina de desenvolvimento; retenção de logs definida.
