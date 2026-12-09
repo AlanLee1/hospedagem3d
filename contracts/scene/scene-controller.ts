@@ -1,11 +1,15 @@
 /**
- * C6 · Porta do motor 3D (`SceneController`) · v0.2.0 (rascunho F1, congela em 1.0.0 na F2)
+ * C6 · Porta do motor 3D (`SceneController`) · v1.0.0 (congelado na F2)
  * Dono: Frontend. Consumidor: UI do hóspede/painel (via packages/scene).
  *
  * A UI só fala com a cena por esta interface (DIP): troca de motor (Three.js/R3F), testes sem WebGL
  * (NullSceneController) e a planta 2D (Plan2DSceneController) com a mesma API.
  *
+ * Mudança incompatível exige 2.0.0; acréscimo compatível é MINOR.
+ *
  * Changelog
+ * - 1.0.0 · congelamento da F2, sem mudança de assinatura em relação à 0.2.0. Teste de contrato das três
+ *   implementações em packages/scene/test/port-contract.test.ts.
  * - 0.1.0 · esqueleto de docs/prompts/06-contratos.md (load, setRoomStates, focus, onRoomPicked, setReducedMotion, dispose).
  * - 0.2.0 · pedido de mudança do Design (F1-DES, components.md SceneControls e LoadProgress), aceito pelo Frontend:
  *   + `load(…, { onProgress, signal })`: progresso real (bytes) e cancelamento ("Cancelar" do ViewModeSwitch).
@@ -20,7 +24,7 @@
  */
 import type { SceneManifest } from '@resort3d/api-client';
 
-export const SCENE_CONTROLLER_CONTRACT_VERSION = '0.2.0';
+export const SCENE_CONTROLLER_CONTRACT_VERSION = '1.0.0';
 
 export type RoomId = string;
 export type Unsubscribe = () => void;

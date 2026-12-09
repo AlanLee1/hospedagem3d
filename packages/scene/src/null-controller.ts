@@ -1,6 +1,6 @@
 import type { SceneManifest } from '@resort3d/api-client';
 import { Listeners } from './emitter';
-import type { FocusTarget, LoadOptions, RoomId, RoomState, SceneController, SceneLoadError, Unsubscribe, ZoomState } from './port';
+import { SceneLoadError, type FocusTarget, type LoadOptions, type RoomId, type RoomState, type SceneController, type Unsubscribe, type ZoomState } from './port';
 
 export type NullCall =
   | { method: 'load'; quality: string }
@@ -25,6 +25,7 @@ export class NullSceneController implements SceneController {
 
   async load(manifest: SceneManifest, opts: LoadOptions): Promise<void> {
     this.calls.push({ method: 'load', quality: opts.quality });
+    if (opts.signal?.aborted) throw new SceneLoadError('aborted');
     opts.onProgress?.({ loadedBytes: 1, totalBytes: 1, fraction: 1 });
     this.manifest = manifest;
   }

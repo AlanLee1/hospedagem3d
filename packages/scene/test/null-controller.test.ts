@@ -26,6 +26,6 @@ describe('NullSceneController', () => {
     c.dispose();
     c.dispose();
     expect(c.calls.map((x) => x.method)).toEqual(['load', 'setRoomStates', 'focus', 'zoom', 'zoom', 'setReducedMotion', 'dispose']);
-    expect(SCENE_CONTROLLER_CONTRACT_VERSION).toBe('0.2.0');
+    expect(SCENE_CONTROLLER_CONTRACT_VERSION).toBe('1.0.0');
   });
 });

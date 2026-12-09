@@ -1,7 +1,7 @@
 import type { SceneManifest, SceneManifestBuilding, SceneManifestFloor, SceneManifestRoom } from '@resort3d/api-client';
 import { Listeners } from './emitter';
 import { markOnce, PERF_MARKS } from './perf';
-import type { FocusTarget, LoadOptions, RoomId, RoomState, SceneController, SceneLoadError, Unsubscribe, ZoomState } from './port';
+import { SceneLoadError, type FocusTarget, type LoadOptions, type RoomId, type RoomState, type SceneController, type Unsubscribe, type ZoomState } from './port';
 
 /** What a tile shows; texts come already translated/formatted from the UI (i18n, BRL). */
 export interface Plan2DRoomView {
@@ -96,6 +96,7 @@ export class Plan2DSceneController implements SceneController {
   constructor(private readonly container: HTMLElement, private options: Plan2DOptions) {}
 
   async load(manifest: SceneManifest, opts: LoadOptions): Promise<void> {
+    if (opts.signal?.aborted) throw new SceneLoadError('aborted');
     this.manifest = manifest;
     const first = manifest.buildings[0]?.floors.slice().sort((a, b) => a.level - b.level)[0];
     this.showFloor(this.floorId && this.floorExists(this.floorId) ? this.floorId : first?.id ?? null);
