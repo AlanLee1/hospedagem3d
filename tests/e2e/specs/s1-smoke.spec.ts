@@ -17,10 +17,40 @@ test.describe('S1 · fumaça', () => {
     expect(await webglContexts(page)).toEqual({ webgl2: false, webgl: false });
   });
 
-  test('/ abre o resort demo', async ({ page }) => {
+  /**
+   * Modo inicial sem `view` na URL segue a regra do produto (`defaultViewMode`, packages/domain):
+   * 3D em lg+ com WebGL e rede normal; planta no celular, sem WebGL ou com rede lenta (faixa "slow").
+   * O teste não depende da velocidade da rede (F1-OPS-P01): aceita os dois ramos da regra em lg+,
+   * desde que a tela mostre o modo coerente com o sinal de rede lenta.
+   */
+  test('/ abre o resort demo no modo inicial da regra', async ({ page }, info) => {
     await page.goto('/');
     await expect(page).toHaveURL(new RegExp(`/${SLUG}(\\?|$)`));
+    const views = page.getByRole('radiogroup', { name: 'Como ver o resort' });
+    const checked = views.locator('[role="radio"][aria-checked="true"]');
+    await expect(checked).toHaveCount(1);
+
+    if (!isLg(page) || isNoWebgl(info.project.name)) {
+      await expect(checked).toHaveText(/Planta/);
+      await expectPlanInteractive(page);
+      return;
+    }
+    // lg+ com WebGL: 3D, salvo se o app sinalizou rede lenta.
+    await expect(checked).toHaveText(/3D|Planta/);
+    if (/3D/.test(await checked.innerText())) {
+      await waitForMark(page, MARKS.sceneReady, 30_000);
+      await expect(page.getByTestId('scene-viewport')).toBeVisible();
+      await expect(page.locator('section.r3d-plan-card')).toBeHidden();
+    } else {
+      await expect(page.getByTestId('banner-slow')).toBeVisible();
+      await expectPlanInteractive(page);
+    }
+  });
+
+  test('/resort-demo?view=plan abre na planta em qualquer perfil', async ({ page }) => {
+    await page.goto(resortUrl(DS01, { view: 'plan' }));
     await expectPlanInteractive(page);
+    await expect(page.locator('section.r3d-plan-card')).toBeVisible();
   });
 
   test('planta interativa, lista e 3D com estado na URL', async ({ page }, info) => {
