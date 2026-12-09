@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
@@ -17,6 +17,17 @@ describe('C3/C5 contract', () => {
       const manifest = JSON.parse(readFileSync(resolve(contractsDir, 'scene/examples', file), 'utf8')) as SceneManifest;
       expect(v.sceneManifest(manifest), file).toEqual([]);
       expect(manifest.rooms.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('C5 conformance examples: the consumer rejects every invalid manifest (F2-GATE-D06)', () => {
+    const dir = resolve(contractsDir, 'scene/examples/conformance');
+    const files = readdirSync(dir).filter((f) => f.endsWith('.json'));
+    expect(files.some((f) => f.includes('.invalid.'))).toBe(true);
+    for (const file of files) {
+      const errors = v.sceneManifest(JSON.parse(readFileSync(resolve(dir, file), 'utf8')));
+      if (file.includes('.invalid.')) expect(errors, file).not.toEqual([]);
+      else expect(errors, file).toEqual([]);
     }
   });
 

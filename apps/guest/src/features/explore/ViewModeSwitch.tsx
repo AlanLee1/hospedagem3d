@@ -4,6 +4,16 @@ import { useI18n } from '../../app/i18n';
 
 export type ThreeStatus = { phase: 'idle' } | { phase: 'loading'; percent: number | null } | { phase: 'ready' } | { phase: 'error' };
 
+/** C2 LoadProgress `progress-ring`; decorative, the progressbar below carries the value. */
+function ProgressRing({ percent }: { percent: number | null }) {
+  return (
+    <svg className={`r3d-ring${percent === null ? ' r3d-ring--indeterminate' : ''}`} viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+      <circle cx="10" cy="10" r="8" pathLength="100" />
+      <circle cx="10" cy="10" r="8" pathLength="100" strokeDasharray={`${percent ?? 30} 100`} />
+    </svg>
+  );
+}
+
 /**
  * C2 ViewModeSwitch: radiogroup; 3D shows progress while loading and is aria-disabled without WebGL.
  * Variants: `three` (sm/md: Planta, 3D, Lista) and `two` (lg+: 3D, Planta; Lista via the header link).
@@ -60,6 +70,7 @@ export function ViewModeSwitch(props: {
               onClick={() => choose(m)}
             >
               {disabled ? <span aria-hidden="true">× </span> : null}
+              {m === '3d' && props.threeStatus.phase === 'loading' ? <ProgressRing percent={props.threeStatus.percent} /> : null}
               {label(m)}
             </button>
           );
@@ -69,14 +80,13 @@ export function ViewModeSwitch(props: {
       {props.threeStatus.phase === 'loading' ? (
         <>
           <div
-            className="r3d-progress"
+            className="r3d-sr-only"
             role="progressbar"
             aria-label={label('3d')}
             aria-valuemin={0}
             aria-valuemax={100}
             {...(props.threeStatus.percent === null ? {} : { 'aria-valuenow': props.threeStatus.percent })}
           >
-            <span style={{ width: `${props.threeStatus.percent ?? 30}%` }} />
           </div>
           <button type="button" className="r3d-btn r3d-btn--link r3d-btn--sm" onClick={props.onCancel3d}>{t('view.3dCancel')}</button>
         </>

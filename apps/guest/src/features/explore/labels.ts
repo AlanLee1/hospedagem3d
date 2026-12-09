@@ -1,6 +1,7 @@
 import type { AvailabilitySearchResult, RoomCategory, SceneManifestBuilding, SceneManifestFloor, SceneManifestRoom } from '@resort3d/api-client';
 import { comparedPosition, isGroundFloor, nightlyPriceOfRoom, type RoomState } from '@resort3d/domain';
-import type { Plan2DOptions, Plan2DRoomView } from '@resort3d/scene';
+import { resolveAssetUrl, type Plan2DOptions, type Plan2DRoomView } from '@resort3d/scene';
+import { config } from '../../config';
 import type { I18n } from '../../app/i18n';
 
 export function floorName(i18n: I18n, level: number): string {
@@ -48,9 +49,16 @@ export function describeRoom(ctx: RoomLabelContext, room: SceneManifestRoom, sta
   }
 }
 
+/** `plan2d.url` of the manifest; any failure leaves the generated plan on screen. */
+async function loadPlan(url: string): Promise<string | null> {
+  const res = await fetch(resolveAssetUrl(url, config.assetBaseUrl));
+  return res.ok ? res.text() : null;
+}
+
 export function planOptions(ctx: RoomLabelContext): Plan2DOptions {
   return {
     describeRoom: (room, state) => describeRoom(ctx, room, state),
     groupLabel: (b: SceneManifestBuilding, f: SceneManifestFloor) => ctx.i18n.t('plan.a11y', { building: b.label, floor: floorName(ctx.i18n, f.level) }),
+    loadPlan,
   };
 }

@@ -1,6 +1,7 @@
 import type { SceneManifest, SceneManifestBuilding, SceneManifestFloor, SceneManifestRoom } from '@resort3d/api-client';
 import { Listeners } from './emitter';
 import { markOnce, PERF_MARKS } from './perf';
+import { parsePlanSvg, scalePlan, type Box, type PlanGeometry } from './plan-svg';
 import { SceneLoadError, type FocusTarget, type LoadOptions, type RoomId, type RoomState, type SceneController, type Unsubscribe, type ZoomState } from './port';
 
 /** What a tile shows; texts come already translated/formatted from the UI (i18n, BRL). */
@@ -21,6 +22,8 @@ export interface Plan2DRoomView {
 export interface Plan2DOptions {
   describeRoom(room: SceneManifestRoom, state: RoomState): Plan2DRoomView;
   groupLabel(building: SceneManifestBuilding, floor: SceneManifestFloor): string;
+  /** Text of a manifest `plan2d.url`; null or rejection keeps the plan generated from the manifest. */
+  loadPlan?(url: string): Promise<string | null>;
 }
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -29,6 +32,8 @@ const TILE_H = 64;
 const GAP = 8;
 const CORRIDOR_H = 28;
 const MIN_TILE_PX = 44; // size.marker-min (C1)
+/** SVG plans can be one long row: keep tiles wide enough to read the price and pan instead (C2 FloorPlan2D). */
+const SVG_TILE_PX = 64;
 const ZOOM_LEVELS = [1, 1.5, 2]; // C2 FloorPlan2D: never below 1×
 
 const STATE_STYLE: Record<RoomState, { fill: string; stroke: string; text: string; dash?: string; width: number }> = {
@@ -72,14 +77,30 @@ interface Tile {
   detail: SVGTextElement;
   glyph: SVGTextElement;
   glyphShape: SVGPathElement;
-  row: number;
-  col: number;
+  box: Box;
+}
+
+/** Layout generated from the manifest: rooms of the floor in two rows around a corridor. */
+function generatedPlan(rooms: readonly SceneManifestRoom[]): PlanGeometry {
+  const cols = Math.max(1, Math.ceil(rooms.length / 2));
+  const width = cols * (TILE_W + GAP) + GAP;
+  const boxes = rooms.map((room, i): [string, Box] => {
+    const row = i < cols ? 0 : 1;
+    const x = GAP + (i - row * cols) * (TILE_W + GAP);
+    return [room.plan2dShapeId, { x, y: row === 0 ? GAP : GAP * 3 + TILE_H + CORRIDOR_H, w: TILE_W, h: TILE_H }];
+  });
+  return {
+    width,
+    height: TILE_H * 2 + CORRIDOR_H + GAP * 4,
+    rooms: new Map(boxes),
+    extras: [{ x: GAP, y: GAP * 2 + TILE_H, w: width - GAP * 2, h: CORRIDOR_H }],
+  };
 }
 
 /**
  * Plan2DSceneController: the 2D floor plan behind the same SceneController port.
- * Floor shapes are generated from the manifest (rooms of the floor in two rows around a corridor),
- * because the plan2d SVG assets do not exist yet; ids follow C5 (`room-<number>`), test ids follow QA (`room-<number>`).
+ * Shapes come from the floor's `plan2d.url` SVG when it can be read; otherwise (and until it arrives) they
+ * are generated from the manifest. Ids follow C5 (`room-<number>`), test ids follow QA (`room-<number>`).
  */
 export class Plan2DSceneController implements SceneController {
   private manifest: SceneManifest | null = null;
@@ -92,6 +113,8 @@ export class Plan2DSceneController implements SceneController {
   private readonly picked = new Listeners<RoomId>();
   private readonly errors = new Listeners<SceneLoadError>();
   private disposed = false;
+  /** Parsed `plan2d.url` per floor id; null = unusable, keep the generated plan. */
+  private readonly plans = new Map<string, PlanGeometry | null>();
 
   constructor(private readonly container: HTMLElement, private options: Plan2DOptions) {}
 
@@ -187,31 +210,23 @@ export class Plan2DSceneController implements SceneController {
     if (!building || !floor) return;
 
     const rooms = m.rooms.filter((r) => r.floorId === floor.id).sort((a, b) => a.number.localeCompare(b.number, 'en', { numeric: true }));
-    const cols = Math.max(1, Math.ceil(rooms.length / 2));
-    const width = cols * (TILE_W + GAP) + GAP;
-    const height = TILE_H * 2 + CORRIDOR_H + GAP * 4;
-    const svg = el('svg', { viewBox: `0 0 ${width} ${height}`, 'data-testid': 'floor-plan', 'data-floor': floor.id });
+    const svg = el('svg', { 'data-testid': 'floor-plan', 'data-floor': floor.id });
     svg.style.display = 'block';
     svg.style.height = 'auto';
     const group = el('g', { role: 'group', 'aria-label': this.options.groupLabel(building, floor) });
-    const corridor = el('rect', { x: GAP, y: GAP * 2 + TILE_H, width: width - GAP * 2, height: CORRIDOR_H, rx: 4, 'aria-hidden': 'true' });
-    corridor.style.fill = 'var(--color-surface-sunken)';
-    group.append(corridor);
+    const extras = el('g', { 'aria-hidden': 'true', 'data-part': 'extras' });
+    group.append(extras);
 
-    rooms.forEach((room, i) => {
-      const row = i < cols ? 0 : 1;
-      const col = row === 0 ? i : i - cols;
-      const x = GAP + col * (TILE_W + GAP);
-      const y = row === 0 ? GAP : GAP * 3 + TILE_H + CORRIDOR_H;
-      const g = el('g', { id: room.plan2dShapeId, 'data-testid': `room-${room.number}`, 'data-room-id': room.roomId, role: 'button', tabindex: -1, transform: `translate(${x} ${y})` });
+    rooms.forEach((room) => {
+      const g = el('g', { id: room.plan2dShapeId, 'data-testid': `room-${room.number}`, 'data-room-id': room.roomId, role: 'button', tabindex: -1 });
       g.style.cursor = 'pointer';
-      const rect = el('rect', { width: TILE_W, height: TILE_H, rx: 8 });
-      const inner = el('rect', { x: 4, y: 4, width: TILE_W - 8, height: TILE_H - 8, rx: 5, fill: 'none', 'aria-hidden': 'true' });
-      const number = el('text', { x: TILE_W / 2, y: 26, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, 'aria-hidden': 'true' });
-      const strike = el('line', { x1: 14, x2: TILE_W - 14, y1: 21, y2: 21, 'stroke-width': 1.5, 'aria-hidden': 'true' });
-      const detail = el('text', { x: TILE_W / 2, y: 46, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, 'aria-hidden': 'true' });
-      const glyph = el('text', { x: TILE_W - 8, y: 16, 'text-anchor': 'end', 'font-size': 13, 'font-weight': 800, 'aria-hidden': 'true' });
-      const glyphShape = el('path', { transform: `translate(${TILE_W - 12} 12)`, fill: 'none', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' });
+      const rect = el('rect', { rx: 8 });
+      const inner = el('rect', { x: 4, y: 4, rx: 5, fill: 'none', 'aria-hidden': 'true' });
+      const number = el('text', { 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, 'aria-hidden': 'true' });
+      const strike = el('line', { 'stroke-width': 1.5, 'aria-hidden': 'true' });
+      const detail = el('text', { 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, 'aria-hidden': 'true' });
+      const glyph = el('text', { y: 16, 'text-anchor': 'end', 'font-size': 13, 'font-weight': 800, 'aria-hidden': 'true' });
+      const glyphShape = el('path', { fill: 'none', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' });
       // Whitespace text nodes (not rendered in SVG) keep the visible words apart for text extraction:
       // "A-101 Esgotado", not "A-101Esgotado" (WCAG 2.5.3 / axe label-content-name-mismatch).
       const gap = () => document.createTextNode(' ');
@@ -219,17 +234,61 @@ export class Plan2DSceneController implements SceneController {
       g.addEventListener('click', () => this.pick(room.roomId));
       g.addEventListener('keydown', (e) => this.onKey(e, room.roomId));
       group.append(g);
-      const tile: Tile = { room, g, rect, inner, number, strike, detail, glyph, glyphShape, row, col };
+      const tile: Tile = { room, g, rect, inner, number, strike, detail, glyph, glyphShape, box: { x: 0, y: 0, w: TILE_W, h: TILE_H } };
       this.tiles.set(room.roomId, tile);
       this.paint(tile);
     });
     svg.append(group);
     this.container.append(svg);
     this.svg = svg;
-    this.applySize();
+    this.layout(this.plans.get(floor.id) ?? generatedPlan(rooms));
     this.updateRoving();
     if (hadFocus) this.focusTile(this.activeRoomId);
     markOnce(PERF_MARKS.plan2dInteractive);
+    void this.readPlan(floor, rooms);
+  }
+
+  /** Reads the floor SVG once; tiles are moved in place, so focus and listeners survive. */
+  private async readPlan(floor: SceneManifestFloor, rooms: readonly SceneManifestRoom[]): Promise<void> {
+    if (!this.options.loadPlan || this.plans.has(floor.id) || !floor.plan2d?.url) return;
+    this.plans.set(floor.id, null);
+    const text = await this.options.loadPlan(floor.plan2d.url).catch(() => null);
+    const parsed = text ? parsePlanSvg(text, rooms.map((r) => r.plan2dShapeId)) : null;
+    if (!parsed) return;
+    const plan = scalePlan(parsed, TILE_W, TILE_H);
+    this.plans.set(floor.id, plan);
+    if (!this.disposed && this.floorId === floor.id) this.layout(plan);
+  }
+
+  private layout(plan: PlanGeometry): void {
+    const svg = this.svg;
+    if (!svg) return;
+    svg.setAttribute('viewBox', `0 0 ${plan.width} ${plan.height}`);
+    svg.querySelector('[data-part="extras"]')?.replaceChildren(
+      ...plan.extras.map((b) => {
+        const rect = el('rect', { x: b.x, y: b.y, width: b.w, height: b.h, rx: 4 });
+        rect.style.fill = 'var(--color-surface-sunken)';
+        return rect;
+      }),
+    );
+    for (const tile of this.tiles.values()) {
+      const box = plan.rooms.get(tile.room.plan2dShapeId);
+      if (!box) continue;
+      tile.box = box;
+      const { w, h } = box;
+      const set = (node: SVGElement, attrs: Record<string, string | number>) => {
+        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+      };
+      set(tile.g, { transform: `translate(${box.x} ${box.y})` });
+      set(tile.rect, { width: w, height: h });
+      set(tile.inner, { width: w - 8, height: h - 8 });
+      set(tile.number, { x: w / 2, y: h / 2 - 6 });
+      set(tile.strike, { x1: 14, x2: w - 14, y1: h / 2 - 11, y2: h / 2 - 11 });
+      set(tile.detail, { x: w / 2, y: h / 2 + 14 });
+      set(tile.glyph, { x: w - 8 });
+      set(tile.glyphShape, { transform: `translate(${w - 12} 12)` });
+    }
+    this.applySize();
   }
 
   private applySize(): void {
@@ -237,7 +296,7 @@ export class Plan2DSceneController implements SceneController {
     const vbWidth = Number(this.svg.getAttribute('viewBox')?.split(' ')[2] ?? 0);
     const zoom = ZOOM_LEVELS[this.zoomIndex] ?? 1;
     this.svg.style.width = `${zoom * 100}%`;
-    this.svg.style.minWidth = `${Math.ceil(((vbWidth * MIN_TILE_PX) / TILE_W) * zoom)}px`;
+    this.svg.style.minWidth = `${Math.ceil(((vbWidth * (this.floorId && this.plans.get(this.floorId) ? SVG_TILE_PX : MIN_TILE_PX)) / TILE_W) * zoom)}px`;
   }
 
   private paint(tile: Tile): void {
@@ -295,9 +354,19 @@ export class Plan2DSceneController implements SceneController {
     const d = delta[e.key];
     if (!d) return;
     e.preventDefault();
-    const row = Math.max(0, Math.min(1, tile.row + d[0]));
-    const col = tile.col + d[1];
-    const next = [...this.tiles.values()].find((t) => t.row === row && t.col === col);
+    const next = this.neighbour(tile, d[0], d[1]);
     if (next) this.focusTile(next.room.roomId);
+  }
+
+  /** Nearest tile in the arrow direction: same row for ←/→, closest row then closest column for ↑/↓. */
+  private neighbour(from: Tile, dRow: number, dCol: number): Tile | undefined {
+    const cx = (t: Tile) => t.box.x + t.box.w / 2;
+    const cy = (t: Tile) => t.box.y + t.box.h / 2;
+    const sameRow = (t: Tile) => Math.abs(cy(t) - cy(from)) < from.box.h / 2;
+    const candidates = [...this.tiles.values()].filter((t) =>
+      dCol ? sameRow(t) && (cx(t) - cx(from)) * dCol > 0 : !sameRow(t) && (cy(t) - cy(from)) * dRow > 0,
+    );
+    const cost = (t: Tile) => (dCol ? Math.abs(cx(t) - cx(from)) : Math.abs(cy(t) - cy(from)) * 1000 + Math.abs(cx(t) - cx(from)));
+    return candidates.sort((a, b) => cost(a) - cost(b))[0];
   }
 }

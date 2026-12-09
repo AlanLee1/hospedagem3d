@@ -85,3 +85,15 @@ export function StateView({ icon, title, text, children, primary, secondary, foo
     </section>
   );
 }
+
+/** C2 Skeleton: placeholder blocks in the final shape; `label` is read by screen readers. */
+export function Skeleton({ variant, label }: { variant: 'plan' | 'list'; label: string }) {
+  return (
+    <div className={`r3d-skeleton r3d-skeleton--${variant}`} aria-busy="true" data-testid={`skeleton-${variant}`}>
+      <p role="status" className="r3d-sr-only">{label}</p>
+      {Array.from({ length: variant === 'plan' ? 10 : 3 }, (_, i) => (
+        <span key={i} className="r3d-skeleton__block" aria-hidden="true" />
+      ))}
+    </div>
+  );
+}

@@ -8,6 +8,7 @@ import {
   computeRoomStates,
   countByState,
   defaultViewMode,
+  dominantView,
   floorById,
   floorSummaries,
   nearestBuilding,
@@ -21,7 +22,7 @@ import {
 } from '@resort3d/domain';
 import { resolveLanguage } from '@resort3d/i18n';
 import { detectCapabilities, type DeviceCapabilities, type SceneLoadError } from '@resort3d/scene';
-import { applyTheme, Button, StateView, StatusBanner } from '@resort3d/ui';
+import { applyTheme, Button, Skeleton, StateView, StatusBanner } from '@resort3d/ui';
 import { track } from '../../app/analytics';
 import { useAnnounce } from '../../app/announcer';
 import { I18nProvider, useI18n } from '../../app/i18n';
@@ -34,6 +35,8 @@ import { FloorSelector } from '../explore/FloorSelector';
 import { AppHeader } from '../explore/Header';
 import { floorName, planOptions } from '../explore/labels';
 import { RoomStateLegend } from '../explore/Legend';
+import { focusedBuilding, SceneLabels } from '../explore/SceneLabels';
+import { viewLabel } from '../explore/viewLabels';
 import { PlaceChips, poiLabel, type Place } from '../explore/PlaceChips';
 import { createThreeScene, SceneView, type FocusRequest, type SceneFactory } from '../explore/SceneView';
 import { SearchSummary } from '../explore/SearchSummary';
@@ -295,7 +298,7 @@ function ResortContent(props: {
   if (!resort || !manifest) {
     return (
       <main className="r3d-page" aria-busy="true">
-        {showSkeleton ? <p role="status" className="r3d-loading">{t('state.loading.plan')}</p> : null}
+        {showSkeleton ? <Skeleton variant="plan" label={t('state.loading.plan')} /> : null}
       </main>
     );
   }
@@ -312,6 +315,12 @@ function ResortContent(props: {
   const floors = floor ? floorSummaries(manifest, floor.buildingId, states) : [];
   const building = manifest.buildings.find((b) => b.id === floor?.buildingId);
   const planLabel = building && floor ? t('plan.a11y', { building: building.label, floor: floorName(i18n, floor.level) }) : '';
+  const floorView = floor ? dominantView(categories, manifest, floor.id) : null;
+  const floorTitle = !floor
+    ? ''
+    : floorView
+      ? t('plan.title', { floor: floorName(i18n, floor.level), view: viewLabel(lang, floorView) })
+      : floorName(i18n, floor.level);
   const floorHasFree = floor ? floors.find((f) => f.id === floor.id)?.hasAvailable ?? false : false;
   const poiFooter = state.place && floor
     ? (() => {
@@ -349,8 +358,11 @@ function ResortContent(props: {
     body = (
       <>
         <PlaceChips manifest={manifest} active={activePlace} onSelect={selectPlace} onScene={sceneVisible} />
-        {view === 'list' ? (
+        {view === 'list' && state.stay && pricesLoading && !availability ? (
+          <Skeleton variant="list" label={t('state.loading.prices', { dates: i18n.dates(state.stay.checkIn, state.stay.checkOut) })} />
+        ) : view === 'list' ? (
           <CategoryList
+            manifest={manifest}
             entries={buildCategoryList(categories, manifest, states, availability)}
             totalFree={counts.available + counts.selected}
             hasDates={!!availability}
@@ -365,7 +377,7 @@ function ResortContent(props: {
               <div className="r3d-plan-card__head">
                 <div>
                   <p className="r3d-eyebrow">{building?.label}</p>
-                  <h2 id="r3d-plan-title" className="r3d-title-2">{floor ? floorName(i18n, floor.level) : ''}</h2>
+                  <h2 id="r3d-plan-title" className="r3d-title-2">{floorTitle}</h2>
                 </div>
                 <FloorSelector floors={floors} value={floor?.id ?? null} onChange={(id) => update({ floor: id })} showAvailability={!!availability} />
               </div>
@@ -404,6 +416,18 @@ function ResortContent(props: {
                 onHome={goHome}
                 onNext={goNext}
                 hasAvailable={counts.available > 0}
+                labels={(host) => (
+                  <SceneLabels
+                    host={host}
+                    manifest={manifest}
+                    states={states}
+                    options={options}
+                    buildingId={focusedBuilding(manifest, (focusRequest ?? initialFocus)?.target)}
+                    floorId={floor?.id ?? null}
+                    onPickRoom={(id) => pickRoom(id, '3d')}
+                    onSelectPoi={(id) => selectPlace({ kind: 'poi', id })}
+                  />
+                )}
               />
             ) : null}
             <RoomStateLegend variant={sceneVisible ? 'panel' : 'inline'} />

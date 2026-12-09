@@ -50,6 +50,12 @@ h1, h2, h3 { margin: 0; }
 .r3d-stateview__icon { width: 56px; height: 56px; display: grid; place-items: center; border-radius: var(--radius-md); background: var(--color-surface-sunken); font-size: 28px; }
 .r3d-stateview__actions { display: grid; gap: var(--space-3); width: 100%; }
 .r3d-stateview__footnote { font-size: var(--typography-small-font-size); }
+.r3d-skeleton { display: grid; gap: var(--space-2); }
+.r3d-skeleton--plan { grid-template-columns: repeat(5, 1fr); }
+.r3d-skeleton__block { background: var(--color-surface-placeholder); border-radius: var(--radius-sm); animation: r3d-pulse 1200ms ease-in-out infinite alternate; }
+.r3d-skeleton--plan .r3d-skeleton__block { height: 64px; }
+.r3d-skeleton--list .r3d-skeleton__block { height: 200px; border-radius: var(--radius-lg); }
+@keyframes r3d-pulse { to { opacity: 0.55; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0ms !important; transition-duration: var(--motion-reduced-fade-duration) !important; }
 }

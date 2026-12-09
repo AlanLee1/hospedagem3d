@@ -2,4 +2,4 @@ export { contrast, ratio, fixAgainst, shiftLightness, toOklch, fromOklch, lumina
 export { tokens, tokenValue, cssVarName, baseTokenVariables, toCssBlock, TOKENS_VERSION } from './tokens';
 export { resolveTheme, themeVariables, applyTheme, type ResolvedTheme, type ThemeWarningCode } from './theme';
 export { ensureBaseTokens } from './inject';
-export { Button, RichText, StatusBanner, StateView, type ButtonProps, type ButtonVariant, type StatusBannerProps, type StateViewProps } from './components';
+export { Button, RichText, StatusBanner, StateView, Skeleton, type ButtonProps, type ButtonVariant, type StatusBannerProps, type StateViewProps } from './components';

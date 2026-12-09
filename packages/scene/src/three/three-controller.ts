@@ -21,6 +21,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { resolveAssetUrl } from '../asset-url';
 import { Listeners } from '../emitter';
+import { declutter, type SceneLabel, type SceneLabelHost } from '../labels';
 import {
   SceneLoadError,
   type FocusTarget,
@@ -59,7 +60,7 @@ function cameraEase(t: number): number {
  * guided camera inside camera.limits (no pan, no wheel/pinch zoom; zoom only through zoom()),
  * raycast picking, reduced motion and full GPU disposal.
  */
-export class ThreeSceneController implements SceneController {
+export class ThreeSceneController implements SceneController, SceneLabelHost {
   private renderer: WebGLRenderer | null = null;
   private scene: Scene | null = null;
   private camera: PerspectiveCamera | null = null;
@@ -74,6 +75,8 @@ export class ThreeSceneController implements SceneController {
   private readonly errors = new Listeners<SceneLoadError>();
   private readonly cleanups: Array<() => void> = [];
   private disposed = false;
+  private labels: Array<SceneLabel & { anchor: Vector3; width: number; height: number }> = [];
+  private labelPose = '';
 
   constructor(private readonly container: HTMLElement, private readonly options: ThreeSceneControllerOptions) {}
 
@@ -134,6 +137,17 @@ export class ThreeSceneController implements SceneController {
     if (!this.camera || !this.controls || !limits) return { canZoomIn: false, canZoomOut: false };
     const d = this.camera.position.distanceTo(this.controls.target);
     return { canZoomIn: d > limits.minDistance + EPS, canZoomOut: d < limits.maxDistance - EPS };
+  }
+
+  setLabels(labels: readonly SceneLabel[]): void {
+    this.labels = [];
+    for (const label of labels) {
+      const anchor = this.anchorOf(label);
+      if (anchor) this.labels.push({ ...label, anchor, width: 0, height: 0 });
+      else label.element.style.visibility = 'hidden';
+    }
+    this.labelPose = '';
+    this.placeLabels();
   }
 
   onRoomPicked(handler: (roomId: RoomId) => void): Unsubscribe {
@@ -373,7 +387,51 @@ export class ThreeSceneController implements SceneController {
     }
     controls.update();
     renderer.render(scene, camera);
+    this.placeLabels();
     this.options.frameSampler?.tick(time);
+  }
+
+  // ---------- DOM labels ----------
+
+  /** Top centre of the room box or POI node, in world coordinates. */
+  private anchorOf(label: SceneLabel): Vector3 | null {
+    const poi = label.kind === 'poi' ? this.manifest?.pois.find((p) => p.id === label.id) : undefined;
+    const object = label.kind === 'room' ? this.roomMeshes.get(label.id) : poi && this.scene?.getObjectByName(poi.nodeName);
+    if (!object) return poi ? new Vector3(...(poi.viewpoint.target as [number, number, number])) : null;
+    const box = new Box3().setFromObject(object);
+    const centre = box.getCenter(new Vector3());
+    return centre.setY(box.max.y);
+  }
+
+  /** Runs after each frame but only touches the DOM when the camera, the size or the label set changed. */
+  private placeLabels(): void {
+    const { camera } = this;
+    if (!camera || !this.labels.length) return;
+    const w = this.container.clientWidth;
+    const h = this.container.clientHeight;
+    camera.updateMatrixWorld();
+    const pose = `${w}x${h}|${camera.matrixWorld.elements.map((n) => n.toFixed(3)).join()}`;
+    if (pose === this.labelPose) return;
+    this.labelPose = pose;
+    const point = new Vector3();
+    const onScreen = this.labels.map((l) => {
+      point.copy(l.anchor).project(camera);
+      const x = ((point.x + 1) / 2) * w;
+      const y = ((1 - point.y) / 2) * h;
+      // offsetWidth forces layout: read once per label.
+      l.width ||= l.element.offsetWidth;
+      l.height ||= l.element.offsetHeight;
+      const width = l.width || 96;
+      const height = l.height || 44;
+      const inside = point.z > -1 && point.z < 1 && x - width / 2 >= 0 && x + width / 2 <= w && y - height >= 0 && y <= h;
+      return { l, inside, rect: { x, y, width, height, priority: l.element === document.activeElement ? Infinity : l.priority } };
+    });
+    const candidates = onScreen.filter((c) => c.inside);
+    const shown = new Set(declutter(candidates.map((c) => c.rect)).flatMap((ok, i) => (ok ? [candidates[i]!.l] : [])));
+    for (const { l, rect } of onScreen) {
+      l.element.style.visibility = shown.has(l) ? 'visible' : 'hidden';
+      l.element.style.transform = `translate(${Math.round(rect.x - rect.width / 2)}px, ${Math.round(rect.y - rect.height)}px)`;
+    }
   }
 
   // ---------- picking ----------
@@ -422,6 +480,7 @@ export class ThreeSceneController implements SceneController {
       this.renderer.forceContextLoss();
       this.renderer.domElement.remove();
     }
+    this.labels = [];
     this.roomMeshes.clear();
     this.meshToRoom.clear();
     this.renderer = null;

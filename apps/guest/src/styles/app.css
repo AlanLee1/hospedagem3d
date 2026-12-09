@@ -28,13 +28,20 @@
 .r3d-viewswitch__option { flex: 1; min-height: var(--size-touch-min); border: 0; border-radius: var(--radius-pill); background: none; font: inherit; font-weight: 600; font-size: var(--typography-label-font-size); color: var(--color-text-primary); cursor: pointer; transition: background-color var(--motion-base-duration) var(--motion-base-easing); }
 .r3d-viewswitch__option[aria-checked='true'] { background: var(--color-action-primary); color: var(--color-text-on-dark); }
 .r3d-viewswitch__option[aria-disabled='true'] { color: var(--color-text-secondary); cursor: not-allowed; }
-.r3d-progress { flex-basis: 100%; height: 4px; background: var(--color-border-subtle); border-radius: 2px; overflow: hidden; }
-.r3d-progress span { display: block; height: 100%; background: var(--color-feedback-focus-ring); transition: width var(--motion-base-duration) linear; }
+.r3d-ring { vertical-align: middle; margin-right: var(--space-1); transform: rotate(-90deg); }
+.r3d-ring circle { fill: none; stroke: var(--color-border-subtle); stroke-width: 3; }
+.r3d-ring circle + circle { stroke: var(--color-feedback-focus-ring); }
+.r3d-ring--indeterminate { animation: r3d-spin 800ms linear infinite; }
 
 .r3d-chips { display: flex; gap: var(--space-2); overflow-x: auto; scroll-snap-type: x mandatory; padding: 3px 3px var(--space-1); margin: -3px -3px 0; scroll-padding-inline: 3px; }
 .r3d-chip { flex: none; scroll-snap-align: start; min-height: var(--size-touch-min); padding: 0 var(--space-4); border-radius: var(--radius-pill); border: 0; box-shadow: inset 0 0 0 1px var(--color-border-control); background: var(--color-surface-raised); color: var(--color-text-primary); font: inherit; font-weight: 600; font-size: var(--typography-label-font-size); cursor: pointer; white-space: nowrap; }
 .r3d-chip[aria-pressed='true'] { background: var(--color-action-primary); color: var(--color-text-on-dark); box-shadow: none; }
 .r3d-chip:focus-visible { box-shadow: var(--shadow-focus); }
+/* C2 PlaceChips `onScene`: a dark band attached to the top of the 3D viewport. */
+.r3d-chips--scene { margin: 0 0 calc(-1 * var(--space-3)); padding: var(--space-3); scroll-padding-inline: var(--space-3); background: var(--color-surface-scene); border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+.r3d-chips--scene + .r3d-stage .r3d-scene { border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+.r3d-chips--scene .r3d-chip[aria-pressed='true'] { background: var(--color-surface-raised); color: var(--color-brand-primary); }
+.r3d-chips--scene .r3d-chip:focus-visible { box-shadow: var(--shadow-focus-on-dark); }
 
 .r3d-stage { display: grid; gap: var(--space-3); }
 .r3d-plan-card { background: var(--color-surface-raised); border-radius: var(--radius-lg); padding: var(--space-4); display: grid; gap: var(--space-3); }
@@ -46,6 +53,9 @@
 .r3d-plan { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .r3d-plan svg { font-family: var(--font-body); }
 .r3d-plan [role='button']:focus-visible { outline: 3px solid var(--color-feedback-focus-ring); outline-offset: 2px; }
+.r3d-plan[hidden] { display: none; }
+.r3d-plan-error p { margin: 0 0 var(--space-2); }
+.r3d-plan-error ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .r3d-empty-floor { display: grid; justify-items: start; gap: var(--space-1); color: var(--color-text-secondary); }
 .r3d-empty-floor p { margin: 0; }
 .r3d-floors { display: flex; gap: var(--space-2); flex-wrap: wrap; }
@@ -58,7 +68,17 @@
 .r3d-scene[hidden] { display: block; position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .r3d-scene__canvas { position: absolute; inset: 0; }
 .r3d-scene__canvas:focus-visible { box-shadow: var(--shadow-focus-on-dark); }
-.r3d-scene__controls { position: absolute; right: var(--space-3); top: var(--space-3); display: grid; gap: var(--space-2); justify-items: end; }
+.r3d-scene__labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.r3d-label { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: auto; display: inline-flex; align-items: center; justify-content: center; min-height: var(--size-touch-min); min-width: var(--size-touch-min); padding: 0; border: 0; background: none; cursor: pointer; font-family: var(--font-body); font-size: var(--typography-small-font-size); font-weight: 700; white-space: nowrap; }
+.r3d-label > span { display: inline-block; height: 32px; line-height: 28px; padding: 0 var(--space-3); border-radius: var(--radius-pill); border: 2px solid var(--color-3d-available-ring); background: var(--color-3d-available-fill); color: var(--color-3d-available-text); }
+.r3d-label--poi > span { border-color: var(--color-border-control); background: var(--color-surface-raised); color: var(--color-text-primary); }
+.r3d-label[data-state='selected'] > span { border-color: var(--color-3d-selected-ring); background: var(--color-3d-selected-fill); color: var(--color-3d-selected-text); }
+.r3d-label[data-state='compared'] > span { border-color: var(--color-3d-compared-ring); background: var(--color-3d-compared-fill); color: var(--color-3d-compared-text); }
+.r3d-label[data-state='dimmed'] > span { border-width: 1px; border-color: var(--color-3d-dimmed-ring); background: var(--color-3d-dimmed-fill); color: var(--color-3d-dimmed-text); }
+.r3d-label[data-state='unavailable'] > span { border-style: dashed; border-color: var(--color-3d-unavailable-ring); background: var(--color-3d-unavailable-fill); color: var(--color-3d-unavailable-text); }
+.r3d-label:focus-visible { box-shadow: none; }
+.r3d-label:focus-visible > span { box-shadow: var(--shadow-focus-on-dark); }
+.r3d-scene__controls { z-index: 1; position: absolute; right: var(--space-3); top: var(--space-3); display: grid; gap: var(--space-2); justify-items: end; }
 .r3d-scene__controls .r3d-btn:focus-visible { box-shadow: var(--shadow-focus-on-dark); }
 .r3d-scene__none { color: var(--color-text-on-dark); font-size: var(--typography-small-font-size); }
 
@@ -97,6 +117,7 @@
   .r3d-list__items { grid-template-columns: repeat(2, 1fr); }
 }
 @media (min-width: 1024px) {
+  .r3d-chips { flex-wrap: wrap; }
   .r3d-header { min-height: 72px; }
   .r3d-only-lg { display: inline-flex; }
   .r3d-actionbar { display: none; }

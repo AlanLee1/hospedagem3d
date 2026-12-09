@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import type { SceneManifest } from '@resort3d/api-client';
 import type { RoomStateMap, SceneQuality } from '@resort3d/domain';
-import { markOnce, PERF_MARKS, perfSamplerFromUrl, SceneLoadError, type FocusTarget, type SceneController, type ZoomState } from '@resort3d/scene';
+import { markOnce, PERF_MARKS, perfSamplerFromUrl, SceneLoadError, supportsLabels, type FocusTarget, type SceneController, type SceneLabelHost, type ZoomState } from '@resort3d/scene';
 import { tokenValue } from '@resort3d/ui';
 import { config } from '../../config';
 import { track } from '../../app/analytics';
@@ -43,6 +43,8 @@ export function SceneView(props: {
   onHome: () => void;
   onNext: () => void;
   hasAvailable: boolean;
+  /** DOM label layer, rendered when the adapter can place labels. */
+  labels?: (host: SceneLabelHost) => ReactNode;
 }) {
   const { t, lang } = useI18n();
   const host = useRef<HTMLDivElement>(null);
@@ -121,7 +123,7 @@ export function SceneView(props: {
   };
 
   return (
-    <div className="r3d-scene" hidden={!props.visible} data-testid="scene-viewport">
+    <div className="r3d-scene" hidden={!props.visible} data-testid="scene-viewport" onKeyDown={onKey}>
       <div
         ref={host}
         className="r3d-scene__canvas"
@@ -129,9 +131,9 @@ export function SceneView(props: {
         role="group"
         aria-label={t('view.3d')}
         aria-describedby="r3d-scene-shortcuts"
-        onKeyDown={onKey}
       />
       <p id="r3d-scene-shortcuts" className="r3d-sr-only">{t('scene.shortcuts')}</p>
+      {props.visible && controller && supportsLabels(controller) ? props.labels?.(controller) : null}
       <div className="r3d-scene__controls">
         <button type="button" className="r3d-btn r3d-btn--icon" aria-label={t('scene.zoomIn')} aria-disabled={!zoom.canZoomIn || undefined} onClick={() => void doZoom('in')}>+</button>
         <button type="button" className="r3d-btn r3d-btn--icon" aria-label={t('scene.zoomOut')} aria-disabled={!zoom.canZoomOut || undefined} onClick={() => void doZoom('out')}>−</button>
