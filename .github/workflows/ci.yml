@@ -29,6 +29,22 @@ jobs:
     name: lint · unit · contratos
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    # Bancos descartáveis do teste de isolamento entre tenants (o schema public é recriado).
+    services:
+      postgres:
+        image: postgres:17.12-alpine3.24
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:7.4.12-alpine3.22
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -48,6 +64,14 @@ jobs:
       # `typecheck` cobre os exemplos de tipo de C6/C7; `contracts:check` cobre C1 (contraste), C8 e os geradores.
       - name: Testes de unidade e de contrato (apps/* e packages/*, com cobertura)
         run: npm test
+      # Sem TEST_DATABASE_URL a suíte se pula sozinha: aqui qualquer teste pulado reprova o job.
+      - name: Isolamento entre tenants contra Postgres e Redis reais (não pode ser pulado)
+        env:
+          TEST_DATABASE_URL: postgres://postgres@127.0.0.1:5432/postgres
+          TEST_CACHE_URL: redis://127.0.0.1:6379/0
+        run: |
+          npm run test:integration -w @resort3d/api -- --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/integration.json"
+          node infra/scripts/require-no-skips.mjs "$RUNNER_TEMP/integration.json"
       - name: Contratos (seed:manifest:check, lint:arch, generate:check de api-client e i18n, contraste C1, C8 e gate do audit)
         run: npm run contracts:check
       - name: Orçamento de bundle (JS inicial < 200 KB gzip)
@@ -273,7 +297,9 @@ jobs:
           image-tag: ${{ needs.images.outputs.tag }}
       - name: Nenhum processo como root (inclui db, cache e storage)
         run: sh infra/scripts/check-nonroot.sh
-      - name: Matar e reiniciar cada serviço (≤ 60 s)
+      - name: Matar e reiniciar cada serviço (≤ 60 s; com o db fora, ready 503 e live 200)
+        env:
+          EXPECT_DB_READINESS: "true"
         run: sh infra/scripts/restart-test.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
@@ -394,6 +420,8 @@ jobs:
         run: |
           case "$REPO" in *.github.io) base=/ ;; *) base="/$REPO/" ;; esac
           echo "GUEST_BASE_PATH=$base" >> "$GITHUB_ENV"
+      - name: Plantas 2D do seed como arquivos estáticos (a demo não tem API)
+        run: npm run plans:export -w @resort3d/api -- apps/guest/public
       - name: Build estático com MSW (sem VITE_API_BASE_URL)
         run: npm run build -w @resort3d/guest
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0

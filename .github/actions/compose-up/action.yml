@@ -52,3 +52,4 @@ runs:
         curl -fsS http://localhost:8080/health/ready
         curl -fsS -o /dev/null http://localhost:8080/resort-demo
         curl -fsS http://localhost:8080/media/_probe.txt
+        curl -fsS -o /dev/null -w '%{content_type}\n' http://localhost:8080/assets/resort-demo/plans/a-f1.svg | grep -q 'image/svg+xml'

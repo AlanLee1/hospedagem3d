@@ -34,7 +34,7 @@ x-api-env: &api-env
   FAKE_ENGINE_FAILURE_RATE: ${FAKE_ENGINE_FAILURE_RATE:-0}
   FAKE_ENGINE_SCENARIO: ${FAKE_ENGINE_SCENARIO:-ok}
   FAKE_ENGINE_SCENARIOS: ${FAKE_ENGINE_SCENARIOS:-disabled}
-  # Reservadas para S1 (a API de F1 ainda não lê): mesmos nomes em produção (Vercel + PostgreSQL gerenciado).
+  # Banco e cache: mesmos nomes em produção (Vercel + PostgreSQL gerenciado). STORAGE_* e OTEL_* seguem reservadas.
   DATABASE_URL: postgres://${POSTGRES_USER:-resort3d}:${POSTGRES_PASSWORD:-}@db:5432/${POSTGRES_DB:-resort3d}
   MIGRATE_DATABASE_URL: postgres://${POSTGRES_USER:-resort3d}:${POSTGRES_PASSWORD:-}@db:5432/${POSTGRES_DB:-resort3d}
   CACHE_URL: redis://:${REDIS_PASSWORD:-}@cache:6379/0
@@ -119,10 +119,12 @@ services:
     restart: unless-stopped
     environment: *api-env
     networks: [backend]
-    # F1: a API usa adaptadores em memória e NÃO depende de db/cache/storage para ficar saudável.
-    # Quando o adaptador Postgres/Redis chegar (S1), acrescentar db e cache com condition: service_healthy
-    # e incluí-los nas verificações de /health/ready.
+    # /health/ready verifica banco e cache (storage ainda não é usado pela API).
     depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
       migrate:
         condition: service_completed_successfully
     healthcheck:
@@ -138,17 +140,16 @@ services:
     logging: *logging
 
   migrate:
-    # Job: mesma imagem da API; roda migrações + seed e encerra (C8). Em F1 não há banco:
-    # o seed vive em memória na API. Em S1 vira `node dist/migrate.js` (Backend) e passa a depender do db.
+    # Job: mesma imagem da API; aplica migrações + seed no Postgres (idempotente) e encerra (C8 R9).
     image: ${IMAGE_NAMESPACE:-resort3d}/resort3d-api:${IMAGE_TAG:-dev}
     pull_policy: never
     restart: "no"
     environment: *api-env
     networks: [backend]
-    command:
-      - node
-      - -e
-      - "console.log(JSON.stringify({level:'info',time:new Date().toISOString(),message:'migrate: F1 sem banco (adaptadores em memória); nada a migrar'}))"
+    command: ["node", "dist/migrate.js"]
+    depends_on:
+      db:
+        condition: service_healthy
     healthcheck:
       disable: true # job de execução única: o sinal de saúde é o código de saída 0
     read_only: true

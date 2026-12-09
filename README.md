@@ -77,7 +77,7 @@ Só o `proxy` publica portas, e só em `127.0.0.1` (mude `PROXY_BIND` no `.env` 
 |---|---|
 | `make down` | Para e remove os containers (mantém volumes) |
 | `make reset` | Remove containers **e volumes** e sobe de novo do zero |
-| `make seed` | Roda o job `migrate` e reinicia a API (F1: seed em memória na API) |
+| `make seed` | Roda o job `migrate` (migrações + seed no Postgres) e reinicia a API |
 | `make logs` / `make ps` | Logs (JSON) e estado dos serviços |
 | `make config` | Valida o `compose.yaml` |
 | `make e2e` | Sobe com `FAKE_ENGINE_SCENARIOS=enabled` e roda a suíte do QA no runner Playwright (precisa de `node_modules` Linux, ver 5) |

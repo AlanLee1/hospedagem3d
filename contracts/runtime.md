@@ -1,6 +1,6 @@
 # C8 · Contrato de runtime
 
-- Dono: DevOps · Versão: **1.0.0** (congelado no gate da F2) · 2026-12-09
+- Dono: DevOps · Versão: **1.1.0** (base 1.0.0 congelada no gate da F2) · 2026-12-09
 - Consumidores: Backend (`apps/api`), Frontend (`apps/guest`, futuros `apps/admin` e widget), QA.
 - Alvos: **dev e CI** = `docker compose` (`compose.yaml`); **produção** = Vercel (front estático + API em Vercel Functions) com **PostgreSQL gerenciado** padrão (provedor a definir, ADR-0006) acessível por `DATABASE_URL` e armazenamento **S3-compatível** (provedor a definir). Fontes: ADR-0004, ADR-0006, `CLAUDE.md`.
 
@@ -23,7 +23,7 @@
 
 ## 2. Variáveis de ambiente
 
-Legenda da coluna **Lida hoje**: ✔ a API de F1 já lê; **S1** = reservada, o Backend passa a ler quando o adaptador chegar.
+Legenda da coluna **Lida hoje**: ✔ a API já lê; **S1** = reservada, o Backend passa a ler quando o adaptador chegar.
 
 ### 2.1 API (`apps/api`)
 
@@ -43,9 +43,9 @@ Legenda da coluna **Lida hoje**: ✔ a API de F1 já lê; **S1** = reservada, o 
 | `FAKE_ENGINE_FAILURE_RATE` | ✔ | `0` | `.env` | `0` |
 | `FAKE_ENGINE_SCENARIO` | ✔ | `ok` | `.env` | `ok` |
 | `FAKE_ENGINE_SCENARIOS` | ✔ | `disabled` | `disabled`; `enabled` só no perfil e2e/CI | **sempre `disabled`** |
-| `DATABASE_URL` | S1 | — | `postgres://…@db:5432/resort3d` (montada pelo compose) | PostgreSQL gerenciado, via pooler em modo transação; TLS obrigatório (`sslmode=require`) |
-| `MIGRATE_DATABASE_URL` | S1 | `DATABASE_URL` | igual a `DATABASE_URL` | conexão **direta** (sem pooler) para DDL; usada só pelo job de migração |
-| `CACHE_URL` | S1 | — (sem valor = cache em memória, só dev/teste) | `redis://:…@cache:6379/0` | a definir (ADR-0006): Redis HTTP serverless ou cache em tabela do Postgres |
+| `DATABASE_URL` | ✔ | — | `postgres://…@db:5432/resort3d` (montada pelo compose) | PostgreSQL gerenciado, via pooler em modo transação; TLS obrigatório (`sslmode=require`) |
+| `MIGRATE_DATABASE_URL` | ✔ | `DATABASE_URL` | igual a `DATABASE_URL` | conexão **direta** (sem pooler) para DDL; usada só pelo job de migração |
+| `CACHE_URL` | ✔ | — (sem valor = cache em memória, só dev/teste) | `redis://:…@cache:6379/0` | a definir (ADR-0006): Redis HTTP serverless ou cache em tabela do Postgres |
 | `STORAGE_ENDPOINT` | S1 | — | `http://storage:9000` | endpoint S3 do provedor a definir |
 | `STORAGE_REGION` | S1 | `us-east-1` | `us-east-1` | do provedor |
 | `STORAGE_BUCKET` | S1 | `resort3d-assets` | `resort3d-assets` | do provedor |
@@ -75,8 +75,8 @@ Legenda da coluna **Lida hoje**: ✔ a API de F1 já lê; **S1** = reservada, o 
 |---|---|---|---|---|
 | `proxy` | `resort3d-proxy` (Caddy 2.11.9, uid 10002) | 8080 / 8443 → host `127.0.0.1:8080/8443` | `GET /proxy/healthz` | `api`, `guest-web` saudáveis; `storage-init` concluído |
 | `guest-web` | `resort3d-guest` (nginx-unprivileged 1.31.7, uid 101) | 8080 | `GET /healthz` | — |
-| `api` | `resort3d-api` (Node 22.23.5 alpine, uid 1000) | 3000 | `GET /health/ready` | `migrate` concluído |
-| `migrate` | mesma da `api` | — | saída 0 | — (S1: `db` saudável) |
+| `api` | `resort3d-api` (Node 22.23.5 alpine, uid 1000) | 3000 | `GET /health/ready` (banco migrado e cache) | `db` e `cache` saudáveis; `migrate` concluído |
+| `migrate` | mesma da `api` | — | saída 0 (`node dist/migrate.js`: migrações + seed) | `db` saudável |
 | `db` | `postgres:17.12-alpine3.24` | 5432 | `pg_isready` | — |
 | `cache` | `redis:7.4.12-alpine3.22` (uid 999) | 6379 | `redis-cli ping` | — |
 | `storage` | `rustfs/rustfs:1.0.7` (S3, uid 10001) | 9000 | `GET /health` | — |
@@ -88,9 +88,9 @@ Legenda da coluna **Lida hoje**: ✔ a API de F1 já lê; **S1** = reservada, o 
 
 Segredos: `config` e `build` funcionam sem `.env` (interpolação com padrão vazio); `db`, `cache`, `storage` e `storage-init` recusam subir com segredo vazio. Nenhum processo roda como root (`infra/scripts/check-nonroot.sh`, também no CI).
 
-Roteamento do proxy: `/v1/*` e `/health/*` → `api`; `/media/*` → bucket público do `storage`; `<slug>.localhost/` → redireciona para `/<slug>`; o resto → `guest-web`. Redes: `edge` (proxy, runners) e `backend` (`internal: true`, sem saída para a internet). Logs dos containers: `json-file` com rotação (10 MB × 3).
+Roteamento do proxy: `/v1/*`, `/health/*` e `/assets/<slug>/plans/<andar>.svg` → `api`; `/media/*` → bucket público do `storage`; `<slug>.localhost/` → redireciona para `/<slug>`; o resto → `guest-web`. Redes: `edge` (proxy, runners) e `backend` (`internal: true`, sem saída para a internet). Logs dos containers: `json-file` com rotação (10 MB × 3).
 
-**Estado em F1:** a API usa adaptadores em memória e **não depende** de `db`, `cache` nem `storage` para ficar pronta. Eles já sobem saudáveis, com volume e senha, prontos para S1. Quando o Backend ligar o adaptador Postgres/Redis, a API passa a ter `depends_on` deles com `service_healthy`, `/health/ready` inclui as verificações e o teste de reinício roda com `EXPECT_DB_READINESS=true` (db fora ⇒ `ready` 503 e `live` 200).
+**Banco e cache (S1):** `migrate` aplica migrações e seed antes de a `api` subir; `/health/ready` verifica `database` e `cache` (db fora ⇒ `ready` 503 e `live` 200, exigido pelo teste de reinício com `EXPECT_DB_READINESS=true`). A API ainda não usa o `storage`. A demo estática (Pages) não tem API: as plantas SVG são geradas no build com `npm run plans:export -w apps/api -- apps/guest/public`.
 
 **Storage local:** o ADR-0006 previa MinIO no dev, mas o MinIO deixou de publicar imagens públicas (Docker Hub e quay.io recusam o pull). O `storage` usa RustFS (Apache-2.0, API S3); qualquer S3 compatível entra trocando `STORAGE_IMAGE` e as credenciais.
 
@@ -127,7 +127,7 @@ No Windows sem Docker nativo, rode os comandos de `docker` pelo WSL: `wsl -d Ubu
 
 O teste `infra/test/runtime-contract.test.mjs` falha se: uma variável do `.env.example` não estiver na seção 2; uma variável da seção 2 não estiver em `.env.example`, `compose.yaml` ou nos `ARG` do Dockerfile do guest; o compose interpolar uma variável que o `.env.example` não lista; o código ler uma variável fora do contrato; um padrão da seção 2.1 divergir do `.env.example`; ou um segredo vier preenchido no exemplo. Ao criar uma variável, atualize a seção 2 e o `.env.example` no mesmo commit.
 
-R7 a R10 dependem de revisão e dos testes da API; as partes que citam S1 (migrações, banco, cache, OTLP) passam a ser verificáveis quando os adaptadores existirem.
+R7 a R10 dependem de revisão e dos testes da API; OTLP passa a ser verificável quando a API emitir telemetria. O isolamento entre tenants roda no job `verify` contra Postgres e Redis descartáveis (`TEST_DATABASE_URL`, `TEST_CACHE_URL`, só de teste) e o job reprova se algum teste for pulado.
 
 ### 6.2 Onde cada contrato é testado no CI (job `verify`)
 
@@ -147,6 +147,7 @@ Versão semântica. Mudança só por pedido ao Orquestrador (`docs/prompts/06-co
 
 ## Changelog
 
+- 1.1.0 (2026-12-09, S1-OPS): `DATABASE_URL`, `MIGRATE_DATABASE_URL` e `CACHE_URL` passam a ser lidas; `migrate` executa as migrações reais; `api` depende de `db` e `cache`; proxy encaminha as plantas SVG para a API. Nenhuma variável, rota de health ou formato de log mudou (compatível).
 - 1.0.0 (2026-12-09): congelado no gate da F2 (F2-OPS). Seções 6 (validação) e 7 (versionamento); teste automático de `.env.example` contra o contrato; R6 delimitado aos serviços da aplicação e log do job `migrate` corrigido (`msg` → `message`); redação do banco de produção alinhada ao ADR-0006 (PostgreSQL gerenciado). Nenhuma variável, rota ou serviço mudou em relação à 0.1.1.
 - 0.1.1 (2026-12-08): job `storage-init` (bucket público de assets); `cache` com uid 999; `config`/`build` sem `.env`; verificação de processos não root (F1-OPS ciclo 2).
 - 0.1.0 (2026-12-08): primeira versão (F1-OPS), com seções dev (compose) e produção (Vercel + Postgres próprio).

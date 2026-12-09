@@ -3,6 +3,7 @@
 #   http://resort-demo.localhost:8080/         redireciona para /resort-demo (tenant pelo subdomínio)
 #   https://localhost:8443                     o mesmo com TLS local (CA interna do Caddy)
 #   /v1/*, /health/*                           API
+#   /assets/<slug>/plans/<andar>.svg           API (plantas 2D)
 #   /media/*                                   storage S3 local (bucket público de assets), pronto para S1
 {
 	admin off
@@ -26,6 +27,12 @@
 
 	@api path /v1/* /health/*
 	handle @api {
+		reverse_proxy {$API_UPSTREAM:api:3000}
+	}
+
+	# Plantas 2D (`plan2d.url` do manifesto C5) são geradas pela API; o resto de /assets é do app.
+	@floorPlans path_regexp ^/assets/[a-z0-9-]+/plans/[a-z0-9-]+\.svg$
+	handle @floorPlans {
 		reverse_proxy {$API_UPSTREAM:api:3000}
 	}
 

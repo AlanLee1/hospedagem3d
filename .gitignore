@@ -9,6 +9,9 @@ test-results/
 .DS_Store
 __pycache__/
 
+# Plantas SVG geradas do seed (npm run plans:export) para o build da demo estática
+apps/guest/public/assets/*/plans/
+
 # Saídas de build e relatórios gerados por scripts locais (os mesmos viram artefatos no CI) · F1-OPS-D11
 dist-api/
 spike-report/

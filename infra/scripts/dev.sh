@@ -11,7 +11,7 @@ case "$cmd" in
   down)    dc --profile e2e --profile observability --profile mail down --remove-orphans "$@" ;;
   reset)   dc --profile e2e --profile observability --profile mail down --volumes --remove-orphans
            sh infra/scripts/init-env.sh; dc up -d --build --wait --wait-timeout 300; dc ps ;;
-  seed)    # F1: seed em memória na API; recarregar = rodar o job migrate e reiniciar a API.
+  seed)    # Recarrega o seed no Postgres (job migrate) e reinicia a API.
            dc run --rm migrate; dc restart api; dc up -d --wait --wait-timeout 120 api; dc ps api ;;
   logs)    dc logs -f --tail=200 "$@" ;;
   ps)      dc ps "$@" ;;
