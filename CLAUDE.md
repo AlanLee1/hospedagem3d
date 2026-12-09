@@ -81,7 +81,7 @@ Variáveis de ambiente: contrato de runtime C8 em `contracts/runtime.md` e `.env
 
 ### O que ainda não existe
 
-- **A API ainda não usa o banco:** o compose já sobe Postgres, Redis e S3, mas todos os adaptadores de saída são em memória (`adapters/out/memory`, `InMemoryAvailabilityCache`) e o seed vive na memória da API. RLS com `tenant_id` (ADR-0003) entra com o adaptador Postgres.
+- **Banco:** com `DATABASE_URL` a API usa Postgres com RLS e `CACHE_URL` Redis (compose faz isso); sem elas, adaptadores em memória (testes). Plantas SVG: `npm run plans:export -w apps/api`.
 - **API na Vercel:** o entrypoint serverless ainda não existe; o pedido ao Backend está em `infra/vercel/README.md`. O app do hóspede já tem `vercel.json` pronto.
 - **Contas da Vercel e do provedor de Postgres não configuradas.** Nenhum agente cria conta, projeto ou chave sem pedido do Alan.
 - **Motor de reservas real:** só `FakeBookingEngine` (determinístico, cenários `ok|slow|down|invalid|sold-out`).

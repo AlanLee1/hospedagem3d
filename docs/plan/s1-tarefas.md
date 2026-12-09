@@ -13,3 +13,8 @@ Compose e CI com Postgres/Redis de verdade (migrate, healthchecks), `EXPECT_DB_R
 
 ## S1-QA (após BE e FE)
 Parecer S1, e2e da fatia, script k6 `tests/e2e/load/availability.js` (D07).
+
+## Pendências vindas do S1-FE (b236280)
+- Design: chaves `viewType.*` (lake|pool|garden|forest) no i18n v1.1.0; FE troca a tabela provisória `viewLabels.ts`.
+- Backend: planta SVG em 2 linhas de 5 quartos com corredor (celular).
+- DevOps: gerar os SVGs (`plans:export`) no build da demo e encaminhar `/assets/<slug>/plans/*` no proxy.
