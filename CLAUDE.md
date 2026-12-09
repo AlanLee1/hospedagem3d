@@ -181,7 +181,7 @@ Fluxo: agente entrega → QA emite parecer (C11) → Orquestrador revisa e integ
 
 ## Modelos dos agentes (decisão do Alan, 2026-12-09)
 
-O orquestrador usa **Opus**. Os agentes executores usam **só Haiku ou Sonnet, nunca Opus**. O orquestrador escolhe o modelo a cada delegação e o passa explicitamente (parâmetro `model`), sem herdar o do orquestrador.
+O orquestrador da construção usa **Sonnet** (confirmado pelo Alan em 2026-12-09; Opus fica só no chat do projeto). Os agentes executores usam **só Haiku ou Sonnet, nunca Opus**. O orquestrador escolhe o modelo a cada delegação e o passa explicitamente (parâmetro `model`), sem depender de herança.
 
 | Modelo | Quando |
 |---|---|
