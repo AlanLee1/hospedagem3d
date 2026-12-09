@@ -23,5 +23,9 @@
     "compose:config": "sh infra/scripts/dev.sh config",
     "e2e:compose": "sh infra/scripts/dev.sh e2e",
     "test:restart": "sh infra/scripts/restart-test.sh"
+  },
+  "overrides": {
+    "@hey-api/shared": { "cross-spawn": "7.1.2" },
+    "@hey-api/json-schema-ref-parser": { "js-yaml": "4.3.3" }
   }
 }
