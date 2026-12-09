@@ -1,6 +1,7 @@
-# Design · C2 · Fundações F1 e fatia S1
+# Design · C2 · Fundações e fatia S1
 
-> Dono: Agente de Design · versão 0.2.0 (rascunho F1, congela na F2) · 2026-12-07
+> Dono: Agente de Design · **C2 v1.0.0 para S1** (e C1 v1.0.0), congelados na F2 · 2026-12-08
+> Mudanças só por pedido de mudança (`06-contratos.md`). O congelamento vale para o escopo de S1; telas e componentes de S2 em diante entram em versões novas.
 > Fonte das telas: `../../../design/canvas/project/*.dc.html` (prévias em `../../../design/canvas/shots/`). O FigCraft é cópia. **A fonte de verdade dos tokens é `contracts/design-tokens/base.tokens.json` (C1).**
 
 | Documento | Conteúdo |
@@ -44,8 +45,8 @@ Ficam para depois: painel de filtros e busca (S2), card/tour/comparar (S3), resu
 |---|---|---|---|---|
 | T1 | Entrada do resort · planta 2D | `Mobile-Entrada` | sm, md | Padrão no celular e tablet |
 | T2 | Explorar em 3D | `Desktop-Explorar` (coluna central) | lg, xl | Padrão no desktop se WebGL ok. Em S1 a coluna de filtros mostra só o título e fica vazia (S2); o painel direito mostra o resumo do quarto selecionado (S3 completa) |
-| T3 | 3D sob demanda · celular | *não desenhada em alta*: mesma casca de T1, área da planta trocada pela cena de T2, controles de câmera empilhados à direita, chips de destino em rolagem horizontal | sm, md | Pendência registrada em `mudancas-v0.md` |
-| T4 | Planta 2D · desktop | *não desenhada em alta*: T2 com o conteúdo de T1 (seletor de andar + planta) no lugar da cena | lg, xl | Pendência registrada |
+| T3 | 3D sob demanda · celular | *não desenhada em alta*: mesma casca de T1, área da planta trocada pela cena de T2, controles de câmera empilhados à direita, chips de destino em rolagem horizontal | sm, md | Pendência de S2/S3 (F1-DES-D04), ver §7 |
+| T4 | Planta 2D · desktop | *não desenhada em alta*: T2 com o conteúdo de T1 (seletor de andar + planta) no lugar da cena | lg, xl | Pendência de S2/S3 (F1-DES-D04) |
 | T5 | Ver em lista | `Mobile-Lista` | todos | No desktop: mesma lista na coluna central, cards em 2 colunas a partir de `lg` |
 | T6 | Estados | `Mobile-Estados` | todos | Ver seção 4 |
 
@@ -81,7 +82,7 @@ Os cinco estados da porta `SceneController.setRoomStates` (C6). Cores em `color.
 | `available` | preço dentro do marcador + contorno sólido | "Quarto {n}, {categoria}, disponível, {preço} por noite" | 12,47:1 |
 | `selected` | ícone ✓ + anel duplo | "… selecionado" (+ `aria-pressed="true"`) | 12,47:1 |
 | `compared` | selo numerado 1–3 | "… na comparação, posição {k}" | 8,91:1 |
-| `dimmed` | sem preço, sem contorno forte | "… fora dos filtros" | 5,35:1 |
+| `dimmed` | **sem preço**, sem contorno forte | "… fora dos filtros" | 5,35:1 |
 | `unavailable` | contorno tracejado + número riscado + × + "Esgotado" | "… esgotado nas datas escolhidas" | 5,46:1 |
 
 A legenda (componente `RoomStateLegend`) mostra sempre os cinco, com os mesmos glifos. Tabela completa de contraste: `python docs/design/tools/contrast.py audit`.
@@ -100,3 +101,12 @@ A legenda (componente `RoomStateLegend`) mostra sempre os cinco, com os mesmos g
 | cta-hover × #FFFFFF | — | #806009 · 5,84:1 | L − 0,06 |
 
 O painel (S5) mostra a cor escolhida, a efetiva e as mensagens `warnings[]`; o hóspede vê só as efetivas.
+
+## 7. Pendências depois do congelamento
+
+| Item | Quando | Dono |
+|---|---|---|
+| Alta fidelidade que falta (F1-DES-D04): T3 (3D no celular), T4 (planta 2D no desktop), Lista e Estados no desktop | S2/S3 | Design |
+| Alinhar o canvas ao C2 e ao seed (`mudancas-v0.md`, parte C) | S2/S3 | Design |
+| Nomes acessíveis sem repetição (F1-FE-D08, proposta em `i18n-s1.md`) | quando os testes forem ajustados | Design, Frontend, QA |
+| Revisão de viabilidade pelo Frontend, teste de usabilidade de 5 tarefas e revisão nativa de es/en: **não feitos** | antes do piloto | Orquestrador |

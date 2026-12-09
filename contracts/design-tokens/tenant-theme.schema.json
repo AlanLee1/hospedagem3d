@@ -1,6 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "contracts/design-tokens/tenant-theme.schema.json",
+  "$comment": "C1 v1.0.0, congelado na F2. Regras de validação idênticas às da v0.2.0. O sufixo do title ainda diz v0.2.0 porque o texto é copiado para os tipos gerados de packages/api-client: trocar junto com a próxima regeneração.",
   "title": "C1 · Tema do tenant (resort) · v0.2.0",
   "description": "Só estes campos podem mudar: brand.primary, brand.accent, font.display, font.body, logo e radius.scale (opcional). tenantId e version são metadados. Estados do 3D, cores de feedback, neutros, espaçamento e movimento são do SaaS e não são sobrescrevíveis (additionalProperties: false em todos os níveis).",
   "type": "object",

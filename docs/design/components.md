@@ -1,6 +1,6 @@
 # C2 · Componentes da fatia S1
 
-> v0.2.0 · formato do prompt 02. Tokens = nomes do C1 (`contracts/design-tokens/base.tokens.json`). Chaves i18n = `i18n-s1.md`.
+> v1.0.0 (C2 para S1, congelado na F2) · formato do prompt 02. Tokens = nomes do C1 (`contracts/design-tokens/base.tokens.json`). Chaves i18n = `i18n-s1.md`.
 > Breakpoints: `sm` < 768, `md` 768–1023, `lg` ≥ 1024, `xl` ≥ 1440. Alvo de toque mínimo `size.touch-min` (44 px) em tudo que é clicável.
 > Estados comuns a todo controle (não repetidos abaixo, salvo exceção): **hover** = fundo um passo mais escuro ou sublinhado (só com ponteiro fino); **focus** = `shadow.focus` (`shadow.focus-on-dark` sobre `color.surface.scene` ou `brand.primary`), só com `:focus-visible`; **pressed** = mesmo visual do hover + `motion.fast`; **disabled** = `aria-disabled="true"`, texto `color.text.secondary`, sem opacidade abaixo de 4,5:1 e com motivo explicado (tooltip/descrição); **loading** = spinner 20 px no lugar do ícone, rótulo mantido, `aria-busy="true"`; **error** = descrito por componente.
 > Com `prefers-reduced-motion`, toda transição usa `motion.reduced` / `motion.reduced-fade`.
@@ -12,9 +12,9 @@
 ## Button
 - Objetivo: ação única e clara; base de todos os botões das telas.
 - Anatomia: contêiner, ícone opcional (20 px, à esquerda), rótulo, linha secundária opcional (só `cta` na barra de ação).
-- Variantes: `cta` (fundo `color.action.cta`, texto `color.text.on-dark`; **uma por tela**), `primary` (fundo `color.action.primary`), `secondary` (contorno 1,5 px `color.brand.primary`, fundo `color.surface.raised`, texto `color.brand.primary`), `link` (texto `color.text.link`, sublinhado), `icon` (44×44, círculo, contorno `color.border.control`). Tamanhos: `md` 48 px (`size.control`), `sm` 44 px.
+- Variantes: `cta` (fundo `color.action.cta`, texto `color.text.on-dark`; **uma por tela**), `primary` (fundo `color.action.primary`), `secondary` (contorno 1,5 px `color.brand.primary`, fundo `color.surface.raised`, texto `color.brand.primary`), `link` (texto `color.text.link`, sublinhado), `icon` (44×44, círculo, fundo `color.surface.raised`, ícone ou código em `color.text.primary`, contorno `color.border.control` só decorativo). Tamanhos: `md` 48 px (`size.control`), `sm` 44 px.
 - Estados: default, hover (`cta` → `color.action.cta-hover`; `primary` → L−0,06 do primary efetivo), focus, pressed (= hover), disabled, loading. Sem estado de erro próprio.
-- Tokens usados: `color.action.cta`, `color.action.cta-hover`, `color.action.primary`, `color.brand.primary`, `color.text.on-dark`, `color.text.link`, `color.border.control`, `typography.button`, `radius.md` × `radius.scale` (icon: `radius.pill`), `size.control`, `size.touch-min`, `shadow.focus`, `motion.fast`.
+- Tokens usados: `color.action.cta`, `color.action.cta-hover`, `color.action.primary`, `color.brand.primary`, `color.text.on-dark`, `color.text.link`, `color.text.primary` (ícone de `icon`), `color.surface.raised`, `color.border.control`, `typography.button`, `radius.md` × `radius.scale` (icon: `radius.pill`), `size.control`, `size.touch-min`, `shadow.focus`, `motion.fast`.
 - Comportamento responsivo: largura total em `sm` quando é a ação principal de um StateView; largura do conteúdo nos demais.
 - Acessibilidade: `<button>` (ou `<a>` quando navega); `icon` exige `aria-label`; contraste do texto 5,36:1 (cta), 7,07:1 (cta-hover), 12,47:1 (primary padrão). Teclado: Enter/Espaço.
 - Conteúdo: rótulo ≤ 28 caracteres (pt-BR; es/en podem crescer 30%, o botão quebra em 2 linhas, nunca trunca). Verbo no início.
@@ -36,7 +36,7 @@
 - Anatomia: botão `icon` com o código (PT/ES/EN) → menu com os três idiomas escritos no próprio idioma.
 - Variantes: única.
 - Estados: default, hover, focus, pressed, aberto (menu com `shadow.card`).
-- Tokens usados: `typography.label`, `color.surface.raised`, `color.border.control`, `radius.md`, `shadow.card`.
+- Tokens usados: `typography.label`, `color.text.primary` (código do idioma e itens), `color.surface.raised`, `color.border.control`, `radius.md`, `shadow.card`.
 - Comportamento responsivo: igual em todos os breakpoints.
 - Acessibilidade: botão com `aria-haspopup="menu"`, `aria-expanded`, `aria-label` = `header.language` + idioma atual; itens `menuitemradio` com `lang` correto; Esc fecha e devolve o foco. Troca o parâmetro `lang` na URL e o `Accept-Language` das chamadas C3; atualiza `<html lang>`.
 - Conteúdo: `header.language`, `language.ptBR`, `language.es`, `language.en`.
@@ -68,7 +68,7 @@
 - Objetivo: navegação guiada por destinos (blocos e POIs), sem voo livre.
 - Anatomia: chip "Visão geral" (ícone casa, sempre primeiro), chips de bloco (`label` do manifesto), chips de POI (ícone do tipo + `label[lang]`).
 - Variantes: `onLight` (sobre `surface.base`, T1), `onScene` (sobre `surface.scene`, T2).
-- Estados: default (contorno `color.border.control`, fundo `surface.raised`), hover, focus (`shadow.focus` / `shadow.focus-on-dark`), selecionado (fundo `action.primary` + texto branco; em `onScene`, fundo branco + texto `brand.primary`), disabled não existe (POI sem viewpoint não aparece).
+- Estados: default (contorno `color.border.control`, fundo `surface.raised`), hover, focus (`shadow.focus` / `shadow.focus-on-dark`), selecionado (fundo `action.primary` + texto branco; em `onScene`, fundo branco + texto `brand.primary`); ícone e rótulo do chip não selecionado em `color.text.primary`, disabled não existe (POI sem viewpoint não aparece).
 - Tokens usados: `radius.pill`, `typography.label`, `color.surface.raised`, `color.action.primary`, `color.border.control`, `size.touch-min`, `space.2`.
 - Comportamento responsivo: rolagem horizontal com scroll-snap em sm/md (último chip parcialmente visível como pista); quebra em linhas no topo da cena em lg+.
 - Acessibilidade: `<nav aria-label={place.navLabel}>` com botões `aria-pressed`; a mudança de foco da câmera é anunciada (`place.focused`).
@@ -77,12 +77,12 @@
 
 ## FloorSelector
 - Objetivo: escolher o andar do bloco na planta 2D.
-- Anatomia: grupo de botões circulares 44 px: T (térreo), 1º, 2º, 3º… conforme `floors[].level` do C5.
+- Anatomia: grupo de botões circulares 44 px, um por `floors[].level` do C5: `level` 0 = térreo (T); `level` ≥ 1 = 1º, 2º, 3º… (o número é o próprio `level`).
 - Variantes: única.
 - Estados: default, hover, focus, selecionado (fundo `action.primary`), andar sem quartos livres (número com ponto indicador `color.3d.unavailable.ring` + descrição `floor.noneAvailable`; continua clicável).
 - Tokens usados: `radius.pill`, `typography.label`, `color.action.primary`, `color.surface.raised`, `color.border.control`.
 - Comportamento responsivo: no cabeçalho do card da planta, à direita; em lg+ igual.
-- Acessibilidade: `radiogroup` com rótulo `floor.label`; itens com nome por extenso (`floor.ground`, `floor.level`).
+- Acessibilidade: `radiogroup` com rótulo `floor.label`; itens com nome por extenso (`floor.ground` para `level` 0; `floor.level` "Nº andar" para `level` ≥ 1).
 - Conteúdo: `floor.*`.
 - Interação com o 3D: na planta, troca o SVG (`plan2d.url`); no 3D, sem efeito (andar não é destino de câmera em S1).
 
@@ -101,7 +101,7 @@
 - Objetivo: um quarto na planta 2D (bloco) ou no 3D (rótulo flutuante), com estado legível sem cor.
 - Anatomia: número do quarto, preço/noite (ou "Esgotado"), glifo de estado (✓, selo 1–3, ×), contorno.
 - Variantes: `tile` (2D, mínimo 44×44, padrão 72×64), `label` (3D, pílula "A202 · R$ …", altura 32 px visual com área de toque 44 px).
-- Estados: os cinco do C6 (`available`, `selected`, `compared`, `dimmed`, `unavailable`) × default/hover/focus/pressed. Hover/pressed: contorno +1 px. `dimmed` e `unavailable` continuam focáveis e clicáveis (abrem o quarto com aviso), nunca `disabled`. Loading: preço vira barra skeleton; número permanece.
+- Estados: os cinco do C6 (`available`, `selected`, `compared`, `dimmed`, `unavailable`) × default/hover/focus/pressed. Hover/pressed: contorno +1 px. `dimmed` **nunca mostra preço** (nem no marcador nem no rótulo acessível): é a pista não cromática que o separa de `available`. `dimmed` e `unavailable` continuam focáveis e clicáveis (abrem o quarto com aviso), nunca `disabled`. Loading: preço vira barra skeleton; número permanece.
 - Tokens usados: `color.3d.<estado>.fill|ring|text`, `typography.marker`, `radius.sm` × scale (tile) / `radius.pill` (label), `size.marker-min`, `shadow.focus` / `shadow.focus-on-dark`, `motion.fast`. Contornos: 2 px; `unavailable` tracejado 2 px (4/3).
 - Comportamento responsivo: `tile` com o preço em segunda linha; se o tile tiver < 64 px de largura, o preço some e o estado `available` passa a ter a pista "contorno + ponto" (documentado na legenda como "toque para ver o preço"). `label` 3D esconde o preço quando a câmera está na visão geral e mostra ao focar o bloco (evita poluição).
 - Acessibilidade: `<button>` com `aria-label` de `room.a11y.<estado>` e `aria-pressed` para `selected`; no 3D, os rótulos são botões DOM sobrepostos ao canvas (não pick só por raycast), para teclado e leitor de tela.
@@ -121,10 +121,10 @@
 
 ## SceneControls
 - Objetivo: controles limitados de câmera e saídas rápidas.
-- Anatomia: Button `icon` "+" e "−" (zoom dentro dos limites), Button `icon` casa "Visão geral", Button `secondary` "Próximo quarto disponível" com seta.
+- Anatomia: Button `icon` "+" e "−" (zoom dentro dos limites), Button `icon` casa "Visão geral" (ícones em `color.text.primary`), Button `secondary` "Próximo quarto disponível" com seta.
 - Variantes: `onScene` (branco sobre `surface.scene`).
 - Estados: comuns; "+"/"−" ficam `aria-disabled` no limite de zoom; "Próximo quarto disponível" fica oculto quando não há quarto `available` e mostra `state.noneAvailableShort` no lugar.
-- Tokens usados: `color.surface.raised`, `color.brand.primary`, `shadow.card`, `shadow.focus-on-dark`, `size.touch-min`.
+- Tokens usados: `color.surface.raised`, `color.text.primary` (ícones), `color.brand.primary` (texto do `secondary`), `shadow.card`, `shadow.focus-on-dark`, `size.touch-min`.
 - Comportamento responsivo: coluna vertical à direita em todos; em sm, "Próximo quarto disponível" vira ícone + texto curto (`scene.nextShort`).
 - Acessibilidade: botões com `aria-label`; atalhos de teclado com a cena focada: `+`/`-` zoom, `H` visão geral, `N` próximo disponível (listados em `scene.shortcuts`).
 - Conteúdo: `scene.zoomIn`, `scene.zoomOut`, `place.home`, `scene.next`, `scene.nextShort`.
@@ -143,7 +143,7 @@
 
 ## SelectionActionBar
 - Objetivo: manter a ação principal sempre ao alcance do polegar.
-- Anatomia: Button `secondary` "Filtros" com contador (S2) + Button `cta` com duas linhas: "Ver {quarto} · {preço}/noite" e "{total} no total".
+- Anatomia: Button `secondary` "Filtros" com contador (S2) + Button `cta` (fundo `color.action.cta`, nunca `primary`/`brand.primary`) com duas linhas: "Ver {quarto} · {preço}/noite" e "{total} no total".
 - Variantes: `withFilters` (S2+), `ctaOnly` (S1).
 - Estados: sem seleção (cta "Ver quartos disponíveis" rola até a planta/lista — S1), com seleção (cta com quarto e preço), loading de preço (linha 2 vira skeleton), sem datas (barra oculta, ver E0).
 - Tokens usados: `color.surface.raised`, `color.border.subtle`, `color.action.cta`, `color.text.on-dark`, `typography.button`, `typography.small`, `space.4`, `shadow.sheet`.
@@ -187,7 +187,7 @@
 
 ## Skeleton e LoadProgress
 - Objetivo: mostrar que algo está carregando sem saltos de layout.
-- Anatomia: Skeleton = blocos `surface.placeholder` no formato final (grade da planta, cards da lista, chip); LoadProgress = barra 4 px `feedback.focus-ring` sobre `border.subtle` + legenda.
+- Anatomia: Skeleton = blocos `surface.placeholder` no formato final (grade da planta, cards da lista, chip); LoadProgress = barra 4 px `feedback.focus-ring` sobre `border.subtle` (3,15:1, no audit) + legenda.
 - Variantes: `skeleton-plan`, `skeleton-list`, `progress-bar` (determinado quando há `bytes` no manifesto, indeterminado sem), `progress-ring` (dentro do ViewModeSwitch).
 - Estados: oculto (< 300 ms), visível, concluído (some com `motion.base` ou `motion.reduced-fade`).
 - Tokens usados: `color.surface.placeholder`, `color.feedback.focus-ring`, `color.border.subtle`, `typography.small`, `radius.sm`, `motion.base`.

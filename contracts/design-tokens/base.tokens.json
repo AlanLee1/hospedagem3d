@@ -1,9 +1,10 @@
 {
-  "$description": "C1 · Tokens base do SaaS (W3C Design Tokens, rascunho 2025). v0.2.0 (F1). O tema do tenant só sobrescreve color.brand.primary, color.brand.accent, font.display, font.body, logo e radius.scale; cores derivadas (action.*) são recalculadas pela regra de contraste do tenant-theme.schema.json. Fonte de verdade: este arquivo (não o canvas nem o FigCraft).",
+  "$description": "C1 · Tokens base do SaaS (W3C Design Tokens, notação em string: ver $extensions.com.hotelaria.meta.format). v1.0.0 (congelado na F2). O tema do tenant só sobrescreve color.brand.primary, color.brand.accent, font.display, font.body, logo e radius.scale; cores derivadas (action.*) são recalculadas pela regra de contraste do tenant-theme.schema.json. Fonte de verdade: este arquivo (não o canvas nem o FigCraft).",
   "$extensions": {
     "com.hotelaria.meta": {
-      "version": "0.2.0",
-      "status": "rascunho F1, congela em v1.0.0 na F2",
+      "version": "1.0.0",
+      "status": "congelado na F2; mudanças só por pedido de mudança (06-contratos.md)",
+      "format": "$type/$value/$extensions do W3C Design Tokens; dimension e duration como string (\"40px\", \"120ms\") e color como hex, notação dos rascunhos anteriores a 2025.10. Não é conforme ao formato de objeto {value, unit}: packages/ui consome as strings (F1-DES-D07).",
       "owner": "Design",
       "contrastTool": "docs/design/tools/contrast.py"
     }
@@ -129,7 +130,8 @@
       },
       "focus-ring": {
         "$type": "color",
-        "$value": "#2E8FA3"
+        "$value": "#1D8397",
+        "$description": "Anel de foco e preenchimento da barra de progresso. 3,15:1 sobre border.subtle (trilho), 3,86:1 sobre surface.base, 4,42:1 sobre branco."
       },
       "focus-ring-on-dark": {
         "$type": "color",

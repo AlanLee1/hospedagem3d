@@ -1,7 +1,7 @@
 # Registro de mudanças em relação ao mockup v0
 
 > Mockup v0: https://claude.ai/artifact/8rGatrtV9evSTs13YLBHkL (página "Mockup original (v0)" do canvas). Ponto de partida, não verdade.
-> Parte A = mudanças já desenhadas no canvas de S1 (`../../../design/`). Parte B = ajustes feitos ao fechar a F1 (contrato C1 v0.2.0). Parte C = divergências que ficam abertas.
+> Parte A = mudanças já desenhadas no canvas de S1 (`../../../design/`). Parte B = ajustes feitos ao fechar a F1 (contrato C1 v0.2.0). Parte C = divergências que ficam abertas. Parte D = ajustes do congelamento v1.0.0 (F2).
 
 ## A. Mudanças de produto e interface (canvas S1)
 
@@ -40,6 +40,20 @@
 | C2 | Nomes de categoria do canvas ("Superior Vista Piscina", "Família Térreo", "Suíte Vista Lago") diferem do plano F0 §4 (Standard Jardim, Superior Piscina, Luxo Vista Lago, Família Conjugado, Suíte Master, Acessível Térreo) | Vale o F0/seed. Atualizar o canvas na próxima revisão visual |
 | C3 | Canvas mostra 3 andares (T, 1º, 2º) e 7 quartos por andar; F0 define 4 andares e 10 quartos por andar | Vale o F0. FloorSelector e FloorPlan2D são gerados do manifesto C5, então o código não depende do desenho |
 | C4 | Canvas numera A201 no "1º andar" | Numeração é do seed/C5 (Backend); o Design não fixa regra |
-| C5 | Telas não desenhadas em alta: 3D no celular (T3) e planta 2D no desktop (T4) | Descritas em `README.md` §3 como composição de componentes existentes; desenhar na revisão do Frontend se ele pedir |
+| C5 | Telas sem alta fidelidade (F1-DES-D04): 3D no celular (T3), planta 2D no desktop (T4), Lista e Estados no desktop | **Pendência de S2/S3.** Em S1 vale a descrição de `README.md` §3 (composição de componentes existentes) |
 | C6 | Porta C6 v0 não tem zoom nem progresso de carga, que o desenho usa | Pedidos de mudança ao C6 (dono: Frontend) no relatório F1-DES |
 | C7 | "Dados do resort" do gestor está junto de "Modelo 3D" no canvas | S5 |
+| C8 | `Mobile-Entrada`: A205 e A206 em `dimmed` mostram "R$ 890" (F1-DES-D02) | Vale o C1/C2: `dimmed` não tem preço. Corrigir o canvas em S2/S3 |
+| C9 | `Mobile-Entrada`: o botão principal da barra ("Ver A202 · …") está em verde `brand.primary` (F1-DES-D02) | Vale o C2: `Button cta` (`color.action.cta`, `#A9521F`). Corrigir o canvas em S2/S3 |
+| C10 | O canvas usa o anel de foco `#2E8FA3` e numera os andares sem a regra `level` 0 = térreo | Vale o C1 (`feedback.focus-ring` `#1D8397`) e o C2 |
+
+## D. Congelamento v1.0.0 (F2)
+
+| # | Antes (v0.2.0) | Agora (v1.0.0) | Por quê |
+|---|---|---|---|
+| D1 | `feedback.focus-ring` `#2E8FA3`; barra de progresso com 2,68:1 sobre `border.subtle` | `#1D8397` (mesma regra OKLCH do tema, 2 passos): 3,15:1 sobre o trilho; par no audit | F1-DES-D03; corrige a barra sem mudar código. `color.3d.available.ring` continua `#2E8FA3`. Sobre a cena, o anel externo sozinho cai de 2,68:1 para 2,28:1: ali vale `shadow.focus-on-dark`, cujo anel interno branco dá 10,11:1 |
+| D2 | Cor do ícone dos botões `icon` sem token | `color.text.primary` (14,86:1 sobre branco), com par no audit | F1-DES-D06 |
+| D3 | Arquivo citava "rascunho 2025" do W3C com dimensões em string | Notação declarada em `$extensions.com.hotelaria.meta.format`; strings mantidas | F1-DES-D07: o formato `{value, unit}` exigiria mudar `packages/ui/src/tokens.ts` (Frontend), que escreve o valor direto no CSS. Converter é mudança MAJOR do C1, por pedido de mudança |
+| D4 | Tabela de moeda mostrava `R$ 1.234` em es | `1234 R$`, com `currencyDisplay: 'narrowSymbol'` | F1-DES-D01 / P2 |
+| D5 | Térreo ambíguo entre C5 (1) e i18n (0) | `level` 0 = térreo; ≥ 1 = "Nº andar" | P1. C5, seed (Backend) e `packages/domain` (Frontend) precisam seguir a mesma regra |
+
