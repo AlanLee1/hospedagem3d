@@ -11,3 +11,4 @@ Decisões do Orquestrador (2026-12-08), a aplicar pelos donos antes do gate:
 | P5 | C7 `capabilities(resort)` | Feito em `06-contratos.md` (ADR-0005). | — |
 | P6 | Cobertura inclui `application/**` | Limiar do runner atualizado. | Backend |
 | P7 | Backlog Design D01–D04 de F1-DES | Antes do congelamento C1/C2. | Design |
+- F1-OPS-D09 corrigido no commit 138369e (ADR-0004, prompts 04 e 05 citam RustFS). Fechar no reteste.
