@@ -21,7 +21,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { resolveAssetUrl } from '../asset-url';
 import { Listeners } from '../emitter';
-import { declutter, type SceneLabel, type SceneLabelHost } from '../labels';
+import { avoidObstacles, declutter, type LabelRect, type SceneLabel, type SceneLabelHost } from '../labels';
 import {
   SceneLoadError,
   type FocusTarget,
@@ -77,6 +77,7 @@ export class ThreeSceneController implements SceneController, SceneLabelHost {
   private disposed = false;
   private labels: Array<SceneLabel & { anchor: Vector3; width: number; height: number }> = [];
   private labelPose = '';
+  private obstacles: readonly Element[] = [];
 
   constructor(private readonly container: HTMLElement, private readonly options: ThreeSceneControllerOptions) {}
 
@@ -126,21 +127,25 @@ export class ThreeSceneController implements SceneController, SceneLabelHost {
     const controls = this.controls;
     const limits = this.manifest?.camera.limits;
     if (!cam || !controls || !limits) return this.getZoomState();
-    const offset = cam.position.clone().sub(controls.target);
+    // Quick taps add up: step from where the camera is heading, not from the middle of the animation.
+    const [position, target] = this.animation?.to ?? [cam.position, controls.target];
+    const offset = position.clone().sub(target);
     const distance = Math.min(limits.maxDistance, Math.max(limits.minDistance, offset.length() * (direction === 'in' ? ZOOM_FACTOR : 1 / ZOOM_FACTOR)));
-    await this.moveTo(controls.target.clone().add(offset.setLength(distance)).toArray(), controls.target.toArray(), opts.animate);
+    await this.moveTo(target.clone().add(offset.setLength(distance)).toArray(), target.toArray(), opts.animate);
     return this.getZoomState();
   }
 
   getZoomState(): ZoomState {
     const limits = this.manifest?.camera.limits;
     if (!this.camera || !this.controls || !limits) return { canZoomIn: false, canZoomOut: false };
-    const d = this.camera.position.distanceTo(this.controls.target);
+    const [position, target] = this.animation?.to ?? [this.camera.position, this.controls.target];
+    const d = position.distanceTo(target);
     return { canZoomIn: d > limits.minDistance + EPS, canZoomOut: d < limits.maxDistance - EPS };
   }
 
-  setLabels(labels: readonly SceneLabel[]): void {
+  setLabels(labels: readonly SceneLabel[], obstacles: readonly Element[] = []): void {
     this.labels = [];
+    this.obstacles = obstacles;
     for (const label of labels) {
       const anchor = this.anchorOf(label);
       if (anchor) this.labels.push({ ...label, anchor, width: 0, height: 0 });
@@ -410,10 +415,16 @@ export class ThreeSceneController implements SceneController, SceneLabelHost {
     const w = this.container.clientWidth;
     const h = this.container.clientHeight;
     camera.updateMatrixWorld();
-    const pose = `${w}x${h}|${camera.matrixWorld.elements.map((n) => n.toFixed(3)).join()}`;
+    // The projection is part of the pose: the resize observer updates the aspect one frame after the size changes.
+    const pose = `${w}x${h}|${[...camera.matrixWorld.elements, ...camera.projectionMatrix.elements].map((n) => n.toFixed(3)).join()}`;
     if (pose === this.labelPose) return;
     this.labelPose = pose;
     const point = new Vector3();
+    const origin = this.container.getBoundingClientRect();
+    const boxes = this.obstacles.map((o) => {
+      const r = o.getBoundingClientRect();
+      return { left: r.left - origin.left, top: r.top - origin.top, right: r.right - origin.left, bottom: r.bottom - origin.top };
+    });
     const onScreen = this.labels.map((l) => {
       point.copy(l.anchor).project(camera);
       const x = ((point.x + 1) / 2) * w;
@@ -423,10 +434,13 @@ export class ThreeSceneController implements SceneController, SceneLabelHost {
       l.height ||= l.element.offsetHeight;
       const width = l.width || 96;
       const height = l.height || 44;
-      const inside = point.z > -1 && point.z < 1 && x - width / 2 >= 0 && x + width / 2 <= w && y - height >= 0 && y <= h;
-      return { l, inside, rect: { x, y, width, height, priority: l.element === document.activeElement ? Infinity : l.priority } };
+      // A label that is partly on screen is pinned inside the side edge, so places near it stay reachable.
+      const inside = point.z > -1 && point.z < 1 && x + width / 2 > 0 && x - width / 2 < w && y - height >= 0 && y <= h;
+      const anchored: LabelRect = { x: Math.min(w - width / 2, Math.max(width / 2, x)), y, width, height, priority: l.element === document.activeElement ? Infinity : l.priority };
+      const free = inside ? avoidObstacles(anchored, boxes, w) : null;
+      return { l, visible: !!free, rect: free ?? anchored };
     });
-    const candidates = onScreen.filter((c) => c.inside);
+    const candidates = onScreen.filter((c) => c.visible);
     const shown = new Set(declutter(candidates.map((c) => c.rect)).flatMap((ok, i) => (ok ? [candidates[i]!.l] : [])));
     for (const { l, rect } of onScreen) {
       l.element.style.visibility = shown.has(l) ? 'visible' : 'hidden';
@@ -481,6 +495,7 @@ export class ThreeSceneController implements SceneController, SceneLabelHost {
       this.renderer.domElement.remove();
     }
     this.labels = [];
+    this.obstacles = [];
     this.roomMeshes.clear();
     this.meshToRoom.clear();
     this.renderer = null;

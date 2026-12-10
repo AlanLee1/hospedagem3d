@@ -3,6 +3,7 @@
 // Three load is covered by the e2e suite, not here.
 import { describe, expect, it, vi } from 'vitest';
 import {
+  avoidObstacles,
   NullSceneController,
   Plan2DSceneController,
   SCENE_CONTROLLER_CONTRACT_VERSION,
@@ -85,5 +86,14 @@ describe.each(implementations)('C6 · $name', ({ create, loadsWithoutWebgl }) =>
       await expect(c.focus(target, { animate: false })).resolves.toBeUndefined();
     }
     c.dispose();
+  });
+});
+
+describe('labels under overlays (S1-QA-D01)', () => {
+  const label = { x: 200, y: 100, width: 100, height: 44, priority: 1 };
+  it('keeps a free label, slides it while the anchor stays below, else drops it', () => {
+    expect(avoidObstacles(label, [{ left: 300, top: 0, right: 390, bottom: 200 }], 393)).toBe(label);
+    expect(avoidObstacles(label, [{ left: 230, top: 0, right: 390, bottom: 200 }], 393)?.x).toBe(176);
+    expect(avoidObstacles(label, [{ left: 160, top: 0, right: 390, bottom: 200 }], 393)).toBeNull();
   });
 });

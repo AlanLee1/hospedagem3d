@@ -40,13 +40,19 @@ export function SceneLabels(props: {
     elements.current.set(`${kind}:${id}`, { label: { kind, id, priority }, element });
     return () => void elements.current.delete(`${kind}:${id}`);
   };
+  const root = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    props.host.setLabels([...elements.current.values()].map((e) => ({ ...e.label, element: e.element })));
+    // Controls and legend of this viewport: labels must not end up under them.
+    const overlays = root.current?.closest('.r3d-scene')?.querySelectorAll('[data-scene-overlay] > *') ?? [];
+    props.host.setLabels(
+      [...elements.current.values()].map((e) => ({ ...e.label, element: e.element })),
+      [...overlays],
+    );
   });
   useLayoutEffect(() => () => props.host.setLabels([]), [props.host]);
 
   return (
-    <div className="r3d-scene__labels">
+    <div className="r3d-scene__labels" ref={root}>
       {manifest.pois.map((p) => (
         <button key={p.id} type="button" ref={register('poi', p.id, 1)} className="r3d-label r3d-label--poi" data-testid={`scene-poi-${p.id}`} onClick={() => props.onSelectPoi(p.id)}>
           <span>{poiLabel(manifest, p.id, lang)}</span>

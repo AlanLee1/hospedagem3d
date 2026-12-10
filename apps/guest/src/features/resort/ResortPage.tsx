@@ -357,7 +357,8 @@ function ResortContent(props: {
   } else {
     body = (
       <>
-        <PlaceChips manifest={manifest} active={activePlace} onSelect={selectPlace} onScene={sceneVisible} />
+        {/* Places only move the plan and the 3D camera; the list has no use for them. */}
+        {view === 'list' ? null : <PlaceChips manifest={manifest} active={activePlace} onSelect={selectPlace} onScene={sceneVisible} />}
         {view === 'list' && state.stay && pricesLoading && !availability ? (
           <Skeleton variant="list" label={t('state.loading.prices', { dates: i18n.dates(state.stay.checkIn, state.stay.checkOut) })} />
         ) : view === 'list' ? (
@@ -416,6 +417,7 @@ function ResortContent(props: {
                 onHome={goHome}
                 onNext={goNext}
                 hasAvailable={counts.available > 0}
+                overlay={desktop && sceneVisible ? <RoomStateLegend variant="panel" /> : null}
                 labels={(host) => (
                   <SceneLabels
                     host={host}
@@ -430,7 +432,7 @@ function ResortContent(props: {
                 )}
               />
             ) : null}
-            <RoomStateLegend variant={sceneVisible ? 'panel' : 'inline'} />
+            {desktop && sceneVisible ? null : <RoomStateLegend variant="inline" />}
           </div>
         )}
       </>

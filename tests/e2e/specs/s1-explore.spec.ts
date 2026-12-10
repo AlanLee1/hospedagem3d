@@ -196,18 +196,11 @@ test.describe('S1 · explorar o resort', () => {
       await waitForMark(page, MARKS.sceneReady, 30_000);
       await expect(page.getByTestId('scene-viewport')).toBeVisible();
     }
-    // S1-QA-D01 (aberto): rótulos da cena ficam sob os controles de câmera; o axe acusa target-size de forma
-    // intermitente neles. Só essa combinação é tolerada, até a correção.
-    const violations = (await seriousAxeViolations(page)).filter(
-      (v) => !(v.id === 'target-size' && v.nodes.every((n) => /scene-(room|poi)-/.test(n))),
-    );
-    expect(violations).toEqual([]);
+    expect(await seriousAxeViolations(page)).toEqual([]);
   });
 
   test('3D: nenhum rótulo visível fica sob os controles de câmera', async ({ page }, info) => {
     test.skip(info.project.name !== 'android-mid', 'medido no viewport de celular');
-    // S1-QA-D01 (aberto). `test.fail` passa a acusar "passou inesperadamente" quando o defeito for corrigido.
-    test.fail();
     await page.goto(resortUrl(DS01, { view: '3d' }));
     await waitForMark(page, MARKS.sceneReady, 30_000);
     await expect(page.getByTestId('scene-poi-spa')).toBeVisible();

@@ -43,6 +43,8 @@ export function SceneView(props: {
   onHome: () => void;
   onNext: () => void;
   hasAvailable: boolean;
+  /** Panel drawn over the scene (legend on lg+). */
+  overlay?: ReactNode;
   /** DOM label layer, rendered when the adapter can place labels. */
   labels?: (host: SceneLabelHost) => ReactNode;
 }) {
@@ -134,7 +136,7 @@ export function SceneView(props: {
       />
       <p id="r3d-scene-shortcuts" className="r3d-sr-only">{t('scene.shortcuts')}</p>
       {props.visible && controller && supportsLabels(controller) ? props.labels?.(controller) : null}
-      <div className="r3d-scene__controls">
+      <div className="r3d-scene__controls" data-scene-overlay>
         <button type="button" className="r3d-btn r3d-btn--icon" aria-label={t('scene.zoomIn')} aria-disabled={!zoom.canZoomIn || undefined} onClick={() => void doZoom('in')}>+</button>
         <button type="button" className="r3d-btn r3d-btn--icon" aria-label={t('scene.zoomOut')} aria-disabled={!zoom.canZoomOut || undefined} onClick={() => void doZoom('out')}>−</button>
         <button type="button" className="r3d-btn r3d-btn--icon" aria-label={t('place.homeA11y')} onClick={props.onHome}>⌂</button>
@@ -147,6 +149,7 @@ export function SceneView(props: {
           <span className="r3d-scene__none">{t('state.noneAvailableShort')}</span>
         )}
       </div>
+      {props.overlay ? <div className="r3d-scene__overlay" data-scene-overlay>{props.overlay}</div> : null}
     </div>
   );
 }

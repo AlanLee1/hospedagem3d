@@ -78,7 +78,11 @@
 .r3d-label[data-state='unavailable'] > span { border-style: dashed; border-color: var(--color-3d-unavailable-ring); background: var(--color-3d-unavailable-fill); color: var(--color-3d-unavailable-text); }
 .r3d-label:focus-visible { box-shadow: none; }
 .r3d-label:focus-visible > span { box-shadow: var(--shadow-focus-on-dark); }
-.r3d-scene__controls { z-index: 1; position: absolute; right: var(--space-3); top: var(--space-3); display: grid; gap: var(--space-2); justify-items: end; }
+.r3d-scene__controls { z-index: 1; position: absolute; left: var(--space-3); right: var(--space-3); top: var(--space-3); bottom: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2); align-items: flex-end; pointer-events: none; }
+.r3d-scene__controls > * { pointer-events: auto; }
+/* Below lg, "next free room" takes the empty top left corner: lower down it would sit on the labels. */
+.r3d-scene__controls > :nth-child(4) { position: absolute; left: 0; top: 0; }
+.r3d-scene__overlay { z-index: 1; position: absolute; left: var(--space-3); bottom: var(--space-3); max-width: calc(100% - 280px); }
 .r3d-scene__controls .r3d-btn:focus-visible { box-shadow: var(--shadow-focus-on-dark); }
 .r3d-scene__none { color: var(--color-text-on-dark); font-size: var(--typography-small-font-size); }
 
@@ -121,6 +125,8 @@
   .r3d-header { min-height: 72px; }
   .r3d-only-lg { display: inline-flex; }
   .r3d-actionbar { display: none; }
+  /* C2 SceneViewport: "next free room" at the bottom right. Below lg the action bar would cover it there. */
+  .r3d-scene__controls > :nth-child(4) { position: static; margin-top: auto; }
   .r3d-main { padding-bottom: var(--space-8); }
   .r3d-viewswitch { flex: none; min-width: 360px; }
 }
