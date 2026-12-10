@@ -22,6 +22,8 @@ async function applyFilters(page: Page) {
 
 async function listMatching(page: Page): Promise<{ header: number; cards: number }> {
   await expect(page.locator('[data-testid^="category-"]').first()).toBeVisible();
+  // A lista aparece antes da resposta (contagem provisória de 120): esperar preço ou esgotado.
+  await expect(page.locator('.r3d-card__price, .r3d-card__soldout').first()).toBeVisible();
   const header = Number((await page.locator('#r3d-list-title').innerText()).match(/\d+/)?.[0]);
   const texts = await page.locator('.r3d-card__free').allInnerTexts();
   return { header, cards: texts.reduce((n, t) => n + Number(t.match(/\d+/)?.[0] ?? 0), 0) };
@@ -257,7 +259,7 @@ test.describe('S2 · estados', () => {
     await engine(page, 'delay');
     await page.goto(resortUrl(DS01, { view: 'plan', floor: FREE_ROOM.floorId }));
     // Sem WebGL a faixa "slow" (que fala do 3D) não aparece; resta o status de carregamento dos preços.
-    if (isNoWebgl(info.project.name)) await expect(page.getByRole('status').filter({ hasText: /preços/i })).toBeVisible();
+    if (isNoWebgl(info.project.name)) await expect(page.getByRole('status').filter({ hasText: /Buscando preços/ })).toBeVisible();
     else await expect(page.getByTestId('banner-slow')).toBeVisible();
     await expect(page.locator('[data-testid^="room-"][aria-label*="R$"]').first()).toBeAttached({ timeout: 20_000 });
   });
