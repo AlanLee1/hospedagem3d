@@ -1,14 +1,15 @@
-# Design · C2 · Fundações e fatia S1
+# Design · C2 · Fundações e fatias S1 e S2
 
-> Dono: Agente de Design · **C2 v1.0.0 para S1** (e C1 v1.0.0), congelados na F2 · 2026-12-08
+> Dono: Agente de Design · **C2 v1.1.0** (S2) sobre a v1.0.0 congelada na F2; C1 continua v1.0.0 (a S2 não cria tokens) · 2026-12-09
 > Mudanças só por pedido de mudança (`06-contratos.md`). O congelamento vale para o escopo de S1; telas e componentes de S2 em diante entram em versões novas.
 > Fonte das telas: `../../../design/canvas/project/*.dc.html` (prévias em `../../../design/canvas/shots/`). O FigCraft é cópia. **A fonte de verdade dos tokens é `contracts/design-tokens/base.tokens.json` (C1).**
 
 | Documento | Conteúdo |
 |---|---|
 | este arquivo | fluxos, escopo de S1, inventário de telas e estados |
-| [`components.md`](components.md) | especificação C2 dos componentes de S1 |
-| [`i18n-s1.md`](i18n-s1.md) | chaves i18n de S1 em pt-BR, es e en |
+| [`components.md`](components.md) | especificação C2 dos componentes de S1 e S2 |
+| [`telas-s2.md`](telas-s2.md) | wireframes de S2 e das telas que faltavam (F1-DES-D04) |
+| [`i18n-s1.md`](i18n-s1.md) | chaves i18n de S1 e S2 em pt-BR, es e en |
 | [`mudancas-v0.md`](mudancas-v0.md) | o que mudou em relação ao mockup v0 e por quê |
 | [`tools/contrast.py`](tools/contrast.py) | contraste WCAG dos tokens e fallback do tema (regra normativa do C1) |
 
@@ -106,7 +107,9 @@ O painel (S5) mostra a cor escolhida, a efetiva e as mensagens `warnings[]`; o h
 
 | Item | Quando | Dono |
 |---|---|---|
-| Alta fidelidade que falta (F1-DES-D04): T3 (3D no celular), T4 (planta 2D no desktop), Lista e Estados no desktop | S2/S3 | Design |
+| F1-DES-D04: T3, T4, Lista e Estados no desktop têm wireframe e composição em `telas-s2.md`; alta fidelidade no canvas ainda não feita | S3 | Design |
+| S1-QA-D06 ("Próximo livre" no topo esquerdo abaixo de 1024 px): registrado no C2 v1.1.0 | feito | Design |
+| Datas alternativas no estado lotado: o C3 não as devolve; bloco oculto | quando o C3 oferecer | Backend |
 | Alinhar o canvas ao C2 e ao seed (`mudancas-v0.md`, parte C) | S2/S3 | Design |
 | Nomes acessíveis sem repetição (F1-FE-D08, proposta em `i18n-s1.md`) | quando os testes forem ajustados | Design, Frontend, QA |
 | Revisão de viabilidade pelo Frontend, teste de usabilidade de 5 tarefas e revisão nativa de es/en: **não feitos** | antes do piloto | Orquestrador |

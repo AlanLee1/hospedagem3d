@@ -1,11 +1,11 @@
-# C2 · Componentes da fatia S1
+# C2 · Componentes das fatias S1 e S2
 
-> v1.0.0 (C2 para S1, congelado na F2) · formato do prompt 02. Tokens = nomes do C1 (`contracts/design-tokens/base.tokens.json`). Chaves i18n = `i18n-s1.md`.
+> v1.1.0 (S2: busca e filtros; acréscimos compatíveis sobre a v1.0.0 congelada na F2) · formato do prompt 02. Tokens = nomes do C1 (`contracts/design-tokens/base.tokens.json`). Chaves i18n = `i18n-s1.md`.
 > Breakpoints: `sm` < 768, `md` 768–1023, `lg` ≥ 1024, `xl` ≥ 1440. Alvo de toque mínimo `size.touch-min` (44 px) em tudo que é clicável.
 > Estados comuns a todo controle (não repetidos abaixo, salvo exceção): **hover** = fundo um passo mais escuro ou sublinhado (só com ponteiro fino); **focus** = `shadow.focus` (`shadow.focus-on-dark` sobre `color.surface.scene` ou `brand.primary`), só com `:focus-visible`; **pressed** = mesmo visual do hover + `motion.fast`; **disabled** = `aria-disabled="true"`, texto `color.text.secondary`, sem opacidade abaixo de 4,5:1 e com motivo explicado (tooltip/descrição); **loading** = spinner 20 px no lugar do ícone, rótulo mantido, `aria-busy="true"`; **error** = descrito por componente.
 > Com `prefers-reduced-motion`, toda transição usa `motion.reduced` / `motion.reduced-fade`.
 
-Índice: [Button](#button) · [AppHeader](#appheader) · [LanguageSwitcher](#languageswitcher) · [SearchSummary](#searchsummary) · [ViewModeSwitch](#viewmodeswitch) · [PlaceChips](#placechips) · [FloorSelector](#floorselector) · [FloorPlan2D](#floorplan2d) · [RoomMarker](#roommarker) · [SceneViewport](#sceneviewport) · [SceneControls](#scenecontrols) · [RoomStateLegend](#roomstatelegend) · [SelectionActionBar](#selectionactionbar) · [CategoryListItem](#categorylistitem) · [StatusBanner](#statusbanner) · [StateView](#stateview) · [Skeleton e LoadProgress](#skeleton-e-loadprogress)
+Índice: [Button](#button) · [AppHeader](#appheader) · [LanguageSwitcher](#languageswitcher) · [SearchSummary](#searchsummary) · [ViewModeSwitch](#viewmodeswitch) · [PlaceChips](#placechips) · [FloorSelector](#floorselector) · [FloorPlan2D](#floorplan2d) · [RoomMarker](#roommarker) · [SceneViewport](#sceneviewport) · [SceneControls](#scenecontrols) · [RoomStateLegend](#roomstatelegend) · [SelectionActionBar](#selectionactionbar) · [CategoryListItem](#categorylistitem) · [StatusBanner](#statusbanner) · [StateView](#stateview) · [Skeleton e LoadProgress](#skeleton-e-loadprogress) · S2: [StaySearchForm](#staysearchform) · [GuestPicker](#guestpicker) · [FilterPanel](#filterpanel) · [ActiveFilters](#activefilters) · [Estados da busca](#estados-da-busca)
 
 ---
 
@@ -51,7 +51,7 @@
 - Comportamento responsivo: `compact` fica logo abaixo do AppHeader e não é fixo; `fields` vai para o AppHeader.
 - Acessibilidade: região `aria-label` = `search.summary.label`; o texto inteiro é lido antes do botão ("Alterar busca: 12 a 15 de março, 3 noites, 2 adultos, 1 criança de 6 anos").
 - Conteúdo: `search.summary.*`. Datas abreviadas na tela, por extenso no rótulo acessível.
-- Interação com o 3D: nenhuma. **Ativa em S2** (até lá "Alterar" abre a busca só com datas e ocupação, se o Frontend já tiver; senão fica oculto, nunca desabilitado sem explicação).
+- Interação com o 3D: nenhuma. **Ativo desde a S2:** "Alterar" / "Escolher datas" abrem o StaySearchForm.
 
 ## ViewModeSwitch
 - Objetivo: alternar Planta, 3D e Lista sem perder seleção e andar.
@@ -110,7 +110,7 @@
 
 ## SceneViewport
 - Objetivo: área da cena 3D com rótulos, chips e controles; dona do ciclo de vida do `SceneController`.
-- Anatomia: canvas WebGL (fundo `color.surface.scene`), camada DOM de RoomMarker `label` e rótulos de POI, PlaceChips no topo, ViewModeSwitch, SceneControls à direita, RoomStateLegend embaixo à esquerda, "Próximo quarto disponível" embaixo à direita.
+- Anatomia: canvas WebGL (fundo `color.surface.scene`), camada DOM de RoomMarker `label` e rótulos de POI, PlaceChips no topo, ViewModeSwitch, SceneControls à direita, RoomStateLegend embaixo à esquerda, "Próximo quarto disponível" embaixo à direita em lg+ e no canto superior esquerdo abaixo de 1024 px (S1-QA-D06: embaixo ele cobriria rótulos e barra de ação).
 - Variantes: `desktop` (lg+, padrão), `mobile` (sm/md, sob demanda, T3).
 - Estados: loading (planta segue visível; progresso no ViewModeSwitch), pronto (anuncia `state.sceneReady`), erro (volta à planta + StatusBanner `sceneError`), sem WebGL (não monta; StatusBanner `noWebgl`), contexto WebGL perdido (mesmo tratamento do erro).
 - Tokens usados: `color.surface.scene`, `color.text.on-dark`, `radius.lg`, `motion.camera`, `motion.reduced`.
@@ -125,7 +125,7 @@
 - Variantes: `onScene` (branco sobre `surface.scene`).
 - Estados: comuns; "+"/"−" ficam `aria-disabled` no limite de zoom; "Próximo quarto disponível" fica oculto quando não há quarto `available` e mostra `state.noneAvailableShort` no lugar.
 - Tokens usados: `color.surface.raised`, `color.text.primary` (ícones), `color.brand.primary` (texto do `secondary`), `shadow.card`, `shadow.focus-on-dark`, `size.touch-min`.
-- Comportamento responsivo: coluna vertical à direita em todos; em sm, "Próximo quarto disponível" vira ícone + texto curto (`scene.nextShort`).
+- Comportamento responsivo: zoom e casa em coluna vertical à direita em todos. "Próximo quarto disponível" fica embaixo à direita em lg+ e no canto superior esquerdo abaixo de 1024 px (S1-QA-D06, aceito); em sm vira ícone + texto curto (`scene.nextShort`).
 - Acessibilidade: botões com `aria-label`; atalhos de teclado com a cena focada: `+`/`-` zoom, `H` visão geral, `N` próximo disponível (listados em `scene.shortcuts`).
 - Conteúdo: `scene.zoomIn`, `scene.zoomOut`, `place.home`, `scene.next`, `scene.nextShort`.
 - Interação com o 3D: casa → `focus({ kind: 'home' })`; próximo → UI escolhe o próximo `available` (ordem: mesmo bloco, andar, número) e chama `focus({ kind: 'room', id })` + `setRoomStates` com ele `selected`. Zoom: o Frontend estende a porta C6 ou usa `focus` com distância; **pedido de mudança ao C6** registrado no relatório (zoom não existe na porta v0).
@@ -143,8 +143,8 @@
 
 ## SelectionActionBar
 - Objetivo: manter a ação principal sempre ao alcance do polegar.
-- Anatomia: Button `secondary` "Filtros" com contador (S2) + Button `cta` (fundo `color.action.cta`, nunca `primary`/`brand.primary`) com duas linhas: "Ver {quarto} · {preço}/noite" e "{total} no total".
-- Variantes: `withFilters` (S2+), `ctaOnly` (S1).
+- Anatomia: Button `secondary` "Filtros" com contador (`filters.open`; abre o FilterPanel em folha) + Button `cta` (fundo `color.action.cta`, nunca `primary`/`brand.primary`) com duas linhas: "Ver {quarto} · {preço}/noite" e "{total} no total".
+- Variantes: `withFilters` (padrão desde a S2), `ctaOnly` (S1). Com preço `stale`, a linha 2 acrescenta `state.offline.priceMayChange`.
 - Estados: sem seleção (cta "Ver quartos disponíveis" rola até a planta/lista — S1), com seleção (cta com quarto e preço), loading de preço (linha 2 vira skeleton), sem datas (barra oculta, ver E0).
 - Tokens usados: `color.surface.raised`, `color.border.subtle`, `color.action.cta`, `color.text.on-dark`, `typography.button`, `typography.small`, `space.4`, `shadow.sheet`.
 - Comportamento responsivo: fixa no rodapé em sm/md com `padding-bottom: env(safe-area-inset-bottom)`; não existe em lg+ (ação fica no painel do quarto).
@@ -155,7 +155,7 @@
 ## CategoryListItem
 - Objetivo: versão em lista, equivalente em conteúdo ao 3D/2D ("Ver em lista").
 - Anatomia: foto (ou placeholder `surface.placeholder` com legenda), nome da categoria (`typography.title-2`), linha de atributos (vista · andar · POI mais próximo com minutos), preço/noite (`typography.price`) + total, "{n} quartos livres", link "Ver na planta".
-- Variantes: `card` (único). Cabeçalho da lista: contagem "{n} quartos em {k} categorias" + ordenação "Menor preço" (S1 fixa; seletor de ordem é S2).
+- Variantes: `card` (único). Cabeçalho da lista: contagem "{n} quartos em {k} categorias" + ordenação "Menor preço" (fixa; o seletor de ordem saiu da S2 e fica para depois). Com filtros: `list.matching` por categoria; categorias sem quarto que atenda vão para o fim com `list.outsideFilters` (texto, não só cor), e `occupancy-exceeded` mostra `list.occupancyExceeded`.
 - Estados: default, hover (sombra `shadow.card`), focus, loading (Skeleton), sem quartos livres na categoria (preço some, "Esgotado nessas datas", item vai para o fim).
 - Tokens usados: `color.surface.raised`, `radius.lg`, `typography.title-2`, `typography.price`, `typography.small`, `color.text.secondary`, `space.4`.
 - Comportamento responsivo: 1 coluna em sm/md; 2 colunas em lg; 3 em xl.
@@ -195,3 +195,67 @@
 - Acessibilidade: contêiner com `aria-busy="true"`; legenda em `role="status"`; barra com `role="progressbar"` e `aria-valuenow` quando determinada. Sem animação de brilho com reduced motion.
 - Conteúdo: `state.loading.*`.
 - Interação com o 3D: progresso vem do `load()` (o Frontend expõe progresso no adaptador; **pedido de mudança ao C6**: callback `onProgress` em `load`).
+
+---
+
+# S2 · Busca e filtros
+
+## Regras comuns
+- Fonte do estado: a URL. Datas e ocupação como na S1 (`checkIn`, `checkOut`, `adults`, `childrenAges`). Filtros, listas separadas por vírgula e ausentes quando vazios: `category` (ids; um só id continua válido), `roomView` (`lake,pool,garden,forest`; `view` já é o modo de visualização), `near` (ids de POI), `board`, `floors` (0 = térreo; `floor` é o andar exibido na planta), `accessible=1`, `pet=1`, `priceMin`, `priceMax` (reais inteiros; o Frontend envia centavos).
+- Filtros disponíveis = `StayFilters` do C3, todos e só eles: `categoryIds`, `views`, `near`, `boardTypes`, `accessible`, `petFriendly`, `floors`, `priceRange`. Entre grupos vale E; dentro de categoria, vista, regime e andar vale OU; em `near` vale E (perto de todos os escolhidos).
+- Um único mapa `roomId → estado` alimenta 3D, planta e lista: `!available` → `unavailable`; `available && !matchesFilters` → `dimmed` (sem preço); senão `available`; o quarto escolhido → `selected`. Filtro nunca remove quarto nem move a câmera. Selecionado que sai do filtro continua `selected` e mostra `legend.dimmed`.
+- Contagem = soma de `categories[].matchingRooms`. O C3 não traz contagem por opção: não exibir números ao lado das opções.
+- Sem datas (E0): a busca por filtros não é feita; o botão "Filtros" fica `aria-disabled` com `filters.needDates`.
+
+## StaySearchForm
+- Objetivo: informar datas e ocupação (com a idade de cada criança) em poucos toques.
+- Anatomia: título `search.form.title`, campos "Entrada" e "Saída" (`<input type="date">` nativos; sem calendário próprio), noites calculadas, GuestPicker, Button `cta` `search.form.submit`.
+- Variantes: `sheet` (sm/md: folha inferior de altura total, fechar no topo, botão fixo no rodapé), `popover` (lg+: painel abaixo do AppHeader, 480 px; usa Button `primary`).
+- Estados: default, focus, error por campo, loading (botão com spinner até a resposta), disabled não existe (o botão valida ao enviar).
+- Validação (mesmos limites do C3): entrada ≥ hoje no fuso do resort (`min` no campo), saída > entrada, até 30 noites, idade de cada criança preenchida. Erros do C3 400 são ligados ao campo pelo `pointer`; sem campo correspondente, `search.error.generic`.
+- Tokens: `color.surface.raised`, `color.surface.scrim`, `color.border.control`, `color.text.primary`, `color.feedback.warn-text|warn-border` (erro, com ícone), `radius.lg`, `shadow.sheet`, `size.control`, `space.4`, `motion.base`.
+- Acessibilidade: `role="dialog"` com `aria-modal`, rótulo pelo título, foco preso, Esc fecha e devolve o foco ao botão de origem; erros com `aria-describedby` + `aria-invalid`, foco no primeiro campo inválido.
+- Conteúdo: `search.form.*`, `search.error.*`.
+- Interação com o 3D: nenhuma direta; ao enviar, a URL muda e os estados são reaplicados.
+
+## GuestPicker
+- Objetivo: adultos, crianças e idades.
+- Anatomia: linha "Adultos" e linha "Crianças" (`search.form.childrenHint`) com stepper (− valor +, botões `icon` 44 px); abaixo, um `<select>` de idade por criança.
+- Limites: adultos 1–10 (padrão 2), crianças 0–6, idade 0–17 sem valor pré-selecionado.
+- Estados: "−"/"+" `aria-disabled` no limite; select com erro `search.error.childAge`.
+- Tokens: `typography.label`, `typography.body`, `size.touch-min`, `color.border.control`, `radius.md`, `space.3`.
+- Acessibilidade: `<fieldset>`; botões com `search.form.add`/`remove`; valor anunciado em `aria-live="polite"`; remover criança tira o último select.
+- Conteúdo: `search.form.adults|children|childAge*`.
+- Interação com o 3D: nenhuma.
+
+## FilterPanel
+- Objetivo: acender e esmaecer quartos, mostrando quantos atendem.
+- Anatomia (ordem, família primeiro): Preço por noite (dois campos numéricos) · Perto de (chips de POI do C3, com `filters.nearHint` usando `nearThresholdMinutes`; parque aquático, kids club e piscina primeiro) · Necessidades (acessível, pet) · Andar · Vista · Regime · Categoria. Rodapé: contagem + "Limpar filtros".
+- Opções vindas dos dados: categorias, POIs e vistas do `PublicResort`; andares do manifesto; regimes = união de `categories[].boardTypes` (grupo oculto se `bookingEngine.boardTypesSupported` for falso). Grupo com menos de 2 opções some (exceto "Perto de" e Necessidades).
+- Variantes: `sheet` (sm/md): rascunho local; o botão `cta` `filters.apply` mostra a contagem do rascunho e só ele grava na URL; fechar descarta; "Limpar" limpa o rascunho. `side` (lg+): coluna esquerda de 320 px, aplica na hora (preço ao sair do campo ou Enter), contagem `filters.count` no topo, sem botão aplicar.
+- Contagem ao vivo: nova busca C3 300 ms após a última mudança, cancelando a anterior; enquanto carrega mantém o número antigo com `filters.counting` para leitor de tela e spinner; falha: some o número, o botão vira `filters.title` e continua aplicando.
+- Estados: default, chip hover/focus/selecionado (como PlaceChips, `aria-pressed`, com ✓ além da cor), zero resultados (`filters.apply` com 0 fica `aria-disabled` + `filters.zeroHint`), erro `filters.priceInverted`, sem datas `filters.needDates`.
+- Tokens: `color.surface.raised`, `color.action.primary`, `color.action.cta`, `color.border.control`, `color.border.subtle`, `radius.pill`, `radius.lg`, `shadow.sheet`, `typography.title-2`, `typography.label`, `size.touch-min`, `space.2`, `space.4`.
+- Acessibilidade: folha como dialog (mesmas regras do StaySearchForm); coluna como `<aside aria-label={filters.title}>`; cada grupo é `<fieldset>` com `<legend>`; contagem em `role="status"`.
+- Conteúdo: `filters.*`, `viewType.*`, `boardType.*`.
+- Interação com o 3D: ao aplicar, `setRoomStates` na implementação ativa; sem `focus`.
+
+## ActiveFilters
+- Objetivo: ver e tirar filtros sem abrir o painel (inclusive os que vieram de link).
+- Anatomia: chips com × (um por valor) + "Limpar filtros"; acima da planta/lista (sm/md, rolagem horizontal) e no topo da área central (lg+). Oculto sem filtros.
+- Estados: default, hover, focus, pressed. Tokens: os de PlaceChips.
+- Acessibilidade: botões com `filters.removeA11y`; ao remover, o foco vai ao próximo chip (ou ao botão Filtros).
+- Conteúdo: `filters.*`, `viewType.*`, `boardType.*`; categoria e POI vêm do C3.
+- Interação com o 3D: igual ao FilterPanel.
+
+## Estados da busca
+| Estado | Condição | Apresentação |
+|---|---|---|
+| Atualizando | nova busca com resultado anterior na tela | mantém quartos e preços, LoadProgress + `state.loading.results`, sem skeleton |
+| Vazio por filtros | há `available`, nenhum `matchesFilters` | planta/3D com tudo `dimmed`; faixa info `state.noMatch.*` + "Limpar filtros"; a lista usa o mesmo texto no topo |
+| Sem disponibilidade | nenhum quarto `available` e há categoria `sold-out` | StateView `noAvailability`: ação "Mudar datas", "Ver a planta mesmo assim". O C3 não devolve datas alternativas: o bloco fica oculto |
+| Grupo grande demais | todas as categorias `occupancy-exceeded` | StateView `state.occupancyExceeded.*`, ação "Alterar busca" |
+| `stale` | `stale: true` | StatusBanner `warn` não dispensável `state.stale.text` (`{dates}` = data e hora de `quotedAt` no idioma do hóspede) + "Atualizar preços"; preços com `state.offline.priceMayChange` onde houver linha para isso (barra de ação, lista) |
+| Erro do motor | 502, 503 `booking-engine-unavailable`, 504 | StateView `engineError`; filtros e datas ficam na URL |
+| Serviço fora | 503 `service-unavailable` | StateView `state.serviceError.*` com `state.engineError.retry` |
+| Parâmetros inválidos | URL ou 400 | filtro desconhecido é ignorado; datas inválidas seguem `search.invalidParams` |
