@@ -386,9 +386,9 @@ export type TenantThemeSchema = {
 };
 
 /**
- * C5 · Manifesto de cena · v1.0.0
+ * C5 · Manifesto de cena · v1.1.0
  *
- * Liga cada nó do modelo 3D e cada forma da planta 2D a uma entidade do domínio. Dono do schema: Backend. Convenções do modelo: nós ROOM_<número com '-' trocado por '_'> e POI_<id em PascalCase>; metros; Y para cima; planta 2D em SVG com id em cada forma de quarto (room-<número>). URLs podem ser relativas (uri-reference) e são resolvidas contra a origem dos assets. floors[].level é ordinal com 0 = térreo. Congelado em 1.0.0.
+ * Liga cada nó do modelo 3D e cada forma da planta 2D a uma entidade do domínio. Dono do schema: Backend. Convenções do modelo: nós ROOM_<número com '-' trocado por '_'> e POI_<id em PascalCase>; metros; Y para cima; planta 2D em SVG com id em cada forma de quarto (room-<número>). URLs podem ser relativas (uri-reference) e são resolvidas contra a origem dos assets. floors[].level é ordinal com 0 = térreo. Congelado em 1.0.0 (F2); mudanças compatíveis desde então estão em x-changelog.
  */
 export type SceneManifestSchema = {
     /**
@@ -444,6 +444,10 @@ export type SceneManifestSchema = {
         number: string;
         categoryId: string;
         floorId: SlugId;
+        /**
+         * Vista do quarto (mesmos valores de ViewType do C3); pode diferir da vista da categoria. Opcional (desde 1.1.0).
+         */
+        view?: 'lake' | 'pool' | 'garden' | 'forest';
         nodeName: string;
         plan2dShapeId: string;
         /**

@@ -1,10 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "contracts/scene/scene-manifest.schema.json",
-  "title": "C5 · Manifesto de cena · v1.0.0",
-  "description": "Liga cada nó do modelo 3D e cada forma da planta 2D a uma entidade do domínio. Dono do schema: Backend. Convenções do modelo: nós ROOM_<número com '-' trocado por '_'> e POI_<id em PascalCase>; metros; Y para cima; planta 2D em SVG com id em cada forma de quarto (room-<número>). URLs podem ser relativas (uri-reference) e são resolvidas contra a origem dos assets. floors[].level é ordinal com 0 = térreo. Congelado em 1.0.0.",
-  "x-version": "1.0.0",
+  "title": "C5 · Manifesto de cena · v1.1.0",
+  "description": "Liga cada nó do modelo 3D e cada forma da planta 2D a uma entidade do domínio. Dono do schema: Backend. Convenções do modelo: nós ROOM_<número com '-' trocado por '_'> e POI_<id em PascalCase>; metros; Y para cima; planta 2D em SVG com id em cada forma de quarto (room-<número>). URLs podem ser relativas (uri-reference) e são resolvidas contra a origem dos assets. floors[].level é ordinal com 0 = térreo. Congelado em 1.0.0 (F2); mudanças compatíveis desde então estão em x-changelog.",
+  "x-version": "1.1.0",
   "x-changelog": [
+    "1.1.0 (S3, ciclo 2): rooms[].view opcional, a vista do quarto físico (mesmos valores de ViewType do C3), que pode diferir da vista da categoria. Compatível: manifestos 1.0.x continuam válidos.",
     "1.0.0 (F2): floors[].level é ordinal com 0 = térreo (antes 1); schemaVersion passa a exigir 1.x. Exemplos válidos e inválidos em examples/conformance/.",
     "0.1.0 (F1): rascunho."
   ],
@@ -117,6 +118,11 @@
           "number": { "type": "string", "pattern": "^[A-Z0-9]+-[0-9]+$" },
           "categoryId": { "type": "string", "format": "uuid" },
           "floorId": { "$ref": "#/$defs/slugId" },
+          "view": {
+            "type": "string",
+            "enum": ["lake", "pool", "garden", "forest"],
+            "description": "Vista do quarto (mesmos valores de ViewType do C3); pode diferir da vista da categoria. Opcional (desde 1.1.0)."
+          },
           "nodeName": { "type": "string", "pattern": "^ROOM_[A-Z0-9]+_[0-9]+$" },
           "plan2dShapeId": { "type": "string", "pattern": "^room-[A-Z0-9]+-[0-9]+$" },
           "walkingMinutes": {

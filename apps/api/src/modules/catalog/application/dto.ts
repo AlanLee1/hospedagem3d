@@ -52,7 +52,7 @@ export interface SceneManifestDto {
   };
   pois: Array<{ id: string; type: string; label: LocalizedJson; nodeName: string; viewpoint: { position: Vec3Json; target: Vec3Json } }>;
   buildings: Array<{ id: string; label: string; nodeName?: string; floors: Array<{ id: string; level: number; plan2d: { url: string } }> }>;
-  rooms: Array<{ roomId: string; number: string; categoryId: string; floorId: string; nodeName: string; plan2dShapeId: string; walkingMinutes: Record<string, number> }>;
+  rooms: Array<{ roomId: string; number: string; categoryId: string; floorId: string; view?: ViewType; nodeName: string; plan2dShapeId: string; walkingMinutes: Record<string, number> }>;
 }
 
 /** C3 RoomDetail. */

@@ -2,7 +2,9 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { renderManifests } from '../../scripts/generate-scene-manifests.js';
+import { SCENE_MANIFEST_SCHEMA_VERSION } from '../../src/modules/catalog/index.js';
 import { seed, seedIds, uuidV5 } from '../../src/seed/index.js';
+import { VIEW_TYPES } from '../../src/shared/kernel/index.js';
 import { CONTRACTS_DIR, contractPath, createContractsAjv, guestOpenApi, readJson, schemaRef } from '../helpers/contracts.js';
 
 const ajv = createContractsAjv();
@@ -58,7 +60,7 @@ function conformanceCases(dir: string) {
     });
 }
 
-describe('C5 1.0.0 · conformance examples', () => {
+describe('C5 1.1.0 · conformance examples', () => {
   const cases = conformanceCases('scene/examples/conformance');
 
   it('has valid and invalid examples', () => {
@@ -73,9 +75,34 @@ describe('C5 1.0.0 · conformance examples', () => {
   it('level 0 is the ground floor in the published manifests', () => {
     for (const slug of ['resort-demo', 'resort-teste']) {
       const m = readJson(`scene/examples/${slug}.manifest.json`) as any;
-      expect(m.schemaVersion).toBe('1.0.0');
+      expect(m.schemaVersion).toBe('1.1.0');
       for (const b of m.buildings) expect(b.floors.map((f: any) => f.level)).toEqual(b.floors.map((_: unknown, i: number) => i));
     }
+  });
+});
+
+describe('C5 1.1.0 · rooms[].view', () => {
+  const schema = readJson('scene/scene-manifest.schema.json') as any;
+  const view = schema.properties.rooms.items.properties.view;
+
+  it('is optional, takes the C3 ViewType values and the version matches what the API declares', () => {
+    expect(schema['x-version']).toBe('1.1.0');
+    expect(SCENE_MANIFEST_SCHEMA_VERSION).toBe(schema['x-version']);
+    expect(view.enum).toEqual(guestOpenApi().components.schemas.ViewType.enum);
+    expect(view.enum).toEqual([...VIEW_TYPES]);
+    expect(schema.properties.rooms.items.required).not.toContain('view');
+  });
+
+  it.each(seed.resorts)('$slug: every published room carries its own view from the seed', (resort) => {
+    const m = readJson(`scene/examples/${resort.slug}.manifest.json`) as any;
+    expect(m.rooms.map((r: any) => [r.number, r.view])).toEqual(resort.rooms.map((r) => [r.number, r.view]));
+  });
+
+  it('differs from the category view where the room does (S3-QA-D02: C-201 faces the forest)', () => {
+    const demo = seed.resorts.find((r) => r.slug === 'resort-demo')!;
+    const room = demo.rooms.find((r) => r.number === 'C-201')!;
+    expect(room.view).toBe('forest');
+    expect(demo.categories.find((c) => c.id === room.categoryId)!.view).toBe('garden');
   });
 });
 

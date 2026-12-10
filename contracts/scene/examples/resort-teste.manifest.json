@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "1.1.0",
   "resortId": "19e9e93a-359b-5ec1-8b87-0a0d9f3622bb",
   "resortSlug": "resort-teste",
   "assets": {
@@ -100,6 +100,7 @@
       "number": "A-101",
       "categoryId": "6b007804-5a21-5007-96e7-61c52bf8e527",
       "floorId": "a-f1",
+      "view": "garden",
       "nodeName": "ROOM_A_101",
       "plan2dShapeId": "room-A-101",
       "walkingMinutes": {
@@ -112,6 +113,7 @@
       "number": "A-102",
       "categoryId": "6b007804-5a21-5007-96e7-61c52bf8e527",
       "floorId": "a-f1",
+      "view": "garden",
       "nodeName": "ROOM_A_102",
       "plan2dShapeId": "room-A-102",
       "walkingMinutes": {
@@ -124,6 +126,7 @@
       "number": "A-103",
       "categoryId": "6b007804-5a21-5007-96e7-61c52bf8e527",
       "floorId": "a-f1",
+      "view": "garden",
       "nodeName": "ROOM_A_103",
       "plan2dShapeId": "room-A-103",
       "walkingMinutes": {
@@ -136,6 +139,7 @@
       "number": "A-104",
       "categoryId": "6b007804-5a21-5007-96e7-61c52bf8e527",
       "floorId": "a-f1",
+      "view": "garden",
       "nodeName": "ROOM_A_104",
       "plan2dShapeId": "room-A-104",
       "walkingMinutes": {
@@ -148,6 +152,7 @@
       "number": "A-105",
       "categoryId": "6b007804-5a21-5007-96e7-61c52bf8e527",
       "floorId": "a-f1",
+      "view": "garden",
       "nodeName": "ROOM_A_105",
       "plan2dShapeId": "room-A-105",
       "walkingMinutes": {
@@ -160,6 +165,7 @@
       "number": "A-106",
       "categoryId": "6b007804-5a21-5007-96e7-61c52bf8e527",
       "floorId": "a-f1",
+      "view": "garden",
       "nodeName": "ROOM_A_106",
       "plan2dShapeId": "room-A-106",
       "walkingMinutes": {
@@ -172,6 +178,7 @@
       "number": "A-107",
       "categoryId": "6b007804-5a21-5007-96e7-61c52bf8e527",
       "floorId": "a-f1",
+      "view": "garden",
       "nodeName": "ROOM_A_107",
       "plan2dShapeId": "room-A-107",
       "walkingMinutes": {
@@ -184,6 +191,7 @@
       "number": "A-108",
       "categoryId": "6b007804-5a21-5007-96e7-61c52bf8e527",
       "floorId": "a-f1",
+      "view": "garden",
       "nodeName": "ROOM_A_108",
       "plan2dShapeId": "room-A-108",
       "walkingMinutes": {
@@ -196,6 +204,7 @@
       "number": "A-109",
       "categoryId": "14cc7a58-ec51-53f1-8373-d810286d58b7",
       "floorId": "a-f1",
+      "view": "forest",
       "nodeName": "ROOM_A_109",
       "plan2dShapeId": "room-A-109",
       "walkingMinutes": {
@@ -208,6 +217,7 @@
       "number": "A-110",
       "categoryId": "14cc7a58-ec51-53f1-8373-d810286d58b7",
       "floorId": "a-f1",
+      "view": "forest",
       "nodeName": "ROOM_A_110",
       "plan2dShapeId": "room-A-110",
       "walkingMinutes": {
@@ -220,6 +230,7 @@
       "number": "A-111",
       "categoryId": "14cc7a58-ec51-53f1-8373-d810286d58b7",
       "floorId": "a-f1",
+      "view": "forest",
       "nodeName": "ROOM_A_111",
       "plan2dShapeId": "room-A-111",
       "walkingMinutes": {
@@ -232,6 +243,7 @@
       "number": "A-112",
       "categoryId": "14cc7a58-ec51-53f1-8373-d810286d58b7",
       "floorId": "a-f1",
+      "view": "forest",
       "nodeName": "ROOM_A_112",
       "plan2dShapeId": "room-A-112",
       "walkingMinutes": {
