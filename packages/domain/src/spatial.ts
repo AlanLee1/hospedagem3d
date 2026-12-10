@@ -50,13 +50,13 @@ export function nextAvailableRoom(manifest: SceneManifest, states: RoomStateMap,
   return null;
 }
 
-/** Floors of a building with whether any room there is `available` (FloorSelector indicator). */
+/** Floors of a building with whether any room there is free (filtered-out rooms are still free). */
 export function floorSummaries(manifest: SceneManifest, buildingId: string, states: RoomStateMap) {
   const building = manifest.buildings.find((b) => b.id === buildingId);
   if (!building) return [];
   return [...building.floors]
     .sort((a, b) => a.level - b.level)
-    .map((f) => ({ ...f, hasAvailable: manifest.rooms.some((r) => r.floorId === f.id && states[r.roomId] === 'available') }));
+    .map((f) => ({ ...f, hasAvailable: manifest.rooms.some((r) => r.floorId === f.id && states[r.roomId] !== 'unavailable') }));
 }
 
 /** Building whose rooms are closest (walking minutes) to a POI; used by the plan when a POI chip is chosen. */

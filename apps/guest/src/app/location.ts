@@ -1,10 +1,10 @@
 import { useCallback, useMemo, useSyncExternalStore } from 'react';
-import { parseSearchParams, toSearchParams, type SearchState } from '@resort3d/domain';
+import { FILTER_PARAMS, parseSearchParams, toSearchParams, type SearchState } from '@resort3d/domain';
 import { config } from '../config';
 
 /** Minimal router: `<base>/:slug` + query string. History API only; no router dependency (KISS). */
 const NAV_EVENT = 'r3d:navigate';
-const DOMAIN_KEYS = ['checkIn', 'checkOut', 'adults', 'childrenAges', 'category', 'room', 'building', 'floor', 'place', 'view', 'lang'];
+const DOMAIN_KEYS = ['checkIn', 'checkOut', 'adults', 'childrenAges', ...FILTER_PARAMS, 'room', 'building', 'floor', 'place', 'view', 'lang'];
 
 function subscribe(cb: () => void) {
   window.addEventListener('popstate', cb);

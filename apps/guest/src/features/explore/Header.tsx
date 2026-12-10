@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { LanguageTag, PublicResort } from '@resort3d/api-client';
 import { resolveAssetUrl } from '@resort3d/scene';
 import { Button } from '@resort3d/ui';
@@ -17,6 +17,8 @@ export function AppHeader(props: {
   onLanguage: (lang: LanguageTag) => void;
   onOpenList: () => void;
   demo: boolean;
+  /** lg+: search fields in the middle of the header. */
+  search?: ReactNode;
 }) {
   const { resort } = props;
   const { t } = useI18n();
@@ -41,6 +43,7 @@ export function AppHeader(props: {
         </a>
       </h1>
       {props.demo ? <span className="r3d-header__demo">{t('demo.illustrativeValues')}</span> : null}
+      {props.search}
       <div className="r3d-header__actions">
         <Button variant="link" className="r3d-only-lg" onClick={props.onOpenList}>{t('list.open')}</Button>
         <LanguageSwitcher languages={resort.languages} onChange={props.onLanguage} />

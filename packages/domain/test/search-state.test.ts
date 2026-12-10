@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EMPTY_SEARCH, nightsBetween, parseSearchParams, toSearchParams, toStaySearch, updateSearch } from '../src';
+import { EMPTY_FILTERS, EMPTY_SEARCH, nightsBetween, parseSearchParams, toSearchParams, toStaySearch, updateSearch } from '../src';
 
 const parse = (q: string, today?: string) => parseSearchParams(new URLSearchParams(q), today);
 
@@ -45,17 +45,17 @@ describe('search state in the URL', () => {
   });
 
   it('ignores unknown view/lang and malformed ids', () => {
-    expect(parse('view=vr&lang=fr&room=a214&building=A B&category=nope')).toMatchObject({ view: null, lang: null, room: null, building: null, category: null });
+    expect(parse('view=vr&lang=fr&room=a214&building=A B&category=nope')).toMatchObject({ view: null, lang: null, room: null, building: null, filters: EMPTY_FILTERS });
   });
 
   it('builds the C3 StaySearch body, with the category filter when present', () => {
     const cat = '445f08b4-2448-5087-8713-7188a9dc1bbc';
     const s = parse(`checkIn=2027-01-10&checkOut=2027-01-14&adults=3&childrenAges=5&category=${cat}`);
-    expect(toStaySearch(s)).toEqual({
+    expect(toStaySearch(s.stay, s.filters)).toEqual({
       checkIn: '2027-01-10', checkOut: '2027-01-14', occupancy: { adults: 3, childrenAges: [5] }, filters: { categoryIds: [cat] },
     });
-    expect(toStaySearch(EMPTY_SEARCH)).toBeNull();
-    expect(toSearchParams(updateSearch(s, { category: null })).has('category')).toBe(false);
+    expect(toStaySearch(EMPTY_SEARCH.stay)).toBeNull();
+    expect(toSearchParams(updateSearch(s, { filters: EMPTY_FILTERS })).has('category')).toBe(false);
   });
 
   it('counts nights', () => {

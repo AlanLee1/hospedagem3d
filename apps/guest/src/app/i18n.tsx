@@ -1,6 +1,6 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import type { LanguageTag, Money } from '@resort3d/api-client';
-import { createTranslator, formatDateRange, formatDateRangeLong, formatList, formatMoney, type Translate } from '@resort3d/i18n';
+import { createTranslator, formatDateRange, formatDateRangeLong, formatDateTime, formatList, formatMoney, type Translate } from '@resort3d/i18n';
 
 export interface I18n {
   lang: LanguageTag;
@@ -9,6 +9,7 @@ export interface I18n {
   dates: (checkIn: string, checkOut: string) => string;
   datesLong: (checkIn: string, checkOut: string) => string;
   list: (items: readonly (string | number)[]) => string;
+  dateTime: (iso: string, timeZone: string) => string;
 }
 
 const Ctx = createContext<I18n | null>(null);
@@ -22,6 +23,7 @@ export function I18nProvider({ lang, children }: { lang: LanguageTag; children: 
       dates: (a, b) => formatDateRange(a, b, lang),
       datesLong: (a, b) => formatDateRangeLong(a, b, lang),
       list: (items) => formatList(items, lang),
+      dateTime: (iso, timeZone) => formatDateTime(iso, lang, timeZone),
     }),
     [lang],
   );

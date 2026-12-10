@@ -39,3 +39,8 @@ export function formatDateRangeLong(checkIn: string, checkOut: string, lang: Lan
 export function formatList(items: readonly (string | number)[], lang: LanguageTag): string {
   return new Intl.ListFormat(lang, { style: 'long', type: 'conjunction' }).format(items.map(String));
 }
+
+/** Moment of a quote ("preços de …"), in the resort's time zone. */
+export function formatDateTime(iso: string, lang: LanguageTag, timeZone: string): string {
+  return new Intl.DateTimeFormat(lang, { dateStyle: 'short', timeStyle: 'short', timeZone }).format(new Date(iso));
+}

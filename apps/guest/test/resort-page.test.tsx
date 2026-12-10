@@ -31,8 +31,8 @@ describe('S1 · /:slug against the MSW mock (recorded from the API)', () => {
     await waitFor(() => expect(new URLSearchParams(location.search).get('room')).toBe(number));
     expect(tile(number)!.getAttribute('aria-pressed')).toBe('true');
     const bar = screen.getByRole('region', { name: 'Ação principal' });
-    expect(within(bar).getByRole('button').textContent).toMatch(new RegExp(`Ver ${number} · R\\$`));
-    expect(within(bar).getByRole('button').textContent).toMatch(/no total/);
+    expect(within(bar).getByRole('button', { name: /^Ver / }).textContent).toMatch(new RegExp(`Ver ${number} · R\\$`));
+    expect(within(bar).getByRole('button', { name: /^Ver / }).textContent).toMatch(/no total/);
   });
 
   it('floor selector and place chips drive the plan through the URL', async () => {

@@ -1,23 +1,31 @@
-import { useQuery, type UseQueryResult } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { ApiProblemError, type GuestApi, type PublicResort } from '@resort3d/api-client';
 import {
   buildCategoryList,
   canUse3d,
+  changedFilters,
   chooseQuality,
   computeRoomStates,
   countByState,
   defaultViewMode,
   dominantView,
+  EMPTY_FILTERS,
+  filterItems,
   floorById,
   floorSummaries,
+  isOutsideFilters,
+  matchingCount,
   nearestBuilding,
   nextAvailableRoom,
   nightlyPriceOfRoom,
   roomById,
   roomByNumber,
+  sanitizeFilters,
   toStaySearch,
   totalPriceOfRoom,
+  type Filters,
+  type Stay,
   type ViewMode,
 } from '@resort3d/domain';
 import { resolveLanguage } from '@resort3d/i18n';
@@ -26,21 +34,25 @@ import { applyTheme, Button, Skeleton, StateView, StatusBanner } from '@resort3d
 import { track } from '../../app/analytics';
 import { useAnnounce } from '../../app/announcer';
 import { I18nProvider, useI18n } from '../../app/i18n';
-import { useLocationState } from '../../app/location';
+import { todayIso, useLocationState } from '../../app/location';
 import { config } from '../../config';
 import { SelectionActionBar } from '../explore/ActionBar';
 import { CategoryList } from '../explore/CategoryList';
 import { FloorPlanView } from '../explore/FloorPlanView';
 import { FloorSelector } from '../explore/FloorSelector';
 import { AppHeader } from '../explore/Header';
-import { floorName, planOptions } from '../explore/labels';
+import { floorName, guestsText, planOptions, viewName } from '../explore/labels';
 import { RoomStateLegend } from '../explore/Legend';
 import { focusedBuilding, SceneLabels } from '../explore/SceneLabels';
-import { viewLabel } from '../explore/viewLabels';
 import { PlaceChips, poiLabel, type Place } from '../explore/PlaceChips';
 import { createThreeScene, SceneView, type FocusRequest, type SceneFactory } from '../explore/SceneView';
 import { SearchSummary } from '../explore/SearchSummary';
 import { ViewModeSwitch, type ThreeStatus } from '../explore/ViewModeSwitch';
+import { ActiveFilters } from '../search/ActiveFilters';
+import { availabilityQueryOptions } from '../search/availability';
+import { FilterSheet, FilterSidePanel } from '../search/FilterPanel';
+import { NOT_RECORDED } from '../search/notRecorded';
+import { StaySearchForm } from '../search/StaySearchForm';
 
 const DEMO_SLUGS = new Set(['resort-demo', 'resort-teste']);
 const SKELETON_DELAY_MS = 300;
@@ -141,13 +153,22 @@ function ResortContent(props: {
 
   const manifestQuery = useQuery({ queryKey: ['manifest', slug], queryFn: ({ signal }) => api.getSceneManifest(slug, signal) });
   const manifest = manifestQuery.data;
-  const staySearch = useMemo(() => toStaySearch(state), [state]);
+  // Filter values this resort does not know are ignored.
+  const filters = useMemo(
+    () => (resort ? sanitizeFilters(state.filters, { categoryIds: resort.categories.map((c) => c.id), poiIds: resort.pois.map((p) => p.id) }) : state.filters),
+    [resort, state.filters],
+  );
+  const filterCount = filterItems(filters).length;
+  const staySearch = useMemo(() => toStaySearch(state.stay, filters), [state.stay, filters]);
+  const needsResort = filters.categoryIds.length > 0 || filters.near.length > 0;
   const availabilityQuery = useQuery({
-    queryKey: ['availability', slug, lang, JSON.stringify(staySearch)],
-    queryFn: ({ signal }) => api.searchAvailability(slug, staySearch!, lang, signal),
-    enabled: !!staySearch,
+    ...availabilityQueryOptions(api, slug, lang, staySearch),
+    enabled: !!staySearch && (!!resort || !needsResort),
+    // Rooms and prices stay on screen while the next search runs (C2 "Atualizando").
+    placeholderData: keepPreviousData,
   });
   const availability = staySearch ? availabilityQuery.data ?? null : null;
+  const updating = !!staySearch && availabilityQuery.isFetching && availabilityQuery.isPlaceholderData;
 
   // Tenant theme on <html> with the C1 contrast fallback; the 404 page keeps the SaaS theme.
   useEffect(() => (resort ? applyTheme(document.documentElement, resort.theme) : undefined), [resort]);
@@ -214,6 +235,34 @@ function ResortContent(props: {
   const categories = useMemo(() => resort?.categories ?? [], [resort]);
   const options = useMemo(() => planOptions({ i18n, categories, availability }), [i18n, categories, availability]);
 
+  // ---------- search and filters (URL is the source of truth) ----------
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const apiProblem = staySearch && availabilityQuery.error instanceof ApiProblemError ? availabilityQuery.error : null;
+  const badRequest = apiProblem?.status === 400 ? apiProblem.problem : null;
+  // The form stays open (button loading) until the answer; a 400 keeps it open on the field.
+  useEffect(() => {
+    if (!submitted || availabilityQuery.isFetching) return;
+    setSubmitted(false);
+    if (!badRequest) setSearchOpen(false);
+  }, [submitted, availabilityQuery.isFetching, badRequest]);
+  const closeSearch = () => {
+    setSubmitted(false);
+    setSearchOpen(false);
+  };
+  const submitSearch = (stay: Stay) => {
+    const before = state.stay;
+    if (!before || before.checkIn !== stay.checkIn || before.checkOut !== stay.checkOut) track('filter_changed', lang, { filter: 'dates' });
+    if (!before || before.adults !== stay.adults || String(before.childrenAges) !== String(stay.childrenAges)) track('filter_changed', lang, { filter: 'occupancy' });
+    setSubmitted(true);
+    update({ stay, invalidParams: false });
+  };
+  const setFilters = (next: Filters) => {
+    for (const filter of changedFilters(filters, next)) track('filter_changed', lang, { filter });
+    update({ filters: next });
+  };
+
   const initialFocus = useMemo<FocusRequest | null>(() => {
     if (selectedRoom) return { target: { kind: 'room', id: selectedRoom.roomId }, seq: 0 };
     if (state.place) return { target: { kind: 'poi', id: state.place }, seq: 0 };
@@ -271,7 +320,7 @@ function ResortContent(props: {
   // ---------- page-level states ----------
   const showSkeleton = useAfter(resortQuery.isLoading || manifestQuery.isLoading, SKELETON_DELAY_MS);
   const pricesLoading = useAfter(!!staySearch && availabilityQuery.isFetching, SKELETON_DELAY_MS);
-  const [showPlanAnyway, setShowPlanAnyway] = useState(false);
+  const [showPlanAnyway, setShowPlanAnyway] = useState<string | null>(null);
 
   if (resortQuery.error instanceof ApiProblemError && resortQuery.error.status === 404) {
     return (
@@ -286,8 +335,8 @@ function ResortContent(props: {
       <main className="r3d-page r3d-page--plain">
         <StateView
           icon="!"
-          title={t('state.engineError.title')}
-          text={t('state.engineError.text')}
+          title={t(loadError instanceof ApiProblemError && loadError.code === 'service-unavailable' ? 'state.serviceError.title' : 'state.engineError.title')}
+          text={t(loadError instanceof ApiProblemError && loadError.code === 'service-unavailable' ? 'state.serviceError.text' : 'state.engineError.text')}
           primary={<Button onClick={() => void (resortQuery.error ? resortQuery.refetch() : manifestQuery.refetch())}>{t('state.engineError.retry')}</Button>}
           footnote={t('state.engineError.code', { code: loadError instanceof ApiProblemError ? loadError.code : 'network' })}
           testId="state-load-error"
@@ -303,13 +352,20 @@ function ResortContent(props: {
     );
   }
 
-  const engineError = staySearch && availabilityQuery.error ? availabilityQuery.error : null;
-  const noAvailability = !!availability && !availability.categories.some((c) => c.available);
+  const notRecorded = apiProblem?.code === 'mock-not-recorded';
+  const searchError = staySearch && availabilityQuery.error && !notRecorded && !badRequest ? availabilityQuery.error : null;
+  const serviceDown = searchError instanceof ApiProblemError && searchError.code === 'service-unavailable';
+  const occupancyExceeded = !!availability?.categories.length && availability.categories.every((c) => c.unavailableReason === 'occupancy-exceeded');
+  const noAvailability =
+    !!availability && !availability.rooms.some((r) => r.available) && availability.categories.some((c) => c.unavailableReason === 'sold-out');
+  const stayKey = JSON.stringify(state.stay);
+  const noMatch = !!availability && filterCount > 0 && availability.rooms.some((r) => r.available) && matchingCount(availability) === 0;
   const selection = selectedRoom
     ? {
         number: selectedRoom.number,
         price: nightlyPriceOfRoom(selectedRoom.categoryId, availability) ? i18n.money(nightlyPriceOfRoom(selectedRoom.categoryId, availability)!) : null,
         total: totalPriceOfRoom(selectedRoom.categoryId, availability) ? i18n.money(totalPriceOfRoom(selectedRoom.categoryId, availability)!) : null,
+        outsideFilters: isOutsideFilters(selectedRoom.roomId, availability),
       }
     : null;
   const floors = floor ? floorSummaries(manifest, floor.buildingId, states) : [];
@@ -319,7 +375,7 @@ function ResortContent(props: {
   const floorTitle = !floor
     ? ''
     : floorView
-      ? t('plan.title', { floor: floorName(i18n, floor.level), view: viewLabel(lang, floorView) })
+      ? t('plan.title', { floor: floorName(i18n, floor.level), view: viewName(i18n, floorView) })
       : floorName(i18n, floor.level);
   const floorHasFree = floor ? floors.find((f) => f.id === floor.id)?.hasAvailable ?? false : false;
   const poiFooter = state.place && floor
@@ -329,34 +385,60 @@ function ResortContent(props: {
       })()
     : null;
 
+  const noMatchBanner = noMatch ? (
+    <StatusBanner
+      tone="info"
+      text={`**${t('state.noMatch.title')}.** ${t('state.noMatch.text')}`}
+      action={<Button variant="link" onClick={() => setFilters(EMPTY_FILTERS)}>{t('filters.clear')}</Button>}
+      testId="banner-no-match"
+    />
+  ) : null;
+
   let body: ReactNode;
-  if (engineError) {
+  let fullState = true;
+  if (searchError) {
     body = (
       <StateView
         icon="!"
-        title={t('state.engineError.title')}
-        text={t('state.engineError.text')}
+        title={t(serviceDown ? 'state.serviceError.title' : 'state.engineError.title')}
+        text={t(serviceDown ? 'state.serviceError.text' : 'state.engineError.text')}
         primary={<Button onClick={() => void availabilityQuery.refetch()} loading={availabilityQuery.isFetching}>{t('state.engineError.retry')}</Button>}
-        footnote={t('state.engineError.code', { code: engineError instanceof ApiProblemError ? engineError.code : 'network' })}
-        testId="state-engine-error"
+        footnote={t('state.engineError.code', { code: searchError instanceof ApiProblemError ? searchError.code : 'network' })}
+        testId={serviceDown ? 'state-service-error' : 'state-engine-error'}
       />
     );
-  } else if (noAvailability && !showPlanAnyway && state.stay) {
+  } else if (occupancyExceeded && state.stay) {
+    body = (
+      <StateView
+        icon="×"
+        title={t('state.occupancyExceeded.title')}
+        text={t('state.occupancyExceeded.text', { guests: guestsText(i18n, state.stay) })}
+        primary={<Button onClick={() => setSearchOpen(true)}>{t('search.form.choose')}</Button>}
+        testId="state-occupancy-exceeded"
+      />
+    );
+  } else if (noAvailability && showPlanAnyway !== stayKey && state.stay) {
     body = (
       <StateView
         icon="×"
         title={t('state.noAvailability.title')}
-        text={t('state.noAvailability.text', {
-          guests: t('search.summary.adults', { adults: state.stay.adults }),
-          dates: i18n.datesLong(state.stay.checkIn, state.stay.checkOut),
-        })}
-        secondary={<Button variant="secondary" onClick={() => setShowPlanAnyway(true)}>{t('state.noAvailability.showPlan')}</Button>}
+        text={t('state.noAvailability.text', { guests: guestsText(i18n, state.stay), dates: i18n.datesLong(state.stay.checkIn, state.stay.checkOut) })}
+        primary={<Button onClick={() => setSearchOpen(true)}>{t('state.noAvailability.changeDates')}</Button>}
+        secondary={<Button variant="secondary" onClick={() => setShowPlanAnyway(stayKey)}>{t('state.noAvailability.showPlan')}</Button>}
         testId="state-no-availability"
       />
     );
   } else {
+    fullState = false;
     body = (
       <>
+        {updating ? (
+          <div className="r3d-updating">
+            <progress aria-label={t('state.loading.results')} />
+            <p role="status" className="r3d-loading">{t('state.loading.results')}</p>
+          </div>
+        ) : null}
+        {view === 'list' ? null : noMatchBanner}
         {/* Places only move the plan and the 3D camera; the list has no use for them. */}
         {view === 'list' ? null : <PlaceChips manifest={manifest} active={activePlace} onSelect={selectPlace} onScene={sceneVisible} />}
         {view === 'list' && state.stay && pricesLoading && !availability ? (
@@ -367,6 +449,9 @@ function ResortContent(props: {
             entries={buildCategoryList(categories, manifest, states, availability)}
             totalFree={counts.available + counts.selected}
             hasDates={!!availability}
+            filtered={filterCount > 0}
+            stale={!!availability?.stale}
+            notice={noMatchBanner}
             onShowOnPlan={(roomId) => {
               pickRoom(roomId, 'list');
               update({ view: 'plan' });
@@ -382,7 +467,7 @@ function ResortContent(props: {
                 </div>
                 <FloorSelector floors={floors} value={floor?.id ?? null} onChange={(id) => update({ floor: id })} showAvailability={!!availability} />
               </div>
-              {pricesLoading && state.stay ? (
+              {pricesLoading && state.stay && !availability ? (
                 <p role="status" className="r3d-loading">{t('state.loading.prices', { dates: i18n.dates(state.stay.checkIn, state.stay.checkOut) })}</p>
               ) : null}
               <FloorPlanView
@@ -439,6 +524,18 @@ function ResortContent(props: {
     );
   }
 
+  const summary = (variant: 'compact' | 'fields') => (
+    <SearchSummary
+      stay={state.stay}
+      variant={variant}
+      loading={availabilityQuery.isFetching}
+      onChange={() => setSearchOpen(true)}
+      onUpdate={() => void availabilityQuery.refetch()}
+    />
+  );
+  const filterData = { resort, manifest, nearThresholdMinutes: availability?.nearThresholdMinutes ?? null };
+  const sidePanel = desktop && !fullState;
+
   return (
     <div className="r3d-page" data-view={view}>
       <AppHeader
@@ -448,37 +545,108 @@ function ResortContent(props: {
         onLanguage={(l) => update({ lang: l })}
         onOpenList={() => changeView('list')}
         demo={DEMO_SLUGS.has(slug)}
+        search={desktop ? summary('fields') : null}
       />
-      <main className="r3d-main">
-        <div className="r3d-banners">
-          {!online ? <StatusBanner tone="warn" urgent text={t('state.offline.text')} testId="banner-offline" /> : null}
-          {!can3d ? <StatusBanner tone="warn" text={t('state.noWebgl.text')} testId="banner-no-webgl" /> : null}
-          {sceneError && sceneError.code !== 'aborted' ? (
-            <StatusBanner
-              tone="warn"
-              urgent
-              text={t('state.sceneError.text')}
-              testId="banner-scene-error"
-              action={<Button variant="link" onClick={retry3d}>{t('state.sceneError.retry')}</Button>}
-            />
-          ) : null}
-          {slow && can3d ? <StatusBanner tone="info" text={t('state.slow.text')} testId="banner-slow" /> : null}
-          {state.invalidParams ? <StatusBanner tone="info" text={t('search.invalidParams')} testId="banner-invalid-params" /> : null}
-          {!state.stay && !state.invalidParams ? <StatusBanner tone="info" text={t('state.noDates.text')} testId="banner-no-dates" /> : null}
+      <main className={`r3d-main${sidePanel ? ' r3d-main--filters' : ''}`}>
+        {sidePanel ? (
+          <FilterSidePanel
+            data={filterData}
+            filters={filters}
+            count={availability ? matchingCount(availability) : null}
+            counting={availabilityQuery.isFetching}
+            disabled={!state.stay}
+            onChange={setFilters}
+          />
+        ) : null}
+        <div className="r3d-center">
+          <div className="r3d-banners">
+            {!online ? <StatusBanner tone="warn" urgent text={t('state.offline.text')} testId="banner-offline" /> : null}
+            {!can3d ? <StatusBanner tone="warn" text={t('state.noWebgl.text')} testId="banner-no-webgl" /> : null}
+            {sceneError && sceneError.code !== 'aborted' ? (
+              <StatusBanner
+                tone="warn"
+                urgent
+                text={t('state.sceneError.text')}
+                testId="banner-scene-error"
+                action={<Button variant="link" onClick={retry3d}>{t('state.sceneError.retry')}</Button>}
+              />
+            ) : null}
+            {slow && can3d ? <StatusBanner tone="info" text={t('state.slow.text')} testId="banner-slow" /> : null}
+            {state.invalidParams ? <StatusBanner tone="info" text={t('search.invalidParams')} testId="banner-invalid-params" /> : null}
+            {!state.stay && !state.invalidParams ? <StatusBanner tone="info" text={t('state.noDates.text')} testId="banner-no-dates" /> : null}
+            {availability?.stale && !searchError ? (
+              <StatusBanner
+                tone="warn"
+                text={t('state.stale.text', { dates: i18n.dateTime(availability.quotedAt, resort.timezone) })}
+                action={<Button variant="link" onClick={() => void availabilityQuery.refetch()}>{t('state.stale.retry')}</Button>}
+                testId="banner-stale"
+              />
+            ) : null}
+            {notRecorded ? (
+              <StatusBanner
+                tone="warn"
+                text={NOT_RECORDED[lang]}
+                action={filterCount ? <Button variant="link" onClick={() => setFilters(EMPTY_FILTERS)}>{t('filters.clear')}</Button> : undefined}
+                testId="banner-not-recorded"
+              />
+            ) : null}
+            {badRequest && !searchOpen ? (
+              <StatusBanner
+                tone="warn"
+                text={t('search.error.generic')}
+                action={<Button variant="link" onClick={() => setSearchOpen(true)}>{t('search.form.choose')}</Button>}
+                testId="banner-bad-search"
+              />
+            ) : null}
+          </div>
+          {desktop ? null : summary('compact')}
+          <ViewModeSwitch
+            value={view}
+            onChange={changeView}
+            threeDAvailable={can3d}
+            threeStatus={mount3d ? threeStatus : { phase: 'idle' }}
+            onCancel3d={() => update({ view: 'plan' })}
+            variant={desktop ? 'two' : 'three'}
+          />
+          <ActiveFilters resort={resort} filters={filters} onChange={setFilters} />
+          {body}
         </div>
-        <SearchSummary stay={state.stay} />
-        <ViewModeSwitch
-          value={view}
-          onChange={changeView}
-          threeDAvailable={can3d}
-          threeStatus={mount3d ? threeStatus : { phase: 'idle' }}
-          onCancel3d={() => update({ view: 'plan' })}
-          variant={desktop ? 'two' : 'three'}
-        />
-        {body}
       </main>
-      {state.stay && !engineError ? (
-        <SelectionActionBar selection={selection} loading={availabilityQuery.isFetching} onCta={() => changeView('list')} />
+      {state.stay && !searchError ? (
+        <SelectionActionBar
+          selection={selection}
+          loading={availabilityQuery.isFetching}
+          stale={!!availability?.stale}
+          filterCount={filterCount}
+          onFilters={() => setFiltersOpen(true)}
+          onCta={() => changeView('list')}
+        />
+      ) : null}
+      {searchOpen ? (
+        <StaySearchForm
+          stay={state.stay}
+          today={todayIso(resort.timezone)}
+          variant={desktop ? 'popover' : 'sheet'}
+          loading={submitted && availabilityQuery.isFetching}
+          problem={badRequest}
+          onSubmit={submitSearch}
+          onClose={closeSearch}
+        />
+      ) : null}
+      {filtersOpen && state.stay && !desktop ? (
+        <FilterSheet
+          data={filterData}
+          filters={filters}
+          stay={state.stay}
+          api={api}
+          slug={slug}
+          lang={lang}
+          onClose={() => setFiltersOpen(false)}
+          onApply={(next) => {
+            setFilters(next);
+            setFiltersOpen(false);
+          }}
+        />
       ) : null}
     </div>
   );

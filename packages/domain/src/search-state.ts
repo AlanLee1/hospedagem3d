@@ -1,4 +1,5 @@
 import type { LanguageTag, StaySearch } from '@resort3d/api-client';
+import { EMPTY_FILTERS, parseFilters, toStayFilters, writeFilters, type Filters } from './filters';
 
 /** URL is the source of truth for search, selection and view (contexto §3.7). */
 export const VIEW_MODES = ['plan', '3d', 'list'] as const;
@@ -21,13 +22,13 @@ export interface SearchState {
   readonly building: string | null;
   readonly floor: string | null;
   readonly place: string | null;
-  readonly category: string | null;
+  readonly filters: Filters;
   /** True when the URL carried stay params that were rejected (SearchSummary shows search.invalidParams). */
   readonly invalidParams: boolean;
 }
 
 export const EMPTY_SEARCH: SearchState = {
-  stay: null, room: null, view: null, lang: null, building: null, floor: null, place: null, category: null, invalidParams: false,
+  stay: null, room: null, view: null, lang: null, building: null, floor: null, place: null, filters: EMPTY_FILTERS, invalidParams: false,
 };
 
 export const LIMITS = { maxNights: 30, minAdults: 1, maxAdults: 10, maxChildren: 6, maxChildAge: 17 } as const;
@@ -35,7 +36,6 @@ const DEFAULT_ADULTS = 2;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const SLUG_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ROOM_NUMBER = /^[A-Z0-9]+-[0-9]+$/;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function parseIsoDate(value: string): number | null {
   if (!ISO_DATE.test(value)) return null;
@@ -101,7 +101,7 @@ export function parseSearchParams(params: URLSearchParams, today?: string): Sear
     building: match(params.get('building'), SLUG_ID),
     floor: match(params.get('floor'), SLUG_ID),
     place: match(params.get('place'), SLUG_ID),
-    category: match(params.get('category'), UUID),
+    filters: parseFilters(params),
   };
 }
 
@@ -114,7 +114,7 @@ export function toSearchParams(state: SearchState): URLSearchParams {
     p.set('adults', String(state.stay.adults));
     if (state.stay.childrenAges.length) p.set('childrenAges', state.stay.childrenAges.join(','));
   }
-  if (state.category) p.set('category', state.category);
+  writeFilters(state.filters, p);
   if (state.room) p.set('room', state.room);
   if (state.building) p.set('building', state.building);
   if (state.floor) p.set('floor', state.floor);
@@ -125,14 +125,40 @@ export function toSearchParams(state: SearchState): URLSearchParams {
 }
 
 /** Body of POST availability-search (C3), or null when there are no dates (E0). */
-export function toStaySearch(state: SearchState): StaySearch | null {
-  if (!state.stay) return null;
+export function toStaySearch(stay: Stay | null, filters: Filters = EMPTY_FILTERS): StaySearch | null {
+  if (!stay) return null;
+  const stayFilters = toStayFilters(filters);
   return {
-    checkIn: state.stay.checkIn,
-    checkOut: state.stay.checkOut,
-    occupancy: { adults: state.stay.adults, childrenAges: [...state.stay.childrenAges] },
-    ...(state.category ? { filters: { categoryIds: [state.category] } } : {}),
+    checkIn: stay.checkIn,
+    checkOut: stay.checkOut,
+    occupancy: { adults: stay.adults, childrenAges: [...stay.childrenAges] },
+    ...(stayFilters ? { filters: stayFilters } : {}),
   };
+}
+
+export type StayError = 'datesRequired' | 'checkOutBeforeCheckIn' | 'pastCheckIn' | 'maxNights' | 'childAge';
+export interface StayDraft {
+  readonly checkIn: string;
+  readonly checkOut: string;
+  readonly adults: number;
+  /** null = age not chosen yet (no preselected value). */
+  readonly childrenAges: readonly (number | null)[];
+}
+export type StayErrors = Partial<Record<'checkIn' | 'checkOut' | 'childrenAges', StayError>>;
+
+/** Form validation with the C3 limits. `today` is the resort's date. */
+export function validateStay(draft: StayDraft, today: string): StayErrors {
+  const errors: StayErrors = {};
+  if (parseIsoDate(draft.checkIn) === null) errors.checkIn = 'datesRequired';
+  else if (draft.checkIn < today) errors.checkIn = 'pastCheckIn';
+  if (parseIsoDate(draft.checkOut) === null) errors.checkOut = 'datesRequired';
+  else if (parseIsoDate(draft.checkIn) !== null) {
+    const nights = nightsBetween(draft.checkIn, draft.checkOut);
+    if (nights < 1) errors.checkOut = 'checkOutBeforeCheckIn';
+    else if (nights > LIMITS.maxNights) errors.checkOut = 'maxNights';
+  }
+  if (draft.childrenAges.includes(null)) errors.childrenAges = 'childAge';
+  return errors;
 }
 
 export function updateSearch(state: SearchState, patch: Partial<SearchState>): SearchState {
