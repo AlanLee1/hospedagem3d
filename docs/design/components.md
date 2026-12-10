@@ -1,8 +1,10 @@
 # C2 · Componentes das fatias S1, S2 e S3
 
+> Changelog v1.2.2 (patch): S3 · layout do painel do quarto: de 1024 a 1439 px a página reserva 360 px para o painel (não sobrepõe o conteúdo); abaixo de 1280 px o FilterPanel fica oculto com o card aberto (chips de ActiveFilters seguem); Esc fecha o card e devolve o foco a quem o abriu; sem datas, o toque no quarto (planta ou 3D) abre o card.
+>
 > Changelog v1.2.1 (patch): na URL, `room` é o número do quarto (ex.: A-101) e `compare` usa `roomId` (S3-QA-D07); o texto de `room={roomId}` foi corrigido.
 >
-> v1.2.1 (S3: card do quarto, tour, comparação, lista equivalente, resumo; S2: busca e filtros; acréscimos compatíveis sobre a v1.0.0 congelada na F2) · formato do prompt 02. Tokens = nomes do C1 (`contracts/design-tokens/base.tokens.json`). Chaves i18n = `i18n-s1.md`.
+> v1.2.2 (S3: card do quarto, tour, comparação, lista equivalente, resumo; S2: busca e filtros; acréscimos compatíveis sobre a v1.0.0 congelada na F2) · formato do prompt 02. Tokens = nomes do C1 (`contracts/design-tokens/base.tokens.json`). Chaves i18n = `i18n-s1.md`.
 > Breakpoints: `sm` < 768, `md` 768–1023, `lg` ≥ 1024, `xl` ≥ 1440. Alvo de toque mínimo `size.touch-min` (44 px) em tudo que é clicável.
 > Estados comuns a todo controle (não repetidos abaixo, salvo exceção): **hover** = fundo um passo mais escuro ou sublinhado (só com ponteiro fino); **focus** = `shadow.focus` (`shadow.focus-on-dark` sobre `color.surface.scene` ou `brand.primary`), só com `:focus-visible`; **pressed** = mesmo visual do hover + `motion.fast`; **disabled** = `aria-disabled="true"`, texto `color.text.secondary`, sem opacidade abaixo de 4,5:1 e com motivo explicado (tooltip/descrição); **loading** = spinner 20 px no lugar do ícone, rótulo mantido, `aria-busy="true"`; **error** = descrito por componente.
 > Com `prefers-reduced-motion`, toda transição usa `motion.reduced` / `motion.reduced-fade`.
@@ -234,7 +236,7 @@
 - Objetivo: acender e esmaecer quartos, mostrando quantos atendem.
 - Anatomia (ordem, família primeiro): Preço por noite (dois campos numéricos) · Perto de (chips de POI do C3, com `filters.nearHint` usando `nearThresholdMinutes`; parque aquático, kids club e piscina primeiro) · Necessidades (acessível, pet) · Andar · Vista · Regime · Categoria. Rodapé: contagem + "Limpar filtros".
 - Opções vindas dos dados: categorias, POIs e vistas do `PublicResort`; andares do manifesto; regimes = união de `categories[].boardTypes` (grupo oculto se `bookingEngine.boardTypesSupported` for falso). Grupo com menos de 2 opções some (exceto "Perto de" e Necessidades).
-- Variantes: `sheet` (sm/md): rascunho local; o botão `cta` `filters.apply` mostra a contagem do rascunho e só ele grava na URL; fechar descarta; "Limpar" limpa o rascunho. `side` (lg+): coluna esquerda de 320 px, aplica na hora (preço ao sair do campo ou Enter), contagem `filters.count` no topo, sem botão aplicar.
+- Variantes: `sheet` (sm/md): rascunho local; o botão `cta` `filters.apply` mostra a contagem do rascunho e só ele grava na URL; fechar descarta; "Limpar" limpa o rascunho. `side` (lg+): coluna esquerda de 320 px, aplica na hora (preço ao sair do campo ou Enter), contagem `filters.count` no topo, sem botão aplicar. Abaixo de 1280 px, o `side` fica oculto enquanto o RoomCard estiver aberto; ao fechar o card, volta.
 - Contagem ao vivo: nova busca C3 300 ms após a última mudança, cancelando a anterior; enquanto carrega mantém o número antigo com `filters.counting` para leitor de tela e spinner; falha: some o número, o botão vira `filters.title` e continua aplicando.
 - Estados: default, chip hover/focus/selecionado (como PlaceChips, `aria-pressed`, com ✓ além da cor), zero resultados (`filters.apply` com 0 fica `aria-disabled` + `filters.zeroHint`), erro `filters.priceInverted`, sem datas `filters.needDates`.
 - Tokens: `color.surface.raised`, `color.action.primary`, `color.action.cta`, `color.border.control`, `color.border.subtle`, `radius.pill`, `radius.lg`, `shadow.sheet`, `typography.title-2`, `typography.label`, `size.touch-min`, `space.2`, `space.4`.
@@ -244,7 +246,7 @@
 
 ## ActiveFilters
 - Objetivo: ver e tirar filtros sem abrir o painel (inclusive os que vieram de link).
-- Anatomia: chips com × (um por valor) + "Limpar filtros"; acima da planta/lista (sm/md, rolagem horizontal) e no topo da área central (lg+). Oculto sem filtros.
+- Anatomia: chips com × (um por valor) + "Limpar filtros"; acima da planta/lista (sm/md, rolagem horizontal) e no topo da área central (lg+). Oculto sem filtros. Com o RoomCard aberto abaixo de 1280 px, os chips continuam visíveis enquanto o FilterPanel `side` está oculto.
 - Estados: default, hover, focus, pressed. Tokens: os de PlaceChips.
 - Acessibilidade: botões com `filters.removeA11y`; ao remover, o foco vai ao próximo chip (ou ao botão Filtros).
 - Conteúdo: `filters.*`, `viewType.*`, `boardType.*`; categoria e POI vêm do C3.
@@ -274,10 +276,10 @@
 ## RoomCard
 - Objetivo: tudo para decidir sobre um quarto.
 - Anatomia, na ordem: cabeçalho (`roomCard.title`, categoria, "×") · foto principal com miniaturas e botão "Ver o tour" · preço por noite (`typography.price`) + total da estadia + `roomCard.nights` · seletor de regime (rádios, um por `offers[]`; com um só, texto) · fatos (capacidade, m², vista, andar, acessível, pet) · "Distâncias a pé" (todos os POIs de `walkingMinutes`, do mais perto ao mais longe, `plan.walkTo`) · descrição da categoria · ações: `cta` `roomCard.book` (abre BookingSummary), "Comparar", "Ver na planta".
-- Variantes: `sheet` (sm/md: folha quase de altura total, preço e `cta` fixos no rodapé); `panel` (lg+: coluna direita de 360 px; em lg sobrepõe a área central, em xl fica ao lado).
-- Estados: loading (Skeleton na forma do card; o preço já conhecido da busca aparece na hora); erro de detalhe (`roomCard.error` + `state.engineError.retry`); 404 (`roomCard.notFound`, remove `room` da URL); sem datas (`state.noDates.*` no lugar do preço, `cta` oculto); esgotado (`roomCard.soldOut`, sem `cta`, ação "Próximo quarto disponível"); fora dos filtros (chip `legend.dimmed`, continua reservável); `stale` (`state.offline.priceMayChange` junto ao preço).
+- Variantes: `sheet` (sm/md: folha quase de altura total, preço e `cta` fixos no rodapé); `panel` (lg+: coluna direita de 360 px; de 1024 a 1439 px a página reserva esses 360 px, sem sobrepor o conteúdo; em xl (≥ 1440) fica ao lado).
+- Estados: loading (Skeleton na forma do card; o preço já conhecido da busca aparece na hora); erro de detalhe (`roomCard.error` + `state.engineError.retry`); 404 (`roomCard.notFound`, remove `room` da URL); sem datas (`state.noDates.*` no lugar do preço, `cta` oculto; o toque no quarto na planta ou no 3D ainda abre o card); esgotado (`roomCard.soldOut`, sem `cta`, ação "Próximo quarto disponível"); fora dos filtros (chip `legend.dimmed`, continua reservável); `stale` (`state.offline.priceMayChange` junto ao preço).
 - Tokens: `color.surface.raised`, `color.border.subtle`, `color.action.cta`, `radius.lg`, `shadow.sheet`, `typography.title-2`, `typography.price`, `typography.small`, `color.text.secondary`, `space.2`, `space.4`.
-- Acessibilidade: `sheet` é dialog (foco preso, Esc fecha, foco volta ao marcador ou item de origem); `panel` é `<aside aria-label={roomCard.title}>` com foco no `<h2>`; fatos em `<dl>`; preço lido como "por noite" e "no total".
+- Acessibilidade: `sheet` é dialog (foco preso, Esc fecha, foco volta ao marcador ou item de origem); `panel` é `<aside aria-label={roomCard.title}>` com foco no `<h2>`; Esc fecha o card e devolve o foco a quem o abriu (marcador, item da lista ou botão); fatos em `<dl>`; preço lido como "por noite" e "no total".
 - Conteúdo: `roomCard.*`, `room.*`, `viewType.*`, `boardType.*`.
 - Interação com o 3D: abrir → `selected` + `focus({ kind: 'room', id }, { animate })`; fechar → remove a seleção, sem mover a câmera.
 
