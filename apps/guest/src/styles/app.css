@@ -1,4 +1,9 @@
 /* Layout of the guest page (C2 S1). Colours, type and spacing only from C1 custom properties. */
+/* Keyboard focus is never scrolled behind a stuck bar (S3-QA-D11): app/scrollClearance.ts sets the heights. */
+html { --r3d-clear-top: 0px; --r3d-clear-bottom: 0px; scroll-padding-block: calc(var(--r3d-clear-top) + var(--space-2)) calc(var(--r3d-clear-bottom) + var(--space-2)); }
+/* The sticky bars lie inside that padding: without this, focusing inside one of them scrolls the page. */
+.r3d-header :focus { scroll-margin-top: calc(-1 * (var(--r3d-clear-top) + var(--space-2))); }
+.r3d-tray :focus { scroll-margin-bottom: calc(-1 * (var(--r3d-clear-bottom) + var(--space-2))); }
 .r3d-page { min-height: 100dvh; display: flex; flex-direction: column; }
 .r3d-page--plain { padding: var(--space-4); }
 .r3d-main { flex: 1; display: grid; gap: var(--space-3); padding: var(--space-3) var(--space-4) calc(var(--space-16) + var(--space-8) + env(safe-area-inset-bottom)); max-width: 1440px; width: 100%; margin: 0 auto; align-content: start; }

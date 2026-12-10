@@ -205,10 +205,7 @@ test.describe('S3 · comparar', () => {
     await fourth.click({ force: true });
     expect(page.url()).toBe(full);
     await expect(page.getByRole('button', { name: 'Tirar da comparação · C-303' })).toHaveAttribute('aria-pressed', 'true');
-    // S3-QA-D11: conforme a rolagem e a fonte (Linux no CI), a bandeja fixa cobre parte de um botão de linha
-    // e o axe acusa alvo < 24 px. O tamanho real é conferido na linha seguinte (smallTargets, 44 px) e a
-    // cobertura pelo teste do D11; voltar a exigir `target-size` aqui quando o defeito for corrigido.
-    expect((await seriousAxeViolations(page)).filter((v) => v.id !== 'target-size'), 'lista com quartos e bandeja').toEqual([]);
+    expect(await seriousAxeViolations(page), 'lista com quartos e bandeja').toEqual([]);
     expect(await smallTargets(page, '[data-testid="compare-tray"], .r3d-room-rows')).toEqual([]);
     await expectNoHorizontalScroll(page);
 
@@ -445,7 +442,6 @@ test.describe('S3 · regressão do ciclo 1', () => {
 /** Defeitos abertos (docs/qa/S3.md). Remover o `test.fail` junto com a correção. */
 test.describe('S3 · defeitos abertos', () => {
   test('lista por teclado: o controle focado não fica escondido atrás das barras fixas', async ({ page }) => {
-    test.fail(true, 'S3-QA-D11: cabeçalho, barra de ação e bandeja cobrem o foco (WCAG 2.4.11)');
     await page.goto(url({ view: 'list', compare: ids('C-303', 'A-403', 'A-408') }));
     const category = await showRooms(page, 'standard-jardim');
     await expect(page.getByTestId('compare-tray')).toContainText('3 de 3 quartos');
@@ -456,7 +452,6 @@ test.describe('S3 · defeitos abertos', () => {
 
   test('celular sem datas: fechar o card devolve o foco ao quarto da planta', async ({ page }) => {
     test.skip(isLg(page), 'no desktop o card é painel');
-    test.fail(true, 'S3-QA-D12: a planta é redesenhada ao abrir e o foco vai para o body');
     await page.goto(`/${SLUG}?view=plan&floor=a-f1`);
     await expectPlanInteractive(page);
     const tile = page.getByTestId('room-A-103');

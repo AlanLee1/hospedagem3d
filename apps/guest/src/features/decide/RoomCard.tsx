@@ -47,9 +47,10 @@ export function RoomCard(props: RoomCardProps) {
   const [shot, setShot] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const [opener] = useState(() => document.activeElement as HTMLElement | null);
-  // The panel is not a dialog: closing it sends the focus back to where it came from, else to the room
-  // marker on screen (S3-QA-D09). The sheet's Dialog already does this.
-  const closePanel = () => {
+  // Closing sends the focus back to where it came from, else to the room marker on screen (S3-QA-D09). The
+  // sheet's Dialog restores its opener too, but the plan is redrawn under it and that marker may be gone
+  // (S3-QA-D12).
+  const close = () => {
     props.onClose();
     setTimeout(() => {
       const markers = document.querySelectorAll<HTMLElement>(`[data-room-id="${room.roomId}"], [data-testid="scene-room-${room.number}"]`);
@@ -199,7 +200,7 @@ export function RoomCard(props: RoomCardProps) {
           title={title}
           closeLabel={t('roomCard.close')}
           variant="sheet"
-          onClose={props.onClose}
+          onClose={close}
           testId="room-card"
           footer={
             price || cta ? (
@@ -216,7 +217,7 @@ export function RoomCard(props: RoomCardProps) {
         <aside className="r3d-room-panel" aria-label={title} data-testid="room-card">
           <div className="r3d-room-panel__head">
             <h2 ref={heading} tabIndex={-1} className="r3d-title-2">{title}</h2>
-            <button type="button" className="r3d-btn r3d-btn--icon" aria-label={t('roomCard.close')} onClick={closePanel}>
+            <button type="button" className="r3d-btn r3d-btn--icon" aria-label={t('roomCard.close')} onClick={close}>
               <span aria-hidden="true">×</span>
             </button>
           </div>

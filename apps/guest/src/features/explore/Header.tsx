@@ -5,6 +5,7 @@ import { Button } from '@resort3d/ui';
 import { useAnnounce } from '../../app/announcer';
 import { useI18n } from '../../app/i18n';
 import { track } from '../../app/analytics';
+import { clearTop } from '../../app/scrollClearance';
 import { config } from '../../config';
 
 const LANG_KEYS = { 'pt-BR': 'language.ptBR', es: 'language.es', en: 'language.en' } as const;
@@ -24,7 +25,7 @@ export function AppHeader(props: {
   const { t } = useI18n();
   const [logoFailed, setLogoFailed] = useState(false);
   return (
-    <header className="r3d-header">
+    <header ref={clearTop} className="r3d-header">
       {/* The resort name is the page's h1 (F1-FE-D04): logo alt or text fallback. */}
       <h1 className="r3d-header__title">
         <a

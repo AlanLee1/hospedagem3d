@@ -38,6 +38,7 @@ import { track } from '../../app/analytics';
 import { useAnnounce } from '../../app/announcer';
 import { I18nProvider, useI18n } from '../../app/i18n';
 import { todayIso, useLocationState } from '../../app/location';
+import { clearBottom } from '../../app/scrollClearance';
 import { config } from '../../config';
 import { SelectionActionBar } from '../explore/ActionBar';
 import { CategoryList } from '../explore/CategoryList';
@@ -588,7 +589,10 @@ function ResortContent(props: {
   const sidePanel = desktop && !fullState;
   const cardRoom = selectedRoom && !fullState && (desktop || cardOpen) ? selectedRoom : null;
   const comparedRooms = compared.map((id) => roomById(manifest, id)!);
-  const tray = comparedRooms.length ? <CompareTray rooms={comparedRooms} onRemove={toggleCompare} onOpen={() => setCompareOpen(true)} /> : null;
+  // Below lg the tray sits inside `.r3d-bottom`, which is the stuck bar there.
+  const tray = comparedRooms.length ? (
+    <CompareTray ref={desktop ? clearBottom : undefined} rooms={comparedRooms} onRemove={toggleCompare} onOpen={() => setCompareOpen(true)} />
+  ) : null;
   const actionBar = state.stay && !searchError ? (
     <SelectionActionBar
       selection={selection}
@@ -707,7 +711,7 @@ function ResortContent(props: {
       {desktop ? (
         actionBar
       ) : tray || actionBar ? (
-        <div className="r3d-bottom">
+        <div ref={clearBottom} className="r3d-bottom">
           {tray}
           {actionBar}
         </div>

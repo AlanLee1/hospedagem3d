@@ -1,10 +1,16 @@
-import { useRef } from 'react';
+import { useRef, type Ref } from 'react';
 import type { SceneManifestRoom } from '@resort3d/api-client';
 import { Button } from '@resort3d/ui';
 import { useI18n } from '../../app/i18n';
 
 /** C2 CompareTray: up to three rooms waiting to be compared; hidden when empty. */
-export function CompareTray(props: { rooms: readonly SceneManifestRoom[]; onRemove: (roomId: string) => void; onOpen: () => void }) {
+export function CompareTray(props: {
+  rooms: readonly SceneManifestRoom[];
+  onRemove: (roomId: string) => void;
+  onOpen: () => void;
+  /** lg+: the tray is the bar stuck to the bottom. */
+  ref?: Ref<HTMLDivElement>;
+}) {
   const { t } = useI18n();
   const list = useRef<HTMLUListElement>(null);
   const one = props.rooms.length < 2;
@@ -17,7 +23,7 @@ export function CompareTray(props: { rooms: readonly SceneManifestRoom[]; onRemo
     });
   };
   return (
-    <div className="r3d-tray" role="region" aria-label={t('compare.title')} data-testid="compare-tray">
+    <div ref={props.ref} className="r3d-tray" role="region" aria-label={t('compare.title')} data-testid="compare-tray">
       <ul ref={list}>
         {props.rooms.map((room, i) => (
           <li key={room.roomId}>
