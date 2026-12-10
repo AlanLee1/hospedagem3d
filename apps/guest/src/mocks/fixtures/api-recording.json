@@ -3647,7 +3647,15 @@
    "status": 404,
    "detail": "Resort \"nao-existe\" não encontrado.",
    "instance": "/v1/resorts/nao-existe",
-   "traceId": "93bb9e0b023b4d20bcae19669163addd"
+   "traceId": "5e0345c352f94270bce98231b8f62902"
+  },
+  "roomNotFound": {
+   "type": "urn:resort3d:problem:not-found",
+   "title": "Recurso não encontrado",
+   "status": 404,
+   "detail": "Quarto \"00000000-0000-4000-8000-00000000ffff\" não encontrado.",
+   "instance": "/v1/resorts/resort-demo/rooms/00000000-0000-4000-8000-00000000ffff",
+   "traceId": "c2f02e8d120c47c3bdbfb0e62dd89e30"
   },
   "engineDown": {
    "status": 503,
@@ -3657,7 +3665,7 @@
     "title": "Motor de reservas indisponível",
     "detail": "Não foi possível consultar preços agora. Tente novamente em instantes.",
     "instance": "/v1/resorts/resort-demo/availability-search",
-    "traceId": "25ef3326ab904cc0915f7a290540482a"
+    "traceId": "ea06260b7fb84199a157594368823562"
    }
   },
   "engineTimeout": {
@@ -3668,7 +3676,7 @@
     "title": "Motor de reservas sem resposta",
     "detail": "O motor de reservas demorou demais. Tente novamente em instantes.",
     "instance": "/v1/resorts/resort-demo/availability-search",
-    "traceId": "38720cfee1f143d9b9e143682cac6143"
+    "traceId": "88b5feb7115d49af8b0a5d28eb728ff0"
    }
   },
   "engineInvalid": {
@@ -3679,7 +3687,7 @@
     "title": "Resposta inválida do motor de reservas",
     "detail": "Não foi possível confirmar preços agora. Tente novamente em instantes.",
     "instance": "/v1/resorts/resort-demo/availability-search",
-    "traceId": "985d73344e6f4a2d836773a1dc9bbcf3"
+    "traceId": "95db092f6fcc4727ad198a37cc36dc99"
    }
   }
  }

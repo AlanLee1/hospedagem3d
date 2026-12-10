@@ -19,6 +19,7 @@ describe('database down', () => {
     ['get', '/v1/resorts/resort-demo/scene-manifest'],
     ['post', '/v1/resorts/resort-demo/availability-search'],
     ['get', '/assets/resort-demo/plans/a-f1.svg'],
+    ['get', '/v1/resorts/resort-demo/rooms/603e98d1-6472-54ab-bf19-793bf62ea409'],
   ] as const)('%s %s answers 503 Problem Details without internals', async (method, path) => {
     const res = await request(api.server)[method](path).set('Accept-Language', 'en').send(method === 'post' ? search : undefined);
     expect(res.status).toBe(503);

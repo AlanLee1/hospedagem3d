@@ -76,9 +76,11 @@ async function record(slug, s, scenario) {
 }
 
 const recordedFrom = 'apps/api (seed + FakeBookingEngine), in-process';
-// Two files: the mock loads the searches lazily (src/mocks/handlers.ts), keeping them out of the first chunk.
+// Separate files: the mock loads searches and rooms lazily (src/mocks/handlers.ts), keeping them out of the first chunk.
 const fixture = { recordedFrom, resorts: {}, manifests: {}, problems: {} };
 const searches = [];
+// Room details carry no localized text: one recording per room.
+const rooms = {};
 for (const slug of SLUGS) {
   fixture.resorts[slug] = {};
   for (const lang of LANGS) {
@@ -88,6 +90,12 @@ for (const slug of SLUGS) {
   }
   const m = await call(`/v1/resorts/${slug}/scene-manifest`);
   fixture.manifests[slug] = m.body;
+  rooms[slug] = {};
+  for (const room of m.body.rooms) {
+    const r = await call(`/v1/resorts/${slug}/rooms/${room.roomId}`);
+    if (r.status !== 200) throw new Error(`GET room ${slug} ${room.number}: ${r.status}`);
+    rooms[slug][room.roomId] = r.body;
+  }
   for (const s of SEARCHES) {
     for (const scenario of ['ok', 'sold-out']) await record(slug, s, scenario);
   }
@@ -108,6 +116,7 @@ for (const s of SEARCHES.slice(0, 2)) {
 }
 const nf = await call('/v1/resorts/nao-existe');
 fixture.problems.notFound = nf.body;
+fixture.problems.roomNotFound = (await call('/v1/resorts/resort-demo/rooms/00000000-0000-4000-8000-00000000ffff')).body;
 for (const [name, scenario, status] of [['engineDown', 'down', 503], ['engineTimeout', 'slow', 504], ['engineInvalid', 'invalid', 502]]) {
   const r = await search('resort-demo', SEARCHES[0].body, scenario);
   if (r.status !== status) throw new Error(`${name}: ${r.status}`);
@@ -118,4 +127,5 @@ await app.close();
 const write = (name, data) => writeFileSync(resolve(out, name), `${JSON.stringify(data, null, 1)}\n`);
 write('api-recording.json', fixture);
 write('api-recording.searches.json', { recordedFrom, searches });
+write('api-recording.rooms.json', { recordedFrom, rooms });
 console.log(`gravado: ${SLUGS.length} resorts × ${LANGS.length} idiomas, ${searches.length} buscas, problemas: ${Object.keys(fixture.problems).join(', ')}`);

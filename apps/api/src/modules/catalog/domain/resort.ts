@@ -111,6 +111,10 @@ export class Resort {
   get categories(): readonly RoomCategory[] { return this.p.categories; }
   get rooms(): readonly Room[] { return this.p.rooms; }
 
+  buildingOfFloor(floorId: string): Building | undefined {
+    return this.p.buildings.find((b) => b.floors.some((f) => f.id === floorId));
+  }
+
   floorLevel(floorId: string): number | undefined {
     for (const b of this.p.buildings) {
       const floor = b.floors.find((f) => f.id === floorId);

@@ -55,6 +55,23 @@ export interface SceneManifestDto {
   rooms: Array<{ roomId: string; number: string; categoryId: string; floorId: string; nodeName: string; plan2dShapeId: string; walkingMinutes: Record<string, number> }>;
 }
 
+/** C3 RoomDetail. */
+export interface RoomDetailDto {
+  roomId: string;
+  number: string;
+  categoryId: string;
+  buildingId: string;
+  floorLevel: number;
+  view: ViewType;
+  areaM2: number;
+  accessible: boolean;
+  petFriendly: boolean;
+  photos: Array<{ url: string; alt: string }>;
+  tourUrl: string | null;
+  walkingMinutes: Record<string, number>;
+  tour: { status: 'placeholder' | 'available'; assets: Array<{ ref: string; alt: string }> };
+}
+
 /** Read model consumed (through a bridge) by `availability`. */
 export interface ResortInventoryDto {
   tenantId: string;

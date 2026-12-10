@@ -1,0 +1,4161 @@
+{
+ "recordedFrom": "apps/api (seed + FakeBookingEngine), in-process",
+ "rooms": {
+  "resort-demo": {
+   "603e98d1-6472-54ab-bf19-793bf62ea409": {
+    "roomId": "603e98d1-6472-54ab-bf19-793bf62ea409",
+    "number": "A-101",
+    "categoryId": "af549fd7-ab80-5d0c-b4f9-63f66e33a1df",
+    "buildingId": "a",
+    "floorLevel": 0,
+    "view": "garden",
+    "areaM2": 30,
+    "accessible": true,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 2,
+     "water-park": 5,
+     "thermal-baths": 1,
+     "kids-club": 6,
+     "restaurant-main": 4,
+     "spa": 2,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "b55b5b66-b4a6-5931-84fe-c80ab56d27f7": {
+    "roomId": "b55b5b66-b4a6-5931-84fe-c80ab56d27f7",
+    "number": "A-102",
+    "categoryId": "af549fd7-ab80-5d0c-b4f9-63f66e33a1df",
+    "buildingId": "a",
+    "floorLevel": 0,
+    "view": "garden",
+    "areaM2": 30,
+    "accessible": true,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 2,
+     "water-park": 5,
+     "thermal-baths": 1,
+     "kids-club": 6,
+     "restaurant-main": 3,
+     "spa": 2,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "15de9aaf-a2eb-5acc-92dc-f9eb538ca439": {
+    "roomId": "15de9aaf-a2eb-5acc-92dc-f9eb538ca439",
+    "number": "A-103",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "a",
+    "floorLevel": 0,
+    "view": "garden",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 2,
+     "water-park": 5,
+     "thermal-baths": 2,
+     "kids-club": 6,
+     "restaurant-main": 3,
+     "spa": 2,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "2a084705-7a6d-519e-84e5-7b3655d29e9f": {
+    "roomId": "2a084705-7a6d-519e-84e5-7b3655d29e9f",
+    "number": "A-104",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "a",
+    "floorLevel": 0,
+    "view": "garden",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 2,
+     "water-park": 5,
+     "thermal-baths": 2,
+     "kids-club": 6,
+     "restaurant-main": 3,
+     "spa": 2,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "fe70d8af-b876-58bc-bf40-b5137bbf2cd9": {
+    "roomId": "fe70d8af-b876-58bc-bf40-b5137bbf2cd9",
+    "number": "A-105",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "a",
+    "floorLevel": 0,
+    "view": "garden",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 2,
+     "water-park": 5,
+     "thermal-baths": 2,
+     "kids-club": 6,
+     "restaurant-main": 3,
+     "spa": 2,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "152f0688-5238-5c00-91cb-af0f5aa36896": {
+    "roomId": "152f0688-5238-5c00-91cb-af0f5aa36896",
+    "number": "A-106",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "a",
+    "floorLevel": 0,
+    "view": "garden",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 2,
+     "water-park": 5,
+     "thermal-baths": 2,
+     "kids-club": 5,
+     "restaurant-main": 3,
+     "spa": 2,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "4eea3fe0-d48a-5863-b204-d44440bcf74c": {
+    "roomId": "4eea3fe0-d48a-5863-b204-d44440bcf74c",
+    "number": "A-107",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "a",
+    "floorLevel": 0,
+    "view": "garden",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 2,
+     "water-park": 4,
+     "thermal-baths": 2,
+     "kids-club": 5,
+     "restaurant-main": 3,
+     "spa": 2,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "8a40b538-64c3-5444-986d-af91ae2fb467": {
+    "roomId": "8a40b538-64c3-5444-986d-af91ae2fb467",
+    "number": "A-108",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "a",
+    "floorLevel": 0,
+    "view": "garden",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 3,
+     "main-pool": 2,
+     "water-park": 4,
+     "thermal-baths": 2,
+     "kids-club": 5,
+     "restaurant-main": 3,
+     "spa": 2,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "28986a8f-b4be-5030-a00d-ac244c0cd77d": {
+    "roomId": "28986a8f-b4be-5030-a00d-ac244c0cd77d",
+    "number": "A-109",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "a",
+    "floorLevel": 0,
+    "view": "garden",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 3,
+     "main-pool": 2,
+     "water-park": 4,
+     "thermal-baths": 2,
+     "kids-club": 5,
+     "restaurant-main": 3,
+     "spa": 2,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "7d8434c5-bbe6-5068-8598-a39d70e725dc": {
+    "roomId": "7d8434c5-bbe6-5068-8598-a39d70e725dc",
+    "number": "A-110",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "a",
+    "floorLevel": 0,
+    "view": "garden",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 3,
+     "main-pool": 1,
+     "water-park": 4,
+     "thermal-baths": 2,
+     "kids-club": 5,
+     "restaurant-main": 2,
+     "spa": 2,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "24c79e64-b44d-538c-80ba-c08423b0d631": {
+    "roomId": "24c79e64-b44d-538c-80ba-c08423b0d631",
+    "number": "A-201",
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "buildingId": "a",
+    "floorLevel": 1,
+    "view": "lake",
+    "areaM2": 38,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 5,
+     "main-pool": 3,
+     "water-park": 6,
+     "thermal-baths": 2,
+     "kids-club": 7,
+     "restaurant-main": 4,
+     "spa": 2,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "11171215-6946-5d50-8d14-26c831c82919": {
+    "roomId": "11171215-6946-5d50-8d14-26c831c82919",
+    "number": "A-202",
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "buildingId": "a",
+    "floorLevel": 1,
+    "view": "lake",
+    "areaM2": 38,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 5,
+     "main-pool": 3,
+     "water-park": 6,
+     "thermal-baths": 2,
+     "kids-club": 7,
+     "restaurant-main": 4,
+     "spa": 2,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "178f10b6-7825-5110-acba-a62295e50dd3": {
+    "roomId": "178f10b6-7825-5110-acba-a62295e50dd3",
+    "number": "A-203",
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "buildingId": "a",
+    "floorLevel": 1,
+    "view": "lake",
+    "areaM2": 38,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 3,
+     "water-park": 6,
+     "thermal-baths": 2,
+     "kids-club": 6,
+     "restaurant-main": 4,
+     "spa": 2,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "cdad26bd-a9a6-5e2d-9b0b-acc669881824": {
+    "roomId": "cdad26bd-a9a6-5e2d-9b0b-acc669881824",
+    "number": "A-204",
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "buildingId": "a",
+    "floorLevel": 1,
+    "view": "lake",
+    "areaM2": 38,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 3,
+     "water-park": 5,
+     "thermal-baths": 2,
+     "kids-club": 6,
+     "restaurant-main": 4,
+     "spa": 2,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "bb0b8988-a0ef-51f1-af8c-b0226bdbdea7": {
+    "roomId": "bb0b8988-a0ef-51f1-af8c-b0226bdbdea7",
+    "number": "A-205",
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "buildingId": "a",
+    "floorLevel": 1,
+    "view": "lake",
+    "areaM2": 38,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 2,
+     "water-park": 5,
+     "thermal-baths": 2,
+     "kids-club": 6,
+     "restaurant-main": 4,
+     "spa": 2,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "5b1d323a-7ea6-58c2-aebf-0e7a28d063a1": {
+    "roomId": "5b1d323a-7ea6-58c2-aebf-0e7a28d063a1",
+    "number": "A-206",
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "buildingId": "a",
+    "floorLevel": 1,
+    "view": "lake",
+    "areaM2": 38,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 2,
+     "water-park": 5,
+     "thermal-baths": 2,
+     "kids-club": 6,
+     "restaurant-main": 3,
+     "spa": 2,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "bd9e9ff5-adaa-5afd-a673-dcd86cb4664e": {
+    "roomId": "bd9e9ff5-adaa-5afd-a673-dcd86cb4664e",
+    "number": "A-207",
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "buildingId": "a",
+    "floorLevel": 1,
+    "view": "lake",
+    "areaM2": 38,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 2,
+     "water-park": 5,
+     "thermal-baths": 3,
+     "kids-club": 6,
+     "restaurant-main": 3,
+     "spa": 3,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "dcfee494-ca28-5250-973d-977845f016b8": {
+    "roomId": "dcfee494-ca28-5250-973d-977845f016b8",
+    "number": "A-208",
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "buildingId": "a",
+    "floorLevel": 1,
+    "view": "lake",
+    "areaM2": 38,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 2,
+     "water-park": 5,
+     "thermal-baths": 3,
+     "kids-club": 6,
+     "restaurant-main": 3,
+     "spa": 3,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "91e82d41-76bd-57ad-bd98-7053587ac706": {
+    "roomId": "91e82d41-76bd-57ad-bd98-7053587ac706",
+    "number": "A-209",
+    "categoryId": "89cf40da-0087-5f85-b0a7-daa9459a8f22",
+    "buildingId": "a",
+    "floorLevel": 1,
+    "view": "lake",
+    "areaM2": 52,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 2,
+     "water-park": 5,
+     "thermal-baths": 3,
+     "kids-club": 5,
+     "restaurant-main": 3,
+     "spa": 3,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "010b5341-827e-55d4-8291-fdf864ec5fdd": {
+    "roomId": "010b5341-827e-55d4-8291-fdf864ec5fdd",
+    "number": "A-210",
+    "categoryId": "89cf40da-0087-5f85-b0a7-daa9459a8f22",
+    "buildingId": "a",
+    "floorLevel": 1,
+    "view": "lake",
+    "areaM2": 52,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 2,
+     "water-park": 5,
+     "thermal-baths": 3,
+     "kids-club": 5,
+     "restaurant-main": 3,
+     "spa": 3,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "efa6acbd-c8be-5d91-ad11-e143af1b6d2c": {
+    "roomId": "efa6acbd-c8be-5d91-ad11-e143af1b6d2c",
+    "number": "A-301",
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "buildingId": "a",
+    "floorLevel": 2,
+    "view": "lake",
+    "areaM2": 38,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 5,
+     "main-pool": 3,
+     "water-park": 6,
+     "thermal-baths": 2,
+     "kids-club": 7,
+     "restaurant-main": 5,
+     "spa": 3,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "21ed5288-5445-572d-a71e-059f97620e30": {
+    "roomId": "21ed5288-5445-572d-a71e-059f97620e30",
+    "number": "A-302",
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "buildingId": "a",
+    "floorLevel": 2,
+    "view": "lake",
+    "areaM2": 38,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 5,
+     "main-pool": 3,
+     "water-park": 6,
+     "thermal-baths": 2,
+     "kids-club": 7,
+     "restaurant-main": 4,
+     "spa": 3,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "bfd08b0f-a340-5517-b36f-09f0622328cf": {
+    "roomId": "bfd08b0f-a340-5517-b36f-09f0622328cf",
+    "number": "A-303",
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "buildingId": "a",
+    "floorLevel": 2,
+    "view": "lake",
+    "areaM2": 38,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 5,
+     "main-pool": 3,
+     "water-park": 6,
+     "thermal-baths": 3,
+     "kids-club": 7,
+     "restaurant-main": 4,
+     "spa": 3,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "2b5894c6-aa74-5410-b6e8-7cdfffd8ab44": {
+    "roomId": "2b5894c6-aa74-5410-b6e8-7cdfffd8ab44",
+    "number": "A-304",
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "buildingId": "a",
+    "floorLevel": 2,
+    "view": "lake",
+    "areaM2": 38,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 5,
+     "main-pool": 3,
+     "water-park": 6,
+     "thermal-baths": 3,
+     "kids-club": 7,
+     "restaurant-main": 4,
+     "spa": 3,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "144bf259-9f79-59d5-b5bf-9ea58e469fd3": {
+    "roomId": "144bf259-9f79-59d5-b5bf-9ea58e469fd3",
+    "number": "A-305",
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "buildingId": "a",
+    "floorLevel": 2,
+    "view": "lake",
+    "areaM2": 38,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 5,
+     "main-pool": 3,
+     "water-park": 6,
+     "thermal-baths": 3,
+     "kids-club": 7,
+     "restaurant-main": 4,
+     "spa": 3,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "b4e2c010-86f5-5599-bfed-89ce242a6567": {
+    "roomId": "b4e2c010-86f5-5599-bfed-89ce242a6567",
+    "number": "A-306",
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "buildingId": "a",
+    "floorLevel": 2,
+    "view": "lake",
+    "areaM2": 38,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 5,
+     "main-pool": 3,
+     "water-park": 6,
+     "thermal-baths": 3,
+     "kids-club": 6,
+     "restaurant-main": 4,
+     "spa": 3,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "eef6093a-9656-5a43-a4db-37a46382c29a": {
+    "roomId": "eef6093a-9656-5a43-a4db-37a46382c29a",
+    "number": "A-307",
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "buildingId": "a",
+    "floorLevel": 2,
+    "view": "lake",
+    "areaM2": 38,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 5,
+     "main-pool": 3,
+     "water-park": 5,
+     "thermal-baths": 3,
+     "kids-club": 6,
+     "restaurant-main": 4,
+     "spa": 3,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "dd258264-7857-59db-b684-0ead4a69a93e": {
+    "roomId": "dd258264-7857-59db-b684-0ead4a69a93e",
+    "number": "A-308",
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "buildingId": "a",
+    "floorLevel": 2,
+    "view": "lake",
+    "areaM2": 38,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 3,
+     "water-park": 5,
+     "thermal-baths": 3,
+     "kids-club": 6,
+     "restaurant-main": 4,
+     "spa": 3,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "25e92e20-bebf-5bf8-af8e-b7d582034424": {
+    "roomId": "25e92e20-bebf-5bf8-af8e-b7d582034424",
+    "number": "A-309",
+    "categoryId": "89cf40da-0087-5f85-b0a7-daa9459a8f22",
+    "buildingId": "a",
+    "floorLevel": 2,
+    "view": "lake",
+    "areaM2": 52,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 3,
+     "water-park": 5,
+     "thermal-baths": 3,
+     "kids-club": 6,
+     "restaurant-main": 4,
+     "spa": 3,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "3046f6b5-8ddb-52a3-90ca-e95784f83569": {
+    "roomId": "3046f6b5-8ddb-52a3-90ca-e95784f83569",
+    "number": "A-310",
+    "categoryId": "89cf40da-0087-5f85-b0a7-daa9459a8f22",
+    "buildingId": "a",
+    "floorLevel": 2,
+    "view": "lake",
+    "areaM2": 52,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 2,
+     "water-park": 5,
+     "thermal-baths": 3,
+     "kids-club": 6,
+     "restaurant-main": 3,
+     "spa": 3,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "d0e54e6d-e029-5a50-964a-74de5f5bc3de": {
+    "roomId": "d0e54e6d-e029-5a50-964a-74de5f5bc3de",
+    "number": "A-401",
+    "categoryId": "af4ddb29-af42-5136-8a92-f423f51fd719",
+    "buildingId": "a",
+    "floorLevel": 3,
+    "view": "lake",
+    "areaM2": 60,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 6,
+     "main-pool": 4,
+     "water-park": 7,
+     "thermal-baths": 3,
+     "kids-club": 8,
+     "restaurant-main": 5,
+     "spa": 3,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "fbbea6a9-280d-5115-902f-2cea414b8e43": {
+    "roomId": "fbbea6a9-280d-5115-902f-2cea414b8e43",
+    "number": "A-402",
+    "categoryId": "af4ddb29-af42-5136-8a92-f423f51fd719",
+    "buildingId": "a",
+    "floorLevel": 3,
+    "view": "lake",
+    "areaM2": 60,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 6,
+     "main-pool": 4,
+     "water-park": 7,
+     "thermal-baths": 3,
+     "kids-club": 8,
+     "restaurant-main": 5,
+     "spa": 3,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "f0ccf06a-e188-576d-b56d-f4100568f515": {
+    "roomId": "f0ccf06a-e188-576d-b56d-f4100568f515",
+    "number": "A-403",
+    "categoryId": "af4ddb29-af42-5136-8a92-f423f51fd719",
+    "buildingId": "a",
+    "floorLevel": 3,
+    "view": "lake",
+    "areaM2": 60,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 5,
+     "main-pool": 4,
+     "water-park": 7,
+     "thermal-baths": 3,
+     "kids-club": 7,
+     "restaurant-main": 5,
+     "spa": 3,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "3a8a3153-7777-5d30-9e3c-0eb5643a5d8f": {
+    "roomId": "3a8a3153-7777-5d30-9e3c-0eb5643a5d8f",
+    "number": "A-404",
+    "categoryId": "af4ddb29-af42-5136-8a92-f423f51fd719",
+    "buildingId": "a",
+    "floorLevel": 3,
+    "view": "lake",
+    "areaM2": 60,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 5,
+     "main-pool": 4,
+     "water-park": 6,
+     "thermal-baths": 3,
+     "kids-club": 7,
+     "restaurant-main": 5,
+     "spa": 3,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "6a2a6d75-89c7-55b8-b9e4-8f56d01d88ab": {
+    "roomId": "6a2a6d75-89c7-55b8-b9e4-8f56d01d88ab",
+    "number": "A-405",
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "buildingId": "a",
+    "floorLevel": 3,
+    "view": "lake",
+    "areaM2": 38,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 5,
+     "main-pool": 3,
+     "water-park": 6,
+     "thermal-baths": 3,
+     "kids-club": 7,
+     "restaurant-main": 5,
+     "spa": 3,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "0ba1fc35-0479-52fc-90a4-f5cfdf624ea3": {
+    "roomId": "0ba1fc35-0479-52fc-90a4-f5cfdf624ea3",
+    "number": "A-406",
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "buildingId": "a",
+    "floorLevel": 3,
+    "view": "lake",
+    "areaM2": 38,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 5,
+     "main-pool": 3,
+     "water-park": 6,
+     "thermal-baths": 3,
+     "kids-club": 7,
+     "restaurant-main": 4,
+     "spa": 3,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "a0274b12-8c19-5683-a0ac-5ce909276fdd": {
+    "roomId": "a0274b12-8c19-5683-a0ac-5ce909276fdd",
+    "number": "A-407",
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "buildingId": "a",
+    "floorLevel": 3,
+    "view": "lake",
+    "areaM2": 38,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 5,
+     "main-pool": 3,
+     "water-park": 6,
+     "thermal-baths": 4,
+     "kids-club": 7,
+     "restaurant-main": 4,
+     "spa": 4,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "93e3b69d-2d2d-5b78-b461-8409dcbd92e7": {
+    "roomId": "93e3b69d-2d2d-5b78-b461-8409dcbd92e7",
+    "number": "A-408",
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "buildingId": "a",
+    "floorLevel": 3,
+    "view": "lake",
+    "areaM2": 38,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 5,
+     "main-pool": 3,
+     "water-park": 6,
+     "thermal-baths": 4,
+     "kids-club": 7,
+     "restaurant-main": 4,
+     "spa": 4,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "6a47776f-c234-552d-87f9-a5bac135a449": {
+    "roomId": "6a47776f-c234-552d-87f9-a5bac135a449",
+    "number": "A-409",
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "buildingId": "a",
+    "floorLevel": 3,
+    "view": "lake",
+    "areaM2": 38,
+    "accessible": false,
+    "petFriendly": true,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 5,
+     "main-pool": 3,
+     "water-park": 6,
+     "thermal-baths": 4,
+     "kids-club": 6,
+     "restaurant-main": 4,
+     "spa": 4,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "3eda5808-a9b0-52a1-84b8-b6a17a6aed68": {
+    "roomId": "3eda5808-a9b0-52a1-84b8-b6a17a6aed68",
+    "number": "A-410",
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "buildingId": "a",
+    "floorLevel": 3,
+    "view": "lake",
+    "areaM2": 38,
+    "accessible": false,
+    "petFriendly": true,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 5,
+     "main-pool": 3,
+     "water-park": 6,
+     "thermal-baths": 4,
+     "kids-club": 6,
+     "restaurant-main": 4,
+     "spa": 4,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "ced5c851-6b3c-5e58-8276-db30f953f298": {
+    "roomId": "ced5c851-6b3c-5e58-8276-db30f953f298",
+    "number": "B-101",
+    "categoryId": "af549fd7-ab80-5d0c-b4f9-63f66e33a1df",
+    "buildingId": "b",
+    "floorLevel": 0,
+    "view": "pool",
+    "areaM2": 30,
+    "accessible": true,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 3,
+     "main-pool": 1,
+     "water-park": 3,
+     "thermal-baths": 3,
+     "kids-club": 4,
+     "restaurant-main": 2,
+     "spa": 3,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "af459766-794b-5727-91da-56c2073775ab": {
+    "roomId": "af459766-794b-5727-91da-56c2073775ab",
+    "number": "B-102",
+    "categoryId": "af549fd7-ab80-5d0c-b4f9-63f66e33a1df",
+    "buildingId": "b",
+    "floorLevel": 0,
+    "view": "pool",
+    "areaM2": 30,
+    "accessible": true,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 3,
+     "main-pool": 2,
+     "water-park": 3,
+     "thermal-baths": 3,
+     "kids-club": 4,
+     "restaurant-main": 2,
+     "spa": 3,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "e31f1a32-9db2-557c-ab6b-d4f45e319e8d": {
+    "roomId": "e31f1a32-9db2-557c-ab6b-d4f45e319e8d",
+    "number": "B-103",
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "buildingId": "b",
+    "floorLevel": 0,
+    "view": "pool",
+    "areaM2": 28,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 3,
+     "main-pool": 2,
+     "water-park": 3,
+     "thermal-baths": 4,
+     "kids-club": 4,
+     "restaurant-main": 2,
+     "spa": 3,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "f5a1a21d-fabf-5c59-a43f-1ee585e182e8": {
+    "roomId": "f5a1a21d-fabf-5c59-a43f-1ee585e182e8",
+    "number": "B-104",
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "buildingId": "b",
+    "floorLevel": 0,
+    "view": "pool",
+    "areaM2": 28,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 3,
+     "main-pool": 2,
+     "water-park": 3,
+     "thermal-baths": 4,
+     "kids-club": 3,
+     "restaurant-main": 2,
+     "spa": 4,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "330bb822-4236-532e-b18d-d26e32700681": {
+    "roomId": "330bb822-4236-532e-b18d-d26e32700681",
+    "number": "B-105",
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "buildingId": "b",
+    "floorLevel": 0,
+    "view": "pool",
+    "areaM2": 28,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 3,
+     "main-pool": 2,
+     "water-park": 3,
+     "thermal-baths": 4,
+     "kids-club": 3,
+     "restaurant-main": 2,
+     "spa": 4,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "4f85c6b0-9eec-54d2-8156-b87ef4d407f1": {
+    "roomId": "4f85c6b0-9eec-54d2-8156-b87ef4d407f1",
+    "number": "B-106",
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "buildingId": "b",
+    "floorLevel": 0,
+    "view": "pool",
+    "areaM2": 28,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 3,
+     "main-pool": 2,
+     "water-park": 3,
+     "thermal-baths": 4,
+     "kids-club": 3,
+     "restaurant-main": 2,
+     "spa": 4,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "fb1a224f-e25e-5d56-bf3c-bf156f82f0e4": {
+    "roomId": "fb1a224f-e25e-5d56-bf3c-bf156f82f0e4",
+    "number": "B-107",
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "buildingId": "b",
+    "floorLevel": 0,
+    "view": "pool",
+    "areaM2": 28,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 3,
+     "main-pool": 2,
+     "water-park": 3,
+     "thermal-baths": 4,
+     "kids-club": 3,
+     "restaurant-main": 2,
+     "spa": 4,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "6c1abe67-54a8-5b2a-8e28-69610625b47a": {
+    "roomId": "6c1abe67-54a8-5b2a-8e28-69610625b47a",
+    "number": "B-108",
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "buildingId": "b",
+    "floorLevel": 0,
+    "view": "pool",
+    "areaM2": 28,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 3,
+     "main-pool": 2,
+     "water-park": 2,
+     "thermal-baths": 4,
+     "kids-club": 3,
+     "restaurant-main": 2,
+     "spa": 4,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "aeeeef42-59e6-50df-8d78-3be7a4a46745": {
+    "roomId": "aeeeef42-59e6-50df-8d78-3be7a4a46745",
+    "number": "B-109",
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "buildingId": "b",
+    "floorLevel": 0,
+    "view": "pool",
+    "areaM2": 28,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 3,
+     "main-pool": 2,
+     "water-park": 2,
+     "thermal-baths": 5,
+     "kids-club": 3,
+     "restaurant-main": 2,
+     "spa": 4,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "80f1f047-39f9-5884-9de1-8980a99fdac3": {
+    "roomId": "80f1f047-39f9-5884-9de1-8980a99fdac3",
+    "number": "B-110",
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "buildingId": "b",
+    "floorLevel": 0,
+    "view": "pool",
+    "areaM2": 28,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 3,
+     "main-pool": 2,
+     "water-park": 2,
+     "thermal-baths": 5,
+     "kids-club": 3,
+     "restaurant-main": 2,
+     "spa": 4,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "4b72df46-50f8-5977-9576-1d2424cdde4e": {
+    "roomId": "4b72df46-50f8-5977-9576-1d2424cdde4e",
+    "number": "B-201",
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "buildingId": "b",
+    "floorLevel": 1,
+    "view": "pool",
+    "areaM2": 28,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 3,
+     "main-pool": 2,
+     "water-park": 4,
+     "thermal-baths": 4,
+     "kids-club": 4,
+     "restaurant-main": 2,
+     "spa": 4,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "79e61e8e-97a2-5296-8427-c3bb2532eba1": {
+    "roomId": "79e61e8e-97a2-5296-8427-c3bb2532eba1",
+    "number": "B-202",
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "buildingId": "b",
+    "floorLevel": 1,
+    "view": "pool",
+    "areaM2": 28,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 3,
+     "main-pool": 2,
+     "water-park": 4,
+     "thermal-baths": 4,
+     "kids-club": 4,
+     "restaurant-main": 2,
+     "spa": 4,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "1c5c5aea-b9bd-5acc-a3ac-96b40275c9ec": {
+    "roomId": "1c5c5aea-b9bd-5acc-a3ac-96b40275c9ec",
+    "number": "B-203",
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "buildingId": "b",
+    "floorLevel": 1,
+    "view": "pool",
+    "areaM2": 28,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 3,
+     "main-pool": 2,
+     "water-park": 3,
+     "thermal-baths": 4,
+     "kids-club": 4,
+     "restaurant-main": 2,
+     "spa": 4,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "4e040f33-faa9-5474-b1e3-0d34a2780fb1": {
+    "roomId": "4e040f33-faa9-5474-b1e3-0d34a2780fb1",
+    "number": "B-204",
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "buildingId": "b",
+    "floorLevel": 1,
+    "view": "pool",
+    "areaM2": 28,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 3,
+     "main-pool": 2,
+     "water-park": 3,
+     "thermal-baths": 4,
+     "kids-club": 4,
+     "restaurant-main": 2,
+     "spa": 4,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "7d391002-1483-5ae4-af13-c62cb6791943": {
+    "roomId": "7d391002-1483-5ae4-af13-c62cb6791943",
+    "number": "B-205",
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "buildingId": "b",
+    "floorLevel": 1,
+    "view": "pool",
+    "areaM2": 28,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 3,
+     "main-pool": 2,
+     "water-park": 3,
+     "thermal-baths": 4,
+     "kids-club": 4,
+     "restaurant-main": 2,
+     "spa": 4,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "a9140340-e70a-5fd1-a2e0-18c2a5db72e6": {
+    "roomId": "a9140340-e70a-5fd1-a2e0-18c2a5db72e6",
+    "number": "B-206",
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "buildingId": "b",
+    "floorLevel": 1,
+    "view": "pool",
+    "areaM2": 28,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 3,
+     "main-pool": 2,
+     "water-park": 3,
+     "thermal-baths": 5,
+     "kids-club": 4,
+     "restaurant-main": 2,
+     "spa": 4,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "481c15ae-d381-5be4-976f-032b04a0d61b": {
+    "roomId": "481c15ae-d381-5be4-976f-032b04a0d61b",
+    "number": "B-207",
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "buildingId": "b",
+    "floorLevel": 1,
+    "view": "pool",
+    "areaM2": 28,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 3,
+     "main-pool": 3,
+     "water-park": 3,
+     "thermal-baths": 5,
+     "kids-club": 4,
+     "restaurant-main": 2,
+     "spa": 4,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "82e6eab9-b4d1-51c7-92c4-baea7f40c58a": {
+    "roomId": "82e6eab9-b4d1-51c7-92c4-baea7f40c58a",
+    "number": "B-208",
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "buildingId": "b",
+    "floorLevel": 1,
+    "view": "pool",
+    "areaM2": 28,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 3,
+     "main-pool": 3,
+     "water-park": 3,
+     "thermal-baths": 5,
+     "kids-club": 3,
+     "restaurant-main": 2,
+     "spa": 5,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "d8ccc30b-b5e7-5fc2-9eed-0cabaaaed25b": {
+    "roomId": "d8ccc30b-b5e7-5fc2-9eed-0cabaaaed25b",
+    "number": "B-209",
+    "categoryId": "89cf40da-0087-5f85-b0a7-daa9459a8f22",
+    "buildingId": "b",
+    "floorLevel": 1,
+    "view": "pool",
+    "areaM2": 52,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 3,
+     "main-pool": 3,
+     "water-park": 3,
+     "thermal-baths": 5,
+     "kids-club": 3,
+     "restaurant-main": 2,
+     "spa": 5,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "7d8509d7-5a89-5cc7-8c7c-74c0cd158059": {
+    "roomId": "7d8509d7-5a89-5cc7-8c7c-74c0cd158059",
+    "number": "B-210",
+    "categoryId": "89cf40da-0087-5f85-b0a7-daa9459a8f22",
+    "buildingId": "b",
+    "floorLevel": 1,
+    "view": "pool",
+    "areaM2": 52,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 3,
+     "main-pool": 3,
+     "water-park": 3,
+     "thermal-baths": 5,
+     "kids-club": 3,
+     "restaurant-main": 2,
+     "spa": 5,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "e27597fd-90d0-55b8-946e-6310f0c88ef2": {
+    "roomId": "e27597fd-90d0-55b8-946e-6310f0c88ef2",
+    "number": "B-301",
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "buildingId": "b",
+    "floorLevel": 2,
+    "view": "pool",
+    "areaM2": 28,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 2,
+     "water-park": 4,
+     "thermal-baths": 4,
+     "kids-club": 5,
+     "restaurant-main": 3,
+     "spa": 4,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "890f5e97-1d1a-5cac-a4c6-994fbd71c5ea": {
+    "roomId": "890f5e97-1d1a-5cac-a4c6-994fbd71c5ea",
+    "number": "B-302",
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "buildingId": "b",
+    "floorLevel": 2,
+    "view": "pool",
+    "areaM2": 28,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 3,
+     "water-park": 4,
+     "thermal-baths": 4,
+     "kids-club": 5,
+     "restaurant-main": 3,
+     "spa": 4,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "54c45c73-0b92-5458-ad04-4425c6786c57": {
+    "roomId": "54c45c73-0b92-5458-ad04-4425c6786c57",
+    "number": "B-303",
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "buildingId": "b",
+    "floorLevel": 2,
+    "view": "pool",
+    "areaM2": 28,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 3,
+     "water-park": 4,
+     "thermal-baths": 5,
+     "kids-club": 5,
+     "restaurant-main": 3,
+     "spa": 4,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "fca052b0-c2d6-5adb-b1a8-00abef9cbf88": {
+    "roomId": "fca052b0-c2d6-5adb-b1a8-00abef9cbf88",
+    "number": "B-304",
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "buildingId": "b",
+    "floorLevel": 2,
+    "view": "pool",
+    "areaM2": 28,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 3,
+     "water-park": 4,
+     "thermal-baths": 5,
+     "kids-club": 4,
+     "restaurant-main": 3,
+     "spa": 5,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "d613423c-5d48-5af9-990f-f74a7402b7d3": {
+    "roomId": "d613423c-5d48-5af9-990f-f74a7402b7d3",
+    "number": "B-305",
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "buildingId": "b",
+    "floorLevel": 2,
+    "view": "pool",
+    "areaM2": 28,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 3,
+     "water-park": 4,
+     "thermal-baths": 5,
+     "kids-club": 4,
+     "restaurant-main": 3,
+     "spa": 5,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "46867ccf-dabd-5e2c-b11f-1297ffd725f5": {
+    "roomId": "46867ccf-dabd-5e2c-b11f-1297ffd725f5",
+    "number": "B-306",
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "buildingId": "b",
+    "floorLevel": 2,
+    "view": "pool",
+    "areaM2": 28,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 3,
+     "water-park": 4,
+     "thermal-baths": 5,
+     "kids-club": 4,
+     "restaurant-main": 3,
+     "spa": 5,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "7cf7c6a9-f7f1-54d9-86f3-93016f5378fc": {
+    "roomId": "7cf7c6a9-f7f1-54d9-86f3-93016f5378fc",
+    "number": "B-307",
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "buildingId": "b",
+    "floorLevel": 2,
+    "view": "pool",
+    "areaM2": 28,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 3,
+     "water-park": 4,
+     "thermal-baths": 5,
+     "kids-club": 4,
+     "restaurant-main": 3,
+     "spa": 5,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "3d33236b-743a-5953-855d-8e8fc61c1c84": {
+    "roomId": "3d33236b-743a-5953-855d-8e8fc61c1c84",
+    "number": "B-308",
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "buildingId": "b",
+    "floorLevel": 2,
+    "view": "pool",
+    "areaM2": 28,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 3,
+     "water-park": 3,
+     "thermal-baths": 5,
+     "kids-club": 4,
+     "restaurant-main": 3,
+     "spa": 5,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "5c3a5b92-aa7b-5537-a021-7b10be5e47d6": {
+    "roomId": "5c3a5b92-aa7b-5537-a021-7b10be5e47d6",
+    "number": "B-309",
+    "categoryId": "89cf40da-0087-5f85-b0a7-daa9459a8f22",
+    "buildingId": "b",
+    "floorLevel": 2,
+    "view": "pool",
+    "areaM2": 52,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 3,
+     "water-park": 3,
+     "thermal-baths": 6,
+     "kids-club": 4,
+     "restaurant-main": 3,
+     "spa": 5,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "dad8386a-1285-5b2f-9df3-9de2e2d77656": {
+    "roomId": "dad8386a-1285-5b2f-9df3-9de2e2d77656",
+    "number": "B-310",
+    "categoryId": "89cf40da-0087-5f85-b0a7-daa9459a8f22",
+    "buildingId": "b",
+    "floorLevel": 2,
+    "view": "pool",
+    "areaM2": 52,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 3,
+     "water-park": 3,
+     "thermal-baths": 6,
+     "kids-club": 4,
+     "restaurant-main": 3,
+     "spa": 5,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "acbd0ebb-4df0-502b-95ff-23b7db6fd4fd": {
+    "roomId": "acbd0ebb-4df0-502b-95ff-23b7db6fd4fd",
+    "number": "B-401",
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "buildingId": "b",
+    "floorLevel": 3,
+    "view": "pool",
+    "areaM2": 28,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 3,
+     "water-park": 5,
+     "thermal-baths": 5,
+     "kids-club": 5,
+     "restaurant-main": 3,
+     "spa": 5,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "2cd66fb4-0a9d-5a5e-8f0d-efa8e57b345d": {
+    "roomId": "2cd66fb4-0a9d-5a5e-8f0d-efa8e57b345d",
+    "number": "B-402",
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "buildingId": "b",
+    "floorLevel": 3,
+    "view": "pool",
+    "areaM2": 28,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 3,
+     "water-park": 5,
+     "thermal-baths": 5,
+     "kids-club": 5,
+     "restaurant-main": 3,
+     "spa": 5,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "df0e8195-9fdd-5701-b86b-48fc6fb49be7": {
+    "roomId": "df0e8195-9fdd-5701-b86b-48fc6fb49be7",
+    "number": "B-403",
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "buildingId": "b",
+    "floorLevel": 3,
+    "view": "pool",
+    "areaM2": 28,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 3,
+     "water-park": 4,
+     "thermal-baths": 5,
+     "kids-club": 5,
+     "restaurant-main": 3,
+     "spa": 5,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "0c3ea83f-eb87-5a85-b4d6-9971cc0583c4": {
+    "roomId": "0c3ea83f-eb87-5a85-b4d6-9971cc0583c4",
+    "number": "B-404",
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "buildingId": "b",
+    "floorLevel": 3,
+    "view": "pool",
+    "areaM2": 28,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 3,
+     "water-park": 4,
+     "thermal-baths": 5,
+     "kids-club": 5,
+     "restaurant-main": 3,
+     "spa": 5,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "2d7a4402-4131-5ffa-b070-4ee0f273bf3b": {
+    "roomId": "2d7a4402-4131-5ffa-b070-4ee0f273bf3b",
+    "number": "B-405",
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "buildingId": "b",
+    "floorLevel": 3,
+    "view": "pool",
+    "areaM2": 28,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 3,
+     "water-park": 4,
+     "thermal-baths": 5,
+     "kids-club": 5,
+     "restaurant-main": 3,
+     "spa": 5,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "d759fe9c-f16a-57b9-b4a0-c5072d29167d": {
+    "roomId": "d759fe9c-f16a-57b9-b4a0-c5072d29167d",
+    "number": "B-406",
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "buildingId": "b",
+    "floorLevel": 3,
+    "view": "pool",
+    "areaM2": 28,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 3,
+     "water-park": 4,
+     "thermal-baths": 6,
+     "kids-club": 5,
+     "restaurant-main": 3,
+     "spa": 5,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "ab75d6af-925e-5403-9b9a-0b1357d1e01b": {
+    "roomId": "ab75d6af-925e-5403-9b9a-0b1357d1e01b",
+    "number": "B-407",
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "buildingId": "b",
+    "floorLevel": 3,
+    "view": "pool",
+    "areaM2": 28,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 4,
+     "water-park": 4,
+     "thermal-baths": 6,
+     "kids-club": 5,
+     "restaurant-main": 3,
+     "spa": 5,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "69fa2b47-340c-5249-89b1-fd3c6bbeaad2": {
+    "roomId": "69fa2b47-340c-5249-89b1-fd3c6bbeaad2",
+    "number": "B-408",
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "buildingId": "b",
+    "floorLevel": 3,
+    "view": "pool",
+    "areaM2": 28,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 4,
+     "water-park": 4,
+     "thermal-baths": 6,
+     "kids-club": 4,
+     "restaurant-main": 3,
+     "spa": 6,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "45ce6029-fb4b-5816-9db5-9e3652f7a833": {
+    "roomId": "45ce6029-fb4b-5816-9db5-9e3652f7a833",
+    "number": "B-409",
+    "categoryId": "89cf40da-0087-5f85-b0a7-daa9459a8f22",
+    "buildingId": "b",
+    "floorLevel": 3,
+    "view": "pool",
+    "areaM2": 52,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 4,
+     "water-park": 4,
+     "thermal-baths": 6,
+     "kids-club": 4,
+     "restaurant-main": 3,
+     "spa": 6,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "4c1f5088-006c-5d2b-9c9d-1be5f0a69478": {
+    "roomId": "4c1f5088-006c-5d2b-9c9d-1be5f0a69478",
+    "number": "B-410",
+    "categoryId": "89cf40da-0087-5f85-b0a7-daa9459a8f22",
+    "buildingId": "b",
+    "floorLevel": 3,
+    "view": "pool",
+    "areaM2": 52,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 4,
+     "water-park": 4,
+     "thermal-baths": 6,
+     "kids-club": 4,
+     "restaurant-main": 3,
+     "spa": 6,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "391ccf7e-9077-50c7-8fa0-8eb74af50baf": {
+    "roomId": "391ccf7e-9077-50c7-8fa0-8eb74af50baf",
+    "number": "C-101",
+    "categoryId": "af549fd7-ab80-5d0c-b4f9-63f66e33a1df",
+    "buildingId": "c",
+    "floorLevel": 0,
+    "view": "garden",
+    "areaM2": 30,
+    "accessible": true,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 3,
+     "main-pool": 3,
+     "water-park": 2,
+     "thermal-baths": 6,
+     "kids-club": 2,
+     "restaurant-main": 2,
+     "spa": 5,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "3f2edd17-868c-5823-b0aa-6e7d19bf83b6": {
+    "roomId": "3f2edd17-868c-5823-b0aa-6e7d19bf83b6",
+    "number": "C-102",
+    "categoryId": "af549fd7-ab80-5d0c-b4f9-63f66e33a1df",
+    "buildingId": "c",
+    "floorLevel": 0,
+    "view": "garden",
+    "areaM2": 30,
+    "accessible": true,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 3,
+     "main-pool": 3,
+     "water-park": 2,
+     "thermal-baths": 6,
+     "kids-club": 2,
+     "restaurant-main": 3,
+     "spa": 5,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "3d8997b1-8468-5ace-80ab-6306df60c748": {
+    "roomId": "3d8997b1-8468-5ace-80ab-6306df60c748",
+    "number": "C-103",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "c",
+    "floorLevel": 0,
+    "view": "garden",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": true,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 3,
+     "main-pool": 3,
+     "water-park": 2,
+     "thermal-baths": 6,
+     "kids-club": 2,
+     "restaurant-main": 3,
+     "spa": 6,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "b9c65739-5310-5e93-ae44-d426497ec14f": {
+    "roomId": "b9c65739-5310-5e93-ae44-d426497ec14f",
+    "number": "C-104",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "c",
+    "floorLevel": 0,
+    "view": "garden",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": true,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 4,
+     "water-park": 2,
+     "thermal-baths": 6,
+     "kids-club": 1,
+     "restaurant-main": 3,
+     "spa": 6,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "eff4457d-728b-593b-a908-04900d42f300": {
+    "roomId": "eff4457d-728b-593b-a908-04900d42f300",
+    "number": "C-105",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "c",
+    "floorLevel": 0,
+    "view": "garden",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": true,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 4,
+     "water-park": 2,
+     "thermal-baths": 6,
+     "kids-club": 1,
+     "restaurant-main": 3,
+     "spa": 6,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "f3615dd2-b469-52fc-ace9-65f3d78ae621": {
+    "roomId": "f3615dd2-b469-52fc-ace9-65f3d78ae621",
+    "number": "C-106",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "c",
+    "floorLevel": 0,
+    "view": "garden",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": true,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 4,
+     "water-park": 2,
+     "thermal-baths": 6,
+     "kids-club": 1,
+     "restaurant-main": 3,
+     "spa": 6,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "f4d8aaca-0fa6-5f31-b788-1c4318d645e3": {
+    "roomId": "f4d8aaca-0fa6-5f31-b788-1c4318d645e3",
+    "number": "C-107",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "c",
+    "floorLevel": 0,
+    "view": "garden",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 4,
+     "water-park": 2,
+     "thermal-baths": 7,
+     "kids-club": 1,
+     "restaurant-main": 3,
+     "spa": 6,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "0406ab18-56d3-5996-9c0b-21c0731f20e6": {
+    "roomId": "0406ab18-56d3-5996-9c0b-21c0731f20e6",
+    "number": "C-108",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "c",
+    "floorLevel": 0,
+    "view": "garden",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 4,
+     "water-park": 2,
+     "thermal-baths": 7,
+     "kids-club": 1,
+     "restaurant-main": 3,
+     "spa": 6,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "0150a7d1-fa3b-5335-a98d-c251af02a533": {
+    "roomId": "0150a7d1-fa3b-5335-a98d-c251af02a533",
+    "number": "C-109",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "c",
+    "floorLevel": 0,
+    "view": "garden",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 4,
+     "water-park": 2,
+     "thermal-baths": 7,
+     "kids-club": 1,
+     "restaurant-main": 3,
+     "spa": 7,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "2e3df198-a5d1-5c75-b324-a4de331683a1": {
+    "roomId": "2e3df198-a5d1-5c75-b324-a4de331683a1",
+    "number": "C-110",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "c",
+    "floorLevel": 0,
+    "view": "garden",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 5,
+     "water-park": 2,
+     "thermal-baths": 7,
+     "kids-club": 1,
+     "restaurant-main": 4,
+     "spa": 7,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "d282c075-d73c-5d72-9d31-b73bfd65e1bf": {
+    "roomId": "d282c075-d73c-5d72-9d31-b73bfd65e1bf",
+    "number": "C-201",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "c",
+    "floorLevel": 1,
+    "view": "forest",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 4,
+     "water-park": 3,
+     "thermal-baths": 6,
+     "kids-club": 2,
+     "restaurant-main": 3,
+     "spa": 6,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "aa9cfa34-db6b-5787-807b-870cd7985387": {
+    "roomId": "aa9cfa34-db6b-5787-807b-870cd7985387",
+    "number": "C-202",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "c",
+    "floorLevel": 1,
+    "view": "forest",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 4,
+     "water-park": 3,
+     "thermal-baths": 6,
+     "kids-club": 2,
+     "restaurant-main": 3,
+     "spa": 6,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "c773f0cf-a65d-56db-b2cf-b5d31757bb5c": {
+    "roomId": "c773f0cf-a65d-56db-b2cf-b5d31757bb5c",
+    "number": "C-203",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "c",
+    "floorLevel": 1,
+    "view": "forest",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 4,
+     "water-park": 3,
+     "thermal-baths": 6,
+     "kids-club": 2,
+     "restaurant-main": 3,
+     "spa": 6,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "efb6194c-dd86-5b61-bb91-f9894f17457d": {
+    "roomId": "efb6194c-dd86-5b61-bb91-f9894f17457d",
+    "number": "C-204",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "c",
+    "floorLevel": 1,
+    "view": "forest",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 4,
+     "water-park": 3,
+     "thermal-baths": 7,
+     "kids-club": 2,
+     "restaurant-main": 3,
+     "spa": 6,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "b629a68f-af65-5e7a-8c5a-983444094b19": {
+    "roomId": "b629a68f-af65-5e7a-8c5a-983444094b19",
+    "number": "C-205",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "c",
+    "floorLevel": 1,
+    "view": "forest",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 4,
+     "water-park": 3,
+     "thermal-baths": 7,
+     "kids-club": 2,
+     "restaurant-main": 3,
+     "spa": 6,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "2fd4bff3-8824-5f59-9c40-37b44bde1012": {
+    "roomId": "2fd4bff3-8824-5f59-9c40-37b44bde1012",
+    "number": "C-206",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "c",
+    "floorLevel": 1,
+    "view": "garden",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 4,
+     "water-park": 3,
+     "thermal-baths": 7,
+     "kids-club": 2,
+     "restaurant-main": 4,
+     "spa": 7,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "3396e731-50bb-521d-9b58-e266066f5dbe": {
+    "roomId": "3396e731-50bb-521d-9b58-e266066f5dbe",
+    "number": "C-207",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "c",
+    "floorLevel": 1,
+    "view": "garden",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 5,
+     "water-park": 3,
+     "thermal-baths": 7,
+     "kids-club": 2,
+     "restaurant-main": 4,
+     "spa": 7,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "b0e4ada0-8d23-5847-9d0e-47666fcc7cfb": {
+    "roomId": "b0e4ada0-8d23-5847-9d0e-47666fcc7cfb",
+    "number": "C-208",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "c",
+    "floorLevel": 1,
+    "view": "garden",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 5,
+     "water-park": 3,
+     "thermal-baths": 7,
+     "kids-club": 2,
+     "restaurant-main": 4,
+     "spa": 7,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "514e5e0b-e86c-5432-963f-3faa62eab70b": {
+    "roomId": "514e5e0b-e86c-5432-963f-3faa62eab70b",
+    "number": "C-209",
+    "categoryId": "89cf40da-0087-5f85-b0a7-daa9459a8f22",
+    "buildingId": "c",
+    "floorLevel": 1,
+    "view": "garden",
+    "areaM2": 52,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 5,
+     "main-pool": 5,
+     "water-park": 3,
+     "thermal-baths": 7,
+     "kids-club": 2,
+     "restaurant-main": 4,
+     "spa": 7,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "47fbdb90-304a-522c-8931-188a87b93858": {
+    "roomId": "47fbdb90-304a-522c-8931-188a87b93858",
+    "number": "C-210",
+    "categoryId": "89cf40da-0087-5f85-b0a7-daa9459a8f22",
+    "buildingId": "c",
+    "floorLevel": 1,
+    "view": "garden",
+    "areaM2": 52,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 5,
+     "main-pool": 5,
+     "water-park": 3,
+     "thermal-baths": 8,
+     "kids-club": 2,
+     "restaurant-main": 4,
+     "spa": 7,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "2040e67d-639c-553c-8f0b-4554c1e7745d": {
+    "roomId": "2040e67d-639c-553c-8f0b-4554c1e7745d",
+    "number": "C-301",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "c",
+    "floorLevel": 2,
+    "view": "forest",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 4,
+     "water-park": 3,
+     "thermal-baths": 7,
+     "kids-club": 3,
+     "restaurant-main": 3,
+     "spa": 6,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "695b8abb-4c50-53d5-b5d0-cbb236991669": {
+    "roomId": "695b8abb-4c50-53d5-b5d0-cbb236991669",
+    "number": "C-302",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "c",
+    "floorLevel": 2,
+    "view": "forest",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 4,
+     "water-park": 3,
+     "thermal-baths": 7,
+     "kids-club": 3,
+     "restaurant-main": 4,
+     "spa": 6,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "d2dbe96a-4f88-585c-a0d6-65244cee1b95": {
+    "roomId": "d2dbe96a-4f88-585c-a0d6-65244cee1b95",
+    "number": "C-303",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "c",
+    "floorLevel": 2,
+    "view": "forest",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 4,
+     "main-pool": 4,
+     "water-park": 3,
+     "thermal-baths": 7,
+     "kids-club": 3,
+     "restaurant-main": 4,
+     "spa": 7,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "f0ca79fc-3527-5fc5-831b-f188efe85d1b": {
+    "roomId": "f0ca79fc-3527-5fc5-831b-f188efe85d1b",
+    "number": "C-304",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "c",
+    "floorLevel": 2,
+    "view": "forest",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 5,
+     "main-pool": 5,
+     "water-park": 3,
+     "thermal-baths": 7,
+     "kids-club": 2,
+     "restaurant-main": 4,
+     "spa": 7,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "2cab7ec2-4970-5faf-bdb7-ab1260d0cf65": {
+    "roomId": "2cab7ec2-4970-5faf-bdb7-ab1260d0cf65",
+    "number": "C-305",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "c",
+    "floorLevel": 2,
+    "view": "forest",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 5,
+     "main-pool": 5,
+     "water-park": 3,
+     "thermal-baths": 7,
+     "kids-club": 2,
+     "restaurant-main": 4,
+     "spa": 7,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "57699e90-9cbe-5d15-920e-fe41008962d5": {
+    "roomId": "57699e90-9cbe-5d15-920e-fe41008962d5",
+    "number": "C-306",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "c",
+    "floorLevel": 2,
+    "view": "garden",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 5,
+     "main-pool": 5,
+     "water-park": 3,
+     "thermal-baths": 7,
+     "kids-club": 2,
+     "restaurant-main": 4,
+     "spa": 7,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "e2ebe780-c031-5f57-802c-e96cf4129a9a": {
+    "roomId": "e2ebe780-c031-5f57-802c-e96cf4129a9a",
+    "number": "C-307",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "c",
+    "floorLevel": 2,
+    "view": "garden",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 5,
+     "main-pool": 5,
+     "water-park": 3,
+     "thermal-baths": 8,
+     "kids-club": 2,
+     "restaurant-main": 4,
+     "spa": 7,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "8a3ae112-db3a-5d95-825d-bbf71c3b1c0c": {
+    "roomId": "8a3ae112-db3a-5d95-825d-bbf71c3b1c0c",
+    "number": "C-308",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "c",
+    "floorLevel": 2,
+    "view": "garden",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 5,
+     "main-pool": 5,
+     "water-park": 3,
+     "thermal-baths": 8,
+     "kids-club": 2,
+     "restaurant-main": 4,
+     "spa": 7,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "bd34b70e-4fa3-5a2d-8755-f338761626ad": {
+    "roomId": "bd34b70e-4fa3-5a2d-8755-f338761626ad",
+    "number": "C-309",
+    "categoryId": "89cf40da-0087-5f85-b0a7-daa9459a8f22",
+    "buildingId": "c",
+    "floorLevel": 2,
+    "view": "garden",
+    "areaM2": 52,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 5,
+     "main-pool": 5,
+     "water-park": 3,
+     "thermal-baths": 8,
+     "kids-club": 2,
+     "restaurant-main": 4,
+     "spa": 8,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "38ccf442-da8d-5345-bae7-12e7addb380d": {
+    "roomId": "38ccf442-da8d-5345-bae7-12e7addb380d",
+    "number": "C-310",
+    "categoryId": "89cf40da-0087-5f85-b0a7-daa9459a8f22",
+    "buildingId": "c",
+    "floorLevel": 2,
+    "view": "garden",
+    "areaM2": 52,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 5,
+     "main-pool": 6,
+     "water-park": 3,
+     "thermal-baths": 8,
+     "kids-club": 2,
+     "restaurant-main": 5,
+     "spa": 8,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "d9627aff-1314-5136-a4e0-c502c46e4076": {
+    "roomId": "d9627aff-1314-5136-a4e0-c502c46e4076",
+    "number": "C-401",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "c",
+    "floorLevel": 3,
+    "view": "forest",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 5,
+     "main-pool": 5,
+     "water-park": 4,
+     "thermal-baths": 7,
+     "kids-club": 3,
+     "restaurant-main": 4,
+     "spa": 7,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "1471b5b8-d6a5-525c-86f0-63b3215aa4fc": {
+    "roomId": "1471b5b8-d6a5-525c-86f0-63b3215aa4fc",
+    "number": "C-402",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "c",
+    "floorLevel": 3,
+    "view": "forest",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 5,
+     "main-pool": 5,
+     "water-park": 4,
+     "thermal-baths": 7,
+     "kids-club": 3,
+     "restaurant-main": 4,
+     "spa": 7,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "195dd98e-c00c-553a-916d-673163e8a5b2": {
+    "roomId": "195dd98e-c00c-553a-916d-673163e8a5b2",
+    "number": "C-403",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "c",
+    "floorLevel": 3,
+    "view": "forest",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 5,
+     "main-pool": 5,
+     "water-park": 4,
+     "thermal-baths": 7,
+     "kids-club": 3,
+     "restaurant-main": 4,
+     "spa": 7,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "c235da43-a874-55b2-bc63-3d9d7e530b02": {
+    "roomId": "c235da43-a874-55b2-bc63-3d9d7e530b02",
+    "number": "C-404",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "c",
+    "floorLevel": 3,
+    "view": "forest",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 5,
+     "main-pool": 5,
+     "water-park": 4,
+     "thermal-baths": 8,
+     "kids-club": 3,
+     "restaurant-main": 4,
+     "spa": 7,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "f8554383-70f2-535e-8a28-6b6da4a13d4f": {
+    "roomId": "f8554383-70f2-535e-8a28-6b6da4a13d4f",
+    "number": "C-405",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "c",
+    "floorLevel": 3,
+    "view": "forest",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 5,
+     "main-pool": 5,
+     "water-park": 4,
+     "thermal-baths": 8,
+     "kids-club": 3,
+     "restaurant-main": 4,
+     "spa": 7,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "93040b66-2a30-53e8-a814-9241c604b836": {
+    "roomId": "93040b66-2a30-53e8-a814-9241c604b836",
+    "number": "C-406",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "c",
+    "floorLevel": 3,
+    "view": "garden",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 5,
+     "main-pool": 5,
+     "water-park": 4,
+     "thermal-baths": 8,
+     "kids-club": 3,
+     "restaurant-main": 5,
+     "spa": 8,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "10975a40-e0a7-55d9-8d74-99e398f301f1": {
+    "roomId": "10975a40-e0a7-55d9-8d74-99e398f301f1",
+    "number": "C-407",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "c",
+    "floorLevel": 3,
+    "view": "garden",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 5,
+     "main-pool": 6,
+     "water-park": 4,
+     "thermal-baths": 8,
+     "kids-club": 3,
+     "restaurant-main": 5,
+     "spa": 8,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "45415fc9-7e12-5c5f-be8a-aabe8e7afbcd": {
+    "roomId": "45415fc9-7e12-5c5f-be8a-aabe8e7afbcd",
+    "number": "C-408",
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "buildingId": "c",
+    "floorLevel": 3,
+    "view": "garden",
+    "areaM2": 24,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 5,
+     "main-pool": 6,
+     "water-park": 4,
+     "thermal-baths": 8,
+     "kids-club": 3,
+     "restaurant-main": 5,
+     "spa": 8,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "64d8c4b7-d98f-5e74-b414-687d536f1b54": {
+    "roomId": "64d8c4b7-d98f-5e74-b414-687d536f1b54",
+    "number": "C-409",
+    "categoryId": "89cf40da-0087-5f85-b0a7-daa9459a8f22",
+    "buildingId": "c",
+    "floorLevel": 3,
+    "view": "garden",
+    "areaM2": 52,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 6,
+     "main-pool": 6,
+     "water-park": 4,
+     "thermal-baths": 8,
+     "kids-club": 3,
+     "restaurant-main": 5,
+     "spa": 8,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "aaf863c3-6794-565b-9ed4-fb7ad1663f9d": {
+    "roomId": "aaf863c3-6794-565b-9ed4-fb7ad1663f9d",
+    "number": "C-410",
+    "categoryId": "89cf40da-0087-5f85-b0a7-daa9459a8f22",
+    "buildingId": "c",
+    "floorLevel": 3,
+    "view": "garden",
+    "areaM2": 52,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 6,
+     "main-pool": 6,
+     "water-park": 4,
+     "thermal-baths": 9,
+     "kids-club": 3,
+     "restaurant-main": 5,
+     "spa": 8,
+     "elevators": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   }
+  },
+  "resort-teste": {
+   "1e3737af-d168-5577-ae0f-f93d5f126400": {
+    "roomId": "1e3737af-d168-5577-ae0f-f93d5f126400",
+    "number": "A-101",
+    "categoryId": "6b007804-5a21-5007-96e7-61c52bf8e527",
+    "buildingId": "a",
+    "floorLevel": 0,
+    "view": "garden",
+    "areaM2": 22,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 2,
+     "main-pool": 2
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "d5664c22-8f2c-5826-8b47-616f11b400e2": {
+    "roomId": "d5664c22-8f2c-5826-8b47-616f11b400e2",
+    "number": "A-102",
+    "categoryId": "6b007804-5a21-5007-96e7-61c52bf8e527",
+    "buildingId": "a",
+    "floorLevel": 0,
+    "view": "garden",
+    "areaM2": 22,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 2,
+     "main-pool": 2
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "2fc4b034-7534-5d35-88d3-a035ce575e23": {
+    "roomId": "2fc4b034-7534-5d35-88d3-a035ce575e23",
+    "number": "A-103",
+    "categoryId": "6b007804-5a21-5007-96e7-61c52bf8e527",
+    "buildingId": "a",
+    "floorLevel": 0,
+    "view": "garden",
+    "areaM2": 22,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 1,
+     "main-pool": 2
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "5be515c9-c57e-501b-8205-cef2b66dd1c1": {
+    "roomId": "5be515c9-c57e-501b-8205-cef2b66dd1c1",
+    "number": "A-104",
+    "categoryId": "6b007804-5a21-5007-96e7-61c52bf8e527",
+    "buildingId": "a",
+    "floorLevel": 0,
+    "view": "garden",
+    "areaM2": 22,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 1,
+     "main-pool": 2
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "a591547d-69b1-5417-9d7d-6e03c84dc6d4": {
+    "roomId": "a591547d-69b1-5417-9d7d-6e03c84dc6d4",
+    "number": "A-105",
+    "categoryId": "6b007804-5a21-5007-96e7-61c52bf8e527",
+    "buildingId": "a",
+    "floorLevel": 0,
+    "view": "garden",
+    "areaM2": 22,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 1,
+     "main-pool": 2
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "7f149c2f-2a88-553b-bac9-52bcf03678c0": {
+    "roomId": "7f149c2f-2a88-553b-bac9-52bcf03678c0",
+    "number": "A-106",
+    "categoryId": "6b007804-5a21-5007-96e7-61c52bf8e527",
+    "buildingId": "a",
+    "floorLevel": 0,
+    "view": "garden",
+    "areaM2": 22,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 1,
+     "main-pool": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "45462f7f-19f4-568d-aab9-43f3089f66f0": {
+    "roomId": "45462f7f-19f4-568d-aab9-43f3089f66f0",
+    "number": "A-107",
+    "categoryId": "6b007804-5a21-5007-96e7-61c52bf8e527",
+    "buildingId": "a",
+    "floorLevel": 0,
+    "view": "garden",
+    "areaM2": 22,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 1,
+     "main-pool": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "6e06b7e4-6f4c-5c9a-a10a-52ae294b7adc": {
+    "roomId": "6e06b7e4-6f4c-5c9a-a10a-52ae294b7adc",
+    "number": "A-108",
+    "categoryId": "6b007804-5a21-5007-96e7-61c52bf8e527",
+    "buildingId": "a",
+    "floorLevel": 0,
+    "view": "garden",
+    "areaM2": 22,
+    "accessible": false,
+    "petFriendly": false,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 1,
+     "main-pool": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "4a3a3bf4-2257-5724-bcfe-64471e185634": {
+    "roomId": "4a3a3bf4-2257-5724-bcfe-64471e185634",
+    "number": "A-109",
+    "categoryId": "14cc7a58-ec51-53f1-8373-d810286d58b7",
+    "buildingId": "a",
+    "floorLevel": 0,
+    "view": "forest",
+    "areaM2": 40,
+    "accessible": false,
+    "petFriendly": true,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 1,
+     "main-pool": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "5b085b87-8d72-5f7c-a852-6c3a8fc7d8ea": {
+    "roomId": "5b085b87-8d72-5f7c-a852-6c3a8fc7d8ea",
+    "number": "A-110",
+    "categoryId": "14cc7a58-ec51-53f1-8373-d810286d58b7",
+    "buildingId": "a",
+    "floorLevel": 0,
+    "view": "forest",
+    "areaM2": 40,
+    "accessible": false,
+    "petFriendly": true,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 1,
+     "main-pool": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "9d69425d-8a0e-56ac-b530-273407c253b0": {
+    "roomId": "9d69425d-8a0e-56ac-b530-273407c253b0",
+    "number": "A-111",
+    "categoryId": "14cc7a58-ec51-53f1-8373-d810286d58b7",
+    "buildingId": "a",
+    "floorLevel": 0,
+    "view": "forest",
+    "areaM2": 40,
+    "accessible": false,
+    "petFriendly": true,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 2,
+     "main-pool": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   },
+   "67e60ee1-8f15-53e3-837d-2334e397484e": {
+    "roomId": "67e60ee1-8f15-53e3-837d-2334e397484e",
+    "number": "A-112",
+    "categoryId": "14cc7a58-ec51-53f1-8373-d810286d58b7",
+    "buildingId": "a",
+    "floorLevel": 0,
+    "view": "forest",
+    "areaM2": 40,
+    "accessible": false,
+    "petFriendly": true,
+    "photos": [],
+    "tourUrl": null,
+    "walkingMinutes": {
+     "reception": 2,
+     "main-pool": 1
+    },
+    "tour": {
+     "status": "placeholder",
+     "assets": [
+      {
+       "ref": "[A_PREENCHER]",
+       "alt": "[A_PREENCHER]"
+      }
+     ]
+    }
+   }
+  }
+ }
+}

@@ -1,6 +1,8 @@
 import type {
   GetPublicResortData,
   GetPublicResortResponse,
+  GetRoomDetailData,
+  GetRoomDetailResponse,
   GetSceneManifestData,
   GetSceneManifestResponse,
   LanguageTag,
@@ -44,6 +46,7 @@ function fillPath<T extends string>(template: T, params: Record<string, string>)
 export interface GuestApi {
   getResort(slug: string, lang: LanguageTag, signal?: AbortSignal): Promise<GetPublicResortResponse>;
   getSceneManifest(slug: string, signal?: AbortSignal): Promise<GetSceneManifestResponse>;
+  getRoom(slug: string, roomId: string, lang: LanguageTag, signal?: AbortSignal): Promise<GetRoomDetailResponse>;
   searchAvailability(
     slug: string,
     body: SearchAvailabilityData['body'],
@@ -77,6 +80,10 @@ export function createGuestApi(options: GuestApiOptions): GuestApi {
     getSceneManifest(slug, signal) {
       const url: GetSceneManifestData['url'] = '/v1/resorts/{slug}/scene-manifest';
       return request(fillPath(url, { slug }), { signal });
+    },
+    getRoom(slug, roomId, lang, signal) {
+      const url: GetRoomDetailData['url'] = '/v1/resorts/{slug}/rooms/{roomId}';
+      return request(fillPath(url, { slug, roomId }), { headers: { 'Accept-Language': lang }, signal });
     },
     searchAvailability(slug, body, lang, signal) {
       const url: SearchAvailabilityData['url'] = '/v1/resorts/{slug}/availability-search';

@@ -258,6 +258,24 @@ export type RoomDetail = {
     walkingMinutes: {
         [key: string]: number;
     };
+    tour?: RoomTour;
+};
+
+/**
+ * Tour do interior do quarto, como referências de assets.
+ */
+export type RoomTour = {
+    /**
+     * placeholder = ainda não há material do resort.
+     */
+    status: 'placeholder' | 'available';
+    assets: Array<{
+        /**
+         * URL do asset; `[A_PREENCHER]` enquanto `status` é `placeholder`.
+         */
+        ref: string;
+        alt: string;
+    }>;
 };
 
 export type Selection = {
@@ -644,6 +662,10 @@ export type GetRoomDetailErrors = {
      * Recurso não encontrado (inclui resort de outro tenant ou inativo).
      */
     404: Problem;
+    /**
+     * Uma dependência da API (ex. banco) está temporariamente fora do ar. Tentar de novo em instantes.
+     */
+    503: Problem;
     /**
      * Erro inesperado.
      */

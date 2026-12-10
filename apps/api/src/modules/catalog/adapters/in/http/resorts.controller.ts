@@ -1,8 +1,9 @@
 import { Controller, Get, Headers, Inject, Param, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { negotiateLanguage } from '../../../../../shared/http/language.js';
-import type { PublicResortDto, SceneManifestDto } from '../../../application/dto.js';
+import type { PublicResortDto, RoomDetailDto, SceneManifestDto } from '../../../application/dto.js';
 import { GetPublicResort } from '../../../application/get-public-resort.js';
+import { GetRoomDetail } from '../../../application/get-room-detail.js';
 import { GetSceneManifest } from '../../../application/get-scene-manifest.js';
 
 /** Thin adapter: maps HTTP to use cases. Errors become Problem Details in the global filter. */
@@ -11,6 +12,7 @@ export class ResortsController {
   constructor(
     @Inject(GetPublicResort) private readonly getPublicResort: GetPublicResort,
     @Inject(GetSceneManifest) private readonly getSceneManifest: GetSceneManifest,
+    @Inject(GetRoomDetail) private readonly getRoomDetail: GetRoomDetail,
   ) {}
 
   @Get(':slug')
@@ -23,6 +25,11 @@ export class ResortsController {
     res.setHeader('Content-Language', language);
     res.setHeader('Vary', 'Accept-Language');
     return resort;
+  }
+
+  @Get(':slug/rooms/:roomId')
+  getRoom(@Param('slug') slug: string, @Param('roomId') roomId: string): Promise<RoomDetailDto> {
+    return this.getRoomDetail.execute(slug, roomId);
   }
 
   @Get(':slug/scene-manifest')

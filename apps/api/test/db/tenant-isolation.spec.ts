@@ -128,6 +128,9 @@ describe.skipIf(!DATABASE_URL)('PostgreSQL with RLS', () => {
         expect(b.status, path).toBe(200);
         expect(b.text ?? b.body.toString(), path).toBe(a.text ?? a.body.toString());
       }
+      const roomId = seed.resorts.find((r) => r.slug === slug)!.rooms[0]!.id;
+      const room = (app: TestApp) => request(app.server).get(`/v1/resorts/${slug}/rooms/${roomId}`);
+      expect((await room(postgres)).body).toEqual((await room(memory)).body);
       const send = (app: TestApp) => request(app.server).post(`/v1/resorts/${slug}/availability-search`).send(search);
       const first = await send(postgres);
       expect(first.body).toEqual((await send(memory)).body);
@@ -139,6 +142,7 @@ describe.skipIf(!DATABASE_URL)('PostgreSQL with RLS', () => {
       const own = new Set(teste.rooms.map((r) => r.id));
       expect(res.body.rooms).toHaveLength(12);
       expect(res.body.rooms.every((r: { roomId: string }) => own.has(r.roomId))).toBe(true);
+      expect((await request(postgres.server).get(`/v1/resorts/resort-teste/rooms/${demo.rooms[0]!.id}`)).status).toBe(404);
       expect((await request(postgres.server).get('/assets/resort-teste/plans/b-f1.svg')).status).toBe(404);
     });
   });

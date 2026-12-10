@@ -19,6 +19,7 @@ import {
   GetFloorPlan,
   GetPublicResort,
   GetResortInventory,
+  GetRoomDetail,
   GetSceneManifest,
   InMemoryResortRepository,
   PostgresResortRepository,
@@ -123,6 +124,8 @@ export function createContainer(config: AppConfig, overrides: ContainerOverrides
   const getPublicResort = new GetPublicResort(tenantDirectory, resortRepository, bookingInfo, getSceneManifest);
   const getResortInventory = new GetResortInventory(tenantDirectory, resortRepository);
 
+  const getRoomDetail = new GetRoomDetail(tenantDirectory, resortRepository);
+
   const roomInventory: RoomInventoryPort = {
     async forResort(slug) {
       const inv = await getResortInventory.execute(slug);
@@ -160,6 +163,7 @@ export function createContainer(config: AppConfig, overrides: ContainerOverrides
     providers: [
       { provide: GetPublicResort, useValue: getPublicResort },
       { provide: GetSceneManifest, useValue: getSceneManifest },
+      { provide: GetRoomDetail, useValue: getRoomDetail },
       { provide: SearchAvailability, useValue: searchAvailability },
       { provide: IngestAnalyticsEvents, useValue: ingestAnalyticsEvents },
       { provide: GetFloorPlan, useValue: getFloorPlan },

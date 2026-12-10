@@ -1,14 +1,16 @@
 openapi: 3.1.0
 info:
   title: Resort 3D · API pública do hóspede (C3)
-  version: 1.1.0
+  version: 1.2.0
   summary: Dados públicos do resort, manifesto de cena e busca de disponibilidade.
   description: |
-    Contrato C3, congelado em 1.0.0 (F2); versão atual **1.1.0**. Dono: Agente de Backend. Mudança incompatível exige `2.0.0`
+    Contrato C3, congelado em 1.0.0 (F2); versão atual **1.2.0**. Dono: Agente de Backend. Mudança incompatível exige `2.0.0`
     e convivência das duas versões; acréscimos compatíveis são `MINOR`.
     O corpo de `POST /v1/events` segue o C9, que continua rascunho e fica fora deste congelamento.
 
     Changelog:
+    - 1.2.0 (S3, compatível): `GET /v1/resorts/{slug}/rooms/{roomId}` implementado; `RoomDetail` ganha o campo
+      opcional `tour` (referências de assets, hoje placeholders `[A_PREENCHER]`) e a rota documenta o 503.
     - 1.1.0 (S2, compatível): documenta o 503 `urn:resort3d:problem:service-unavailable` (dependência da
       própria API fora do ar, ex. banco), que a API já devolvia; descreve a semântica de combinação dos
       filtros, a contagem de resultados e o `stale`. Nenhum schema mudou.
@@ -168,9 +170,14 @@ paths:
   /v1/resorts/{slug}/rooms/{roomId}:
     get:
       operationId: getRoomDetail
-      x-implementation-status: planned
       tags: [resorts]
       summary: Detalhe do quarto (S3)
+      description: |
+        Atributos do quarto e minutos a pé até cada POI (rótulos em `PublicResort.pois`). Preço e regime
+        vêm da busca de disponibilidade; nome e capacidade da categoria vêm de `PublicResort.categories`.
+        Ainda não há fotos nem tour reais: `photos` vem vazio, `tourUrl` é `null` e `tour.status` é
+        `placeholder`, com referências `[A_PREENCHER]` que o cliente não deve carregar como URL.
+        Quarto inexistente ou de outro resort responde 404.
       parameters:
         - $ref: '#/components/parameters/Slug'
         - $ref: '#/components/parameters/AcceptLanguage'
@@ -184,7 +191,10 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/RoomDetail' }
+              examples:
+                placeholderTour: { $ref: '#/components/examples/RoomDetailPlaceholderTour' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
         default: { $ref: '#/components/responses/UnexpectedError' }
 
   /v1/resorts/{slug}/handoff:
@@ -637,6 +647,24 @@ components:
         photos: { type: array, items: { type: object, required: [url, alt], properties: { url: { type: string }, alt: { type: string } } } }
         tourUrl: { type: [string, 'null'] }
         walkingMinutes: { type: object, additionalProperties: { type: integer, minimum: 0 } }
+        tour: { $ref: '#/components/schemas/RoomTour' }
+
+    RoomTour:
+      type: object
+      additionalProperties: false
+      required: [status, assets]
+      description: Tour do interior do quarto, como referências de assets.
+      properties:
+        status: { type: string, enum: [placeholder, available], description: 'placeholder = ainda não há material do resort.' }
+        assets:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [ref, alt]
+            properties:
+              ref: { type: string, description: 'URL do asset; `[A_PREENCHER]` enquanto `status` é `placeholder`.' }
+              alt: { type: string }
 
     Selection:
       type: object
@@ -673,6 +701,22 @@ components:
         detail: O serviço está temporariamente indisponível. Tente novamente em instantes.
         instance: /v1/resorts/resort-demo
         traceId: 2f6c0d8e9b1a4c3d
+    RoomDetailPlaceholderTour:
+      summary: Quarto térreo, ainda sem fotos nem tour
+      value:
+        roomId: 603e98d1-6472-54ab-bf19-793bf62ea409
+        number: A-101
+        categoryId: 445f08b4-2448-5087-8713-7188a9dc1bbc
+        buildingId: a
+        floorLevel: 0
+        view: garden
+        areaM2: 30
+        accessible: true
+        petFriendly: false
+        photos: []
+        tourUrl: null
+        walkingMinutes: { reception: 4, main-pool: 2 }
+        tour: { status: placeholder, assets: [{ ref: '[A_PREENCHER]', alt: '[A_PREENCHER]' }] }
     StaySearchFamily:
       summary: 2 adultos + crianças de 4 e 9 anos, perto do parque aquático
       value:

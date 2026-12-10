@@ -13,6 +13,8 @@ type Searches = (typeof searchesJson)['searches'];
 let searches: Promise<Searches> | null = null;
 /** The recorded searches are the heavy part: fetched on the first search, never before the plan. */
 export const loadSearches = () => (searches ??= import('./fixtures/api-recording.searches.json').then((m) => m.default.searches as Searches));
+let rooms: Promise<Record<string, Record<string, JsonBodyType>>> | null = null;
+const loadRooms = () => (rooms ??= import('./fixtures/api-recording.rooms.json').then((m) => m.default.rooms as Record<string, Record<string, JsonBodyType>>));
 const LANGS: LanguageTag[] = ['pt-BR', 'es', 'en'];
 
 const problem = (status: number, body: Problem) => HttpResponse.json(body, { status, headers: { 'Content-Type': 'application/problem+json' } });
@@ -59,6 +61,12 @@ export function createHandlers(opts: { latencyMs?: number } = {}) {
       await wait();
       const m = (rec.manifests as Record<string, JsonBodyType>)[String(params.slug)];
       return m ? HttpResponse.json(m, { headers: { 'Cache-Control': 'public, max-age=300' } }) : notFound(new URL(request.url).pathname);
+    }),
+    http.get('*/v1/resorts/:slug/rooms/:roomId', async ({ params, request }) => {
+      await wait();
+      const path = new URL(request.url).pathname;
+      const hit = (await loadRooms())[String(params.slug)]?.[String(params.roomId)];
+      return hit ? HttpResponse.json(hit) : problem(404, { ...rec.problems.roomNotFound, instance: path });
     }),
     http.get('*/v1/resorts/:slug', async ({ params, request }) => {
       await wait();

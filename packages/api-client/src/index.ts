@@ -15,6 +15,8 @@ export type {
   PublicResort,
   RoomAvailability,
   RoomCategory,
+  RoomDetail,
+  RoomTour,
   StayFilters,
   StaySearch,
   TenantTheme,

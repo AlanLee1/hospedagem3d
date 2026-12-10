@@ -33,6 +33,7 @@ describe('C3/C5 contract', () => {
 
   it('OpenAPI examples validate against their component schemas (the generated types describe them)', () => {
     expect(v.component('PublicResort', example<PublicResort>('PublicResortDemo'))).toEqual([]);
+    expect(v.component('RoomDetail', example('RoomDetailPlaceholderTour'))).toEqual([]);
     expect(v.component('StaySearch', example<StaySearch>('StaySearchFamily'))).toEqual([]);
     expect(v.component('AvailabilitySearchResult', example<AvailabilitySearchResult>('AvailabilitySearchResultFamily'))).toEqual([]);
   });

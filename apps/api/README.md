@@ -25,6 +25,7 @@ Monólito modular NestJS (ADR-0001/0002). Contratos que esta API publica: C3 `co
 - Circuit breaker por resort: abre após 5 falhas seguidas, por 30 s, devolve o mesmo tipo de erro (o preço `stale` continua valendo) e então testa uma chamada. Estado por processo.
 - `/health/ready` verifica `database` (alcançável e migrado) e `cache`.
 - Plantas 2D: `GET /assets/{slug}/plans/{andar}.svg` (o `plan2d.url` do manifesto), uma forma por quarto com `id="room-<número>"`, duas fileiras e um corredor.
+- Detalhe do quarto: `GET /v1/resorts/{slug}/rooms/{roomId}` (404 para quarto de outro resort). Sem fotos nem tour reais: `tour.status: placeholder` com referências `[A_PREENCHER]`.
 
 Teste de integração (banco descartável: o schema `public` é recriado):
 

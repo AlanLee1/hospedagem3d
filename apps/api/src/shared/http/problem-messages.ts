@@ -19,6 +19,10 @@ export interface ProblemMessages {
   readonly internal: { readonly title: string; readonly detail: string };
 }
 
+/** Resources named in `notFoundDetail`; the others read the same in the three languages. */
+const RESOURCES: Record<string, Partial<Record<Language, string>>> = { Room: { 'pt-BR': 'Quarto', es: 'Habitación' } };
+const named = (resource: string, language: Language) => RESOURCES[resource]?.[language] ?? resource;
+
 const quoted = (identifier?: string) => (identifier === undefined ? '' : ` "${identifier}"`);
 
 export const PROBLEM_MESSAGES: Record<Language, ProblemMessages> = {
@@ -28,7 +32,7 @@ export const PROBLEM_MESSAGES: Record<Language, ProblemMessages> = {
     unreadableBody: 'Corpo da requisição ilegível (JSON inválido?).',
     unknownScenario: 'Cenário do motor fake desconhecido.',
     notFoundTitle: 'Recurso não encontrado',
-    notFoundDetail: (resource, id) => `${resource}${quoted(id)} não encontrado.`,
+    notFoundDetail: (resource, id) => `${named(resource, 'pt-BR')}${quoted(id)} não encontrado.`,
     payloadTooLargeTitle: 'Corpo da requisição grande demais',
     unsupportedMediaTitle: 'Formato de conteúdo não suportado',
     requestErrorTitle: 'Erro na requisição',
@@ -44,7 +48,7 @@ export const PROBLEM_MESSAGES: Record<Language, ProblemMessages> = {
     unreadableBody: 'No se pudo leer el cuerpo de la solicitud (¿JSON no válido?).',
     unknownScenario: 'Escenario del motor simulado desconocido.',
     notFoundTitle: 'Recurso no encontrado',
-    notFoundDetail: (resource, id) => `${resource}${quoted(id)} no encontrado.`,
+    notFoundDetail: (resource, id) => `${named(resource, 'es')}${quoted(id)} no encontrad${resource === 'Room' ? 'a' : 'o'}.`,
     payloadTooLargeTitle: 'El cuerpo de la solicitud es demasiado grande',
     unsupportedMediaTitle: 'Formato de contenido no admitido',
     requestErrorTitle: 'Error en la solicitud',

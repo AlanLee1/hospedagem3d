@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createContractValidator } from '@resort3d/api-client/testing';
 import recording from '../src/mocks/fixtures/api-recording.json';
+import { rooms } from '../src/mocks/fixtures/api-recording.rooms.json';
 import { searches } from '../src/mocks/fixtures/api-recording.searches.json';
 import { track } from '../src/app/analytics';
 
@@ -14,7 +15,9 @@ describe('mock fixtures follow the contracts (C3/C5)', () => {
       expect(v.component('StaySearch', s.request)).toEqual([]);
       expect(v.component('AvailabilitySearchResult', s.body)).toEqual([]);
     }
+    for (const byId of Object.values(rooms)) for (const r of Object.values(byId)) expect(v.component('RoomDetail', r)).toEqual([]);
     expect(v.problem(recording.problems.notFound)).toEqual([]);
+    expect(v.problem(recording.problems.roomNotFound)).toEqual([]);
     for (const p of [recording.problems.engineDown, recording.problems.engineTimeout, recording.problems.engineInvalid]) expect(v.problem(p.body)).toEqual([]);
     expect(searches.filter((s) => s.scenario === 'stale').every((s) => s.body.stale)).toBe(true);
   });
