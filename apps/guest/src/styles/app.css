@@ -6,7 +6,10 @@ html { --r3d-clear-top: 0px; --r3d-clear-bottom: 0px; scroll-padding-block: calc
 .r3d-tray :focus { scroll-margin-bottom: calc(-1 * (var(--r3d-clear-bottom) + var(--space-2))); }
 .r3d-page { min-height: 100dvh; display: flex; flex-direction: column; }
 .r3d-page--plain { padding: var(--space-4); }
-.r3d-main { flex: 1; display: grid; gap: var(--space-3); padding: var(--space-3) var(--space-4) calc(var(--space-16) + var(--space-8) + env(safe-area-inset-bottom)); max-width: 1440px; width: 100%; margin: 0 auto; align-content: start; }
+.r3d-main { flex: 1; display: grid; gap: var(--space-3); padding: var(--space-3) var(--space-4); max-width: 1440px; width: 100%; margin: 0 auto; align-content: start; }
+/* Room left at the end of the page = measured height of the bars stuck to the bottom (action bar and tray,
+   S3-QA-D11). lg+ overrides it: there the tray is sticky and takes its own place in the flow. */
+.r3d-main { padding-bottom: calc(max(var(--r3d-clear-bottom), env(safe-area-inset-bottom)) + var(--space-6)); }
 .r3d-loading { margin: 0; font-size: var(--typography-small-font-size); color: var(--color-text-secondary); }
 
 .r3d-header { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: var(--space-3); min-height: 56px; padding: 0 var(--space-4); background: var(--color-surface-raised); border-bottom: 1px solid var(--color-border-subtle); }
@@ -187,7 +190,6 @@ html { --r3d-clear-top: 0px; --r3d-clear-bottom: 0px; scroll-padding-block: calc
 /* ---------- S3: decide ---------- */
 .r3d-bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; }
 .r3d-bottom .r3d-actionbar { position: static; }
-.r3d-main--tray { padding-bottom: calc(var(--space-16) * 3 + env(safe-area-inset-bottom)); }
 .r3d-tray { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4); background: var(--color-surface-raised); border-top: 1px solid var(--color-border-subtle); }
 .r3d-tray ul { display: flex; flex-wrap: wrap; gap: var(--space-2); list-style: none; margin: 0; padding: 0; width: 100%; }
 .r3d-tray li { display: inline-flex; align-items: center; gap: var(--space-2); padding-left: var(--space-2); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-md); font-weight: 700; }
@@ -247,16 +249,24 @@ html { --r3d-clear-top: 0px; --r3d-clear-bottom: 0px; scroll-padding-block: calc
   .r3d-compare tfoot .r3d-btn { padding-inline: var(--space-1); }
 }
 @media (min-width: 1024px) {
-  .r3d-main--tray { padding-bottom: var(--space-8); }
   .r3d-tray { position: sticky; bottom: 0; z-index: 5; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-md); }
   .r3d-tray ul { width: auto; }
   .r3d-active-filters { flex-wrap: nowrap; }
-  /* lg: the card lies over the centre; xl: it sits beside it. */
-  .r3d-room-panel { position: fixed; top: 72px; right: 0; bottom: 0; width: 360px; z-index: 9; box-shadow: var(--shadow-sheet); }
+  /* lg: the card is fixed on the right and the page keeps that strip free for it, so it never covers a control
+     (S3-QA-D17); xl: it sits in a grid column. */
+  .r3d-main--card { padding-right: calc(360px + var(--space-4)); }
+  .r3d-room-panel { position: fixed; top: var(--r3d-clear-top); right: 0; bottom: 0; width: 360px; z-index: 9; box-shadow: var(--shadow-sheet); }
+  /* No room for three columns below 1280 px: the filters give way while the card is open (their chips stay). */
+  .r3d-main--filters.r3d-main--card { grid-template-columns: minmax(0, 1fr); }
+  .r3d-main--card .r3d-filters { display: none; }
+}
+@media (min-width: 1280px) {
+  .r3d-main--filters.r3d-main--card { grid-template-columns: 320px minmax(0, 1fr); }
+  .r3d-main--card .r3d-filters { display: grid; }
 }
 @media (min-width: 1440px) {
-  .r3d-main--card { grid-template-columns: minmax(0, 1fr) 360px; }
+  .r3d-main--card { grid-template-columns: minmax(0, 1fr) 360px; padding-right: var(--space-4); }
   .r3d-main--filters.r3d-main--card { grid-template-columns: 320px minmax(0, 1fr) 360px; }
   .r3d-main--card .r3d-list__items { grid-template-columns: repeat(2, 1fr); }
-  .r3d-room-panel { position: sticky; top: calc(72px + var(--space-3)); bottom: auto; width: auto; max-height: calc(100dvh - 96px); align-self: start; box-shadow: none; }
+  .r3d-room-panel { position: sticky; top: calc(var(--r3d-clear-top) + var(--space-3)); bottom: auto; width: auto; max-height: calc(100dvh - var(--r3d-clear-top) - 2 * var(--space-3)); align-self: start; box-shadow: none; }
 }

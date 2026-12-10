@@ -109,7 +109,11 @@ function LanguageSwitcher({ languages, onChange }: { languages: readonly Languag
           role="menu"
           className="r3d-lang__menu"
           onKeyDown={(e) => {
-            if (e.key === 'Escape') close();
+            if (e.key === 'Escape') {
+              // Handled here: the room panel must not close too.
+              e.preventDefault();
+              close();
+            }
             if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
               e.preventDefault();
               const items = [...(menu.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? [])];

@@ -47,15 +47,17 @@ export function RoomCard(props: RoomCardProps) {
   const [shot, setShot] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const [opener] = useState(() => document.activeElement as HTMLElement | null);
-  // Closing sends the focus back to where it came from, else to the room marker on screen (S3-QA-D09). The
-  // sheet's Dialog restores its opener too, but the plan is redrawn under it and that marker may be gone
-  // (S3-QA-D12).
+  // Closing sends the focus back to where it came from, else to the room on screen: its marker (S3-QA-D09) or,
+  // in the list, its "Details" button (shared link). The sheet's Dialog restores its opener too, but the plan
+  // is redrawn under it and that marker may be gone (S3-QA-D12).
   const close = () => {
     props.onClose();
     setTimeout(() => {
-      const markers = document.querySelectorAll<HTMLElement>(`[data-room-id="${room.roomId}"], [data-testid="scene-room-${room.number}"]`);
+      const markers = document.querySelectorAll<HTMLElement>(
+        `[data-room-id="${room.roomId}"], [data-testid="scene-room-${room.number}"], [data-testid="list-room-${room.number}"] button`,
+      );
       const marker = [...markers].find((m) => !m.closest('[hidden]'));
-      (opener && opener !== document.body && opener.isConnected ? opener : marker)?.focus();
+      (opener && opener !== document.body && opener.isConnected && !opener.closest('[hidden]') ? opener : marker)?.focus();
     });
   };
 
@@ -70,6 +72,18 @@ export function RoomCard(props: RoomCardProps) {
   useEffect(() => {
     if (props.variant === 'panel' && !document.activeElement?.closest('.r3d-scene')) heading.current?.focus({ preventScroll: true });
   }, [props.variant, room.roomId]);
+
+  // The panel is not a Dialog: Esc closes it from anywhere on the page (S3-QA-D17). A dialog or menu on top
+  // keeps its own Esc.
+  useEffect(() => {
+    if (props.variant !== 'panel') return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('[aria-modal="true"]')) return;
+      close();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  });
 
   const title = t('roomCard.title', { number: room.number });
   const price: ReactNode = !availability ? (

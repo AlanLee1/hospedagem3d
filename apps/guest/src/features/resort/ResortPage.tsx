@@ -616,7 +616,7 @@ function ResortContent(props: {
         demo={DEMO_SLUGS.has(slug)}
         search={desktop ? summary('fields') : null}
       />
-      <main className={`r3d-main${sidePanel ? ' r3d-main--filters' : ''}${desktop && cardRoom ? ' r3d-main--card' : ''}${tray ? ' r3d-main--tray' : ''}`}>
+      <main className={`r3d-main${sidePanel ? ' r3d-main--filters' : ''}${desktop && cardRoom ? ' r3d-main--card' : ''}`}>
         {sidePanel ? (
           <FilterSidePanel
             data={filterData}

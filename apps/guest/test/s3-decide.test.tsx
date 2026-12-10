@@ -175,4 +175,21 @@ describe('S3 · QA defects, cycle 1', () => {
     await user.click(within(card).getByRole('button', { name: 'Fechar' }));
     await waitFor(() => expect(document.activeElement).toBe(tile('C-108')));
   });
+
+  it('Esc closes the desktop panel from outside it and focuses the linked room in the list (D17)', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(window, 'matchMedia').mockImplementation(
+      (query) => ({ matches: query.includes('min-width'), media: query, addEventListener: () => undefined, removeEventListener: () => undefined }) as unknown as MediaQueryList,
+    );
+    renderPage(`/resort-demo?${COUPLE}&view=list&room=C-108`);
+    await screen.findByTestId('room-card');
+    // The language menu keeps its own Esc.
+    await user.click(screen.getByRole('button', { name: /Idioma/ }));
+    await user.keyboard('{Escape}');
+    expect(screen.getByTestId('room-card')).toBeTruthy();
+    expect(screen.queryByRole('menu')).toBeNull();
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(params().has('room')).toBe(false));
+    await waitFor(() => expect(document.activeElement?.getAttribute('aria-label')).toBe('Detalhes do quarto C-108'));
+  });
 });

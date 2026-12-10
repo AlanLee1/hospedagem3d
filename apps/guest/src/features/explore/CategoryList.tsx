@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { floorById, isSoldOut, roomsInOrder, type CategoryListEntry, type RoomStateMap } from '@resort3d/domain';
 import type { AvailabilitySearchResult, SceneManifest } from '@resort3d/api-client';
 import { Button } from '@resort3d/ui';
@@ -23,6 +23,10 @@ export function CategoryList(props: { entries: CategoryListEntry[]; manifest: Sc
   const totalFree = props.entries.reduce((n, e) => n + e.freeRooms, 0);
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
   const selectedCategory = props.manifest.rooms.find((r) => r.roomId === props.selectedRoomId)?.categoryId;
+  // The category opened by a linked room stays open after the card closes: the focus returns to its row.
+  useEffect(() => {
+    if (selectedCategory) setToggled((s) => (selectedCategory in s ? s : { ...s, [selectedCategory]: true }));
+  }, [selectedCategory]);
   const ordered = roomsInOrder(props.manifest);
   const nearest = (minutes: SceneManifest['rooms'][number]['walkingMinutes']) =>
     props.manifest.pois
