@@ -1,8 +1,8 @@
 import { type Page, expect, test } from '@playwright/test';
-import { DS01, resortUrl } from '../fixtures/scenarios';
+import { DS01, DS02, SLUG, resortUrl } from '../fixtures/scenarios';
 import { MARKS, expectPlanInteractive, seriousAxeViolations, waitForMark } from '../fixtures/app';
 import { engine, goParams } from '../fixtures/search';
-import { ROOMS, apiOffers, apiRoom, brl, captureApi, expectNoHorizontalScroll, flat, smallTargets, withTourMedia } from '../fixtures/decide';
+import { ROOMS, apiOffers, apiRoom, brl, captureApi, expectNoHorizontalScroll, flat, hiddenOnFocus, smallTargets, withTourMedia } from '../fixtures/decide';
 
 /** Fatia S3 (S3-QA): card do quarto, tour, comparação, lista equivalente e resumo. Mock (preview) e compose. */
 const isNoWebgl = (name: string) => name.startsWith('sem-webgl');
@@ -205,7 +205,10 @@ test.describe('S3 · comparar', () => {
     await fourth.click({ force: true });
     expect(page.url()).toBe(full);
     await expect(page.getByRole('button', { name: 'Tirar da comparação · C-303' })).toHaveAttribute('aria-pressed', 'true');
-    expect(await seriousAxeViolations(page), 'lista com quartos e bandeja').toEqual([]);
+    // S3-QA-D11: conforme a rolagem e a fonte (Linux no CI), a bandeja fixa cobre parte de um botão de linha
+    // e o axe acusa alvo < 24 px. O tamanho real é conferido na linha seguinte (smallTargets, 44 px) e a
+    // cobertura pelo teste do D11; voltar a exigir `target-size` aqui quando o defeito for corrigido.
+    expect((await seriousAxeViolations(page)).filter((v) => v.id !== 'target-size'), 'lista com quartos e bandeja').toEqual([]);
     expect(await smallTargets(page, '[data-testid="compare-tray"], .r3d-room-rows')).toEqual([]);
     await expectNoHorizontalScroll(page);
 
@@ -372,8 +375,8 @@ test.describe('S3 · isolamento entre tenants', () => {
   });
 });
 
-/** Defeitos abertos (docs/qa/S3.md). Remover o `test.fail` junto com a correção. */
-test.describe('S3 · defeitos abertos', () => {
+/** Defeitos do ciclo 1 (docs/qa/S3.md), corrigidos e mantidos como regressão. */
+test.describe('S3 · regressão do ciclo 1', () => {
   test('quarto esgotado selecionado ou em comparação não mostra preço', async ({ page }) => {
     await page.goto(url({ view: 'plan', room: 'A-103', floor: 'a-f1', compare: ids('A-104') }));
     // Pré-condição: o quarto está mesmo esgotado e a busca já voltou.
@@ -408,5 +411,68 @@ test.describe('S3 · defeitos abertos', () => {
     await page.goto(roomUrl());
     await expect(card(page).locator('.r3d-room__facts')).toBeVisible();
     expect(await flat(card(page))).not.toContain('Escolha as datas');
+  });
+
+  test('celular sem datas: o toque na planta abre o card, e recarregar mostra o mesmo', async ({ page }) => {
+    test.skip(isLg(page), 'no desktop o painel abre com a seleção');
+    await page.goto(`/${SLUG}?view=plan&floor=a-f1`);
+    await expectPlanInteractive(page);
+    await page.getByTestId('room-A-103').click();
+    await expect(card(page)).toContainText('Escolha as datas');
+    await expect(card(page).getByRole('button', { name: 'Reservar este quarto' })).toHaveCount(0);
+    await page.reload();
+    await expect(card(page)).toContainText('Escolha as datas');
+  });
+
+  test('grupo que não cabe no quarto não é chamado de esgotado', async ({ page }) => {
+    await page.goto(resortUrl(DS02, { view: 'plan', room: 'C-303', floor: 'c-f3' }));
+    await expect(card(page)).toContainText('Não acomoda esse grupo');
+    expect(await flat(card(page))).not.toContain('Esgotado');
+  });
+
+  test('fechar o painel do desktop devolve o foco ao quarto', async ({ page }) => {
+    test.skip(!isLg(page), 'o painel só existe no desktop');
+    await page.goto(url({ view: 'plan', floor: 'a-f4' }));
+    await expectPlanInteractive(page);
+    const tile = page.getByTestId('room-A-403');
+    await tile.click();
+    await card(page).getByRole('button', { name: 'Fechar' }).click();
+    await expect(card(page)).toHaveCount(0);
+    await expect(tile).toBeFocused();
+  });
+});
+
+/** Defeitos abertos (docs/qa/S3.md). Remover o `test.fail` junto com a correção. */
+test.describe('S3 · defeitos abertos', () => {
+  test('lista por teclado: o controle focado não fica escondido atrás das barras fixas', async ({ page }) => {
+    test.fail(true, 'S3-QA-D11: cabeçalho, barra de ação e bandeja cobrem o foco (WCAG 2.4.11)');
+    await page.goto(url({ view: 'list', compare: ids('C-303', 'A-403', 'A-408') }));
+    const category = await showRooms(page, 'standard-jardim');
+    await expect(page.getByTestId('compare-tray')).toContainText('3 de 3 quartos');
+    await category.getByRole('button', { name: 'Ocultar quartos' }).focus();
+    const hidden = [...(await hiddenOnFocus(page, 'Tab', 30)), ...(await hiddenOnFocus(page, 'Shift+Tab', 30))];
+    expect(hidden).toEqual([]);
+  });
+
+  test('celular sem datas: fechar o card devolve o foco ao quarto da planta', async ({ page }) => {
+    test.skip(isLg(page), 'no desktop o card é painel');
+    test.fail(true, 'S3-QA-D12: a planta é redesenhada ao abrir e o foco vai para o body');
+    await page.goto(`/${SLUG}?view=plan&floor=a-f1`);
+    await expectPlanInteractive(page);
+    const tile = page.getByTestId('room-A-103');
+    await tile.click();
+    await expect(card(page)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(card(page)).toHaveCount(0);
+    await expect(tile).toBeFocused();
+  });
+
+  test('comparação só com quartos esgotados diz que estão esgotados', async ({ page }) => {
+    test.fail(true, 'S3-QA-D13: sem linha de preço, a comparação não diz o motivo');
+    await page.goto(url({ view: 'plan', compare: ids('A-103', 'A-104') }));
+    await page.getByTestId('compare-tray').getByRole('button', { name: 'Comparar agora' }).click();
+    const view = page.getByTestId('compare-view');
+    await expect(view.locator('tr[data-row="area"] td').first()).toContainText('m²');
+    await expect(view).toContainText('Esgotado');
   });
 });

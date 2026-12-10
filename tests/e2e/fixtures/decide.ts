@@ -98,3 +98,28 @@ export async function smallTargets(page: Page, selector: string) {
     ),
   );
 }
+
+/**
+ * Percorre a página com a tecla e devolve os controles da lista que receberam o foco 100% cobertos por
+ * outro elemento, como uma barra fixa (WCAG 2.4.11).
+ */
+export async function hiddenOnFocus(page: Page, key: 'Tab' | 'Shift+Tab', presses: number): Promise<string[]> {
+  const hidden: string[] = [];
+  for (let i = 0; i < presses; i++) {
+    await page.keyboard.press(key);
+    const name = await page.evaluate(() => {
+      const el = document.activeElement as HTMLElement;
+      if (!el.closest('.r3d-list')) return null;
+      const b = el.getBoundingClientRect();
+      const visible = [0, 1, 2, 3, 4].some((ix) =>
+        [0, 1, 2].some((iy) => {
+          const hit = document.elementFromPoint(b.left + 1 + ((b.width - 2) * ix) / 4, b.top + 1 + ((b.height - 2) * iy) / 2);
+          return !!hit && el.contains(hit);
+        }),
+      );
+      return visible ? null : (el.getAttribute('aria-label') ?? el.textContent ?? el.tagName);
+    });
+    if (name) hidden.push(`${key}: ${name}`);
+  }
+  return hidden;
+}
