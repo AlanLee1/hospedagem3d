@@ -19,6 +19,9 @@ export interface StayScenario {
 export const DS01: StayScenario = { id: 'DS-01', checkIn: '2027-01-10', checkOut: '2027-01-14', adults: 2, childrenAges: [] };
 export const DS02: StayScenario = { id: 'DS-02', checkIn: '2027-01-10', checkOut: '2027-01-14', adults: 2, childrenAges: [4, 9] };
 
+export const DS03: StayScenario = { id: 'DS-03', checkIn: '2027-01-10', checkOut: '2027-01-12', adults: 2, childrenAges: [0, 17] };
+export const DS06: StayScenario = { id: 'DS-06', checkIn: '2027-01-10', checkOut: '2027-01-14', adults: 6, childrenAges: [3, 5, 8, 11] };
+
 /** Quarto livre conhecido em DS-01/DS-02 no seed atual (bloco A, 3º andar, Suíte Master). */
 export const FREE_ROOM = { number: 'A-403', floorLabel: '3º', floorId: 'a-f4' } as const;
 
