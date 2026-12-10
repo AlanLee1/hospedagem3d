@@ -205,7 +205,12 @@ test.describe('S3 · comparar', () => {
     await fourth.click({ force: true });
     expect(page.url()).toBe(full);
     await expect(page.getByRole('button', { name: 'Tirar da comparação · C-303' })).toHaveAttribute('aria-pressed', 'true');
+    // O axe mede `target-size` na rolagem em que a página parou: um botão meio coberto por barra colada
+    // acusa alvo < 24 px conforme a fonte (Linux no CI). As barras soltam só para a varredura; o foco
+    // coberto tem teste próprio (S3-QA-D11) e o tamanho dos alvos é conferido por `smallTargets`.
+    const unstuck = await page.addStyleTag({ content: '.r3d-header, .r3d-tray, .r3d-bottom { position: static !important; }' });
     expect(await seriousAxeViolations(page), 'lista com quartos e bandeja').toEqual([]);
+    await unstuck.evaluate((el: Element) => el.remove());
     expect(await smallTargets(page, '[data-testid="compare-tray"], .r3d-room-rows')).toEqual([]);
     await expectNoHorizontalScroll(page);
 
@@ -460,6 +465,31 @@ test.describe('S3 · defeitos abertos', () => {
     await page.keyboard.press('Escape');
     await expect(card(page)).toHaveCount(0);
     await expect(tile).toBeFocused();
+  });
+
+  test('celular com a bandeja cheia: o último "Ver quartos" não fica preso sob as barras', async ({ page }) => {
+    test.skip(isLg(page), 'no desktop a bandeja não cobre o fim da página');
+    test.fail(true, 'S3-QA-D11: a folga do fim da página (192 px) é menor que bandeja + barra de ação (250 px)');
+    await page.goto(url({ view: 'list', compare: ids('C-303', 'A-403', 'A-408') }));
+    await expect(page.getByTestId('compare-tray')).toContainText('3 de 3 quartos');
+    const last = page.locator('.r3d-list button[aria-expanded]').last();
+    await expect(last).toBeVisible();
+    await last.click({ timeout: 5_000 });
+    await expect(last).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  test('desktop 1024 px: o painel do quarto não esconde o foco sem saída pelo Esc', async ({ page }) => {
+    test.skip(!isLg(page), 'o painel só existe no desktop');
+    test.fail(true, 'S3-QA-D17: o painel fixo cobre a lista e Esc não o fecha (WCAG 2.4.11)');
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await page.goto(url({ view: 'list' }));
+    const category = await showRooms(page, 'standard-jardim');
+    await category.getByRole('button', { name: /^Detalhes/ }).first().press('Enter');
+    await expect(card(page).locator('.r3d-room__facts')).toBeVisible();
+    if ((await hiddenOnFocus(page, 'Shift+Tab', 1)).length) {
+      await page.keyboard.press('Escape');
+      await expect(card(page)).toHaveCount(0);
+    }
   });
 
   test('comparação só com quartos esgotados diz que estão esgotados', async ({ page }) => {
