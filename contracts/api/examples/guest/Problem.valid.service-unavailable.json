@@ -1,0 +1,8 @@
+{
+  "type": "urn:resort3d:problem:service-unavailable",
+  "title": "Serviço indisponível",
+  "status": 503,
+  "detail": "O serviço está temporariamente indisponível. Tente novamente em instantes.",
+  "instance": "/v1/resorts/resort-demo",
+  "traceId": "2f6c0d8e9b1a4c3d"
+}

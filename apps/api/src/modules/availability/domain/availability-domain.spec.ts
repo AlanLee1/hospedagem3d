@@ -136,6 +136,11 @@ describe('assembleAvailability', () => {
     expect(view.categories[0]!.matchingRooms).toBe(1);
     expect(assembleAvailability({ ...base, exactRoomAllowed: false, quotes: [quote()] }).rooms.some((r) => r.exactRoomSelectable)).toBe(false);
   });
+  it('lists offers in canonical board order whatever the engine order', () => {
+    const q = quote();
+    const view = assembleAvailability({ ...base, quotes: [{ ...q, rates: [...q.rates].reverse() }] });
+    expect(view.categories[0]!.offers.map((o) => o.boardType)).toEqual(['breakfast', 'all-inclusive']);
+  });
   it('applies board filter to offers and price filter to the category', () => {
     const allInc = assembleAvailability({ ...base, quotes: [quote()], filters: filters({ boardTypes: ['all-inclusive'] }) }).categories[0]!;
     expect(allInc.offers.map((o) => o.boardType)).toEqual(['all-inclusive']);

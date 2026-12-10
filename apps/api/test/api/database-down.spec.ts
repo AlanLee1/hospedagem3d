@@ -2,6 +2,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { isConnectionFailure } from '../../src/shared/db/postgres.js';
 import { startTestApp, type TestApp } from '../helpers/app.js';
+import { createContractsAjv, responseValidator } from '../helpers/contracts.js';
 
 /** S1-QA-D02: nothing listens on port 1, so the real pg client fails to connect. */
 describe('database down', () => {
@@ -31,6 +32,16 @@ describe('database down', () => {
       traceId: expect.any(String),
     });
     expect(res.text).not.toMatch(/ECONNREFUSED|127\.0\.0\.1|secret|postgres/i);
+  });
+
+  it.each([
+    ['get', '/v1/resorts/resort-demo', '/v1/resorts/{slug}'],
+    ['get', '/v1/resorts/resort-demo/scene-manifest', '/v1/resorts/{slug}/scene-manifest'],
+    ['post', '/v1/resorts/resort-demo/availability-search', '/v1/resorts/{slug}/availability-search'],
+  ] as const)('C3 1.1.0 documents the 503 of %s %s', async (method, path, template) => {
+    const res = await request(api.server)[method](path).send(method === 'post' ? search : undefined);
+    const validate = responseValidator(createContractsAjv(), method, template, 503, 'application/problem+json');
+    expect(validate(res.body), JSON.stringify(validate.errors)).toBe(true);
   });
 
   it('keeps liveness up and reports not ready', async () => {

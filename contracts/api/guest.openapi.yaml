@@ -1,14 +1,17 @@
 openapi: 3.1.0
 info:
   title: Resort 3D · API pública do hóspede (C3)
-  version: 1.0.0
+  version: 1.1.0
   summary: Dados públicos do resort, manifesto de cena e busca de disponibilidade.
   description: |
-    Contrato C3, **congelado em 1.0.0** (F2). Dono: Agente de Backend. Mudança incompatível exige `2.0.0`
+    Contrato C3, congelado em 1.0.0 (F2); versão atual **1.1.0**. Dono: Agente de Backend. Mudança incompatível exige `2.0.0`
     e convivência das duas versões; acréscimos compatíveis são `MINOR`.
     O corpo de `POST /v1/events` segue o C9, que continua rascunho e fica fora deste congelamento.
 
     Changelog:
+    - 1.1.0 (S2, compatível): documenta o 503 `urn:resort3d:problem:service-unavailable` (dependência da
+      própria API fora do ar, ex. banco), que a API já devolvia; descreve a semântica de combinação dos
+      filtros, a contagem de resultados e o `stale`. Nenhum schema mudou.
     - 1.0.0: níveis de andar passam a ordinais com **0 = térreo** (antes 1); `theme.logo.url` aceita caminho
       relativo à origem do app (`uri-reference`); textos de Problem Details seguem `Accept-Language`;
       arredondamento de preço do motor fake publicado em `apps/api/README.md`.
@@ -68,6 +71,7 @@ paths:
               examples:
                 resortDemo: { $ref: '#/components/examples/PublicResortDemo' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
         default: { $ref: '#/components/responses/UnexpectedError' }
 
   /v1/resorts/{slug}/scene-manifest:
@@ -99,6 +103,7 @@ paths:
         '304':
           description: O manifesto não mudou desde o `ETag` informado.
         '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
         default: { $ref: '#/components/responses/UnexpectedError' }
 
   /v1/resorts/{slug}/availability-search:
@@ -111,6 +116,22 @@ paths:
         e, por quarto, se está disponível, se atende aos filtros e se pode ser escolhido como quarto exato.
         O Frontend usa `rooms[].available` + `rooms[].matchesFilters` para acender ou esmaecer o mesmo
         conjunto no 3D, na planta 2D e na lista.
+
+        Combinação dos filtros (determinística: a ordem e a repetição dos valores não importam):
+        grupos diferentes se somam (E); em `categoryIds`, `views`, `floors` e `boardTypes` basta um
+        valor do grupo (OU); em `near` o quarto precisa estar perto de **todos** os POIs; lista vazia,
+        campo ausente ou `false` não filtram. `boardTypes` também restringe `offers`, `fromNightly` e
+        `fromTotal`; `priceRange` (limites inclusivos) usa o `fromNightly` já restrito ao regime.
+        Sem oferta que atenda a regime ou preço, os quartos da categoria ficam com `matchesFilters: false`.
+        Os filtros nunca mudam `available` nem os preços de uma oferta.
+
+        Contagem de resultados: quartos com `available && matchesFilters`, igual à soma de
+        `categories[].matchingRooms`.
+
+        Crianças: a idade define o preço e se a categoria acomoda o grupo; a ordem das idades não importa.
+
+        Se o motor falha e há cotação válida em cache (mesmas datas e ocupação), a resposta é 200 com
+        `stale: true` e o `quotedAt` original; os filtros se aplicam normalmente sobre ela.
 
         Filtros: `near` considera um POI "perto" quando a caminhada é de até `nearThresholdMinutes`
         minutos (devolvido na resposta). `priceRange` compara o menor preço por noite da categoria.
@@ -309,17 +330,30 @@ components:
                 code: CHECKOUT_NOT_AFTER_CHECKIN
                 message: O check-out deve ser depois do check-in.
     BookingEngineUnavailable:
-      description: O motor de reservas falhou e não há preço em cache. Nenhum preço é inventado.
+      description: |
+        `booking-engine-unavailable`: o motor de reservas falhou e não há preço em cache.
+        `service-unavailable`: uma dependência da própria API (ex. banco) está fora do ar.
+        Nos dois casos nenhum preço é inventado; o cliente decide pelo `type`.
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
-          example:
-            type: urn:resort3d:problem:booking-engine-unavailable
-            title: Motor de reservas indisponível
-            status: 503
-            detail: Não foi possível consultar preços agora. Tente novamente em instantes.
-            instance: /v1/resorts/resort-demo/availability-search
-            traceId: 2f6c0d8e9b1a4c3d
+          examples:
+            bookingEngine:
+              value:
+                type: urn:resort3d:problem:booking-engine-unavailable
+                title: Motor de reservas indisponível
+                status: 503
+                detail: Não foi possível consultar preços agora. Tente novamente em instantes.
+                instance: /v1/resorts/resort-demo/availability-search
+                traceId: 2f6c0d8e9b1a4c3d
+            service: { $ref: '#/components/examples/ProblemServiceUnavailable' }
+    ServiceUnavailable:
+      description: Uma dependência da API (ex. banco) está temporariamente fora do ar. Tentar de novo em instantes.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples:
+            service: { $ref: '#/components/examples/ProblemServiceUnavailable' }
     BookingEngineTimeout:
       description: O motor de reservas não respondeu no tempo limite e não há preço em cache.
       content:
@@ -630,6 +664,15 @@ components:
         expiresAt: { type: string, format: date-time }
 
   examples:
+    ProblemServiceUnavailable:
+      summary: Banco fora do ar
+      value:
+        type: urn:resort3d:problem:service-unavailable
+        title: Serviço indisponível
+        status: 503
+        detail: O serviço está temporariamente indisponível. Tente novamente em instantes.
+        instance: /v1/resorts/resort-demo
+        traceId: 2f6c0d8e9b1a4c3d
     StaySearchFamily:
       summary: 2 adultos + crianças de 4 e 9 anos, perto do parque aquático
       value:

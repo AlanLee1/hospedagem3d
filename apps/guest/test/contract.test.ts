@@ -15,7 +15,8 @@ describe('mock fixtures follow the contracts (C3/C5)', () => {
       expect(v.component('AvailabilitySearchResult', s.body)).toEqual([]);
     }
     expect(v.problem(recording.problems.notFound)).toEqual([]);
-    expect(v.problem(recording.problems.engineDown.body)).toEqual([]);
+    for (const p of [recording.problems.engineDown, recording.problems.engineTimeout, recording.problems.engineInvalid]) expect(v.problem(p.body)).toEqual([]);
+    expect(searches.filter((s) => s.scenario === 'stale').every((s) => s.body.stale)).toBe(true);
   });
 });
 

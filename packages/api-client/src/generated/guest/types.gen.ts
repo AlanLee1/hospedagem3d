@@ -499,6 +499,10 @@ export type GetPublicResortErrors = {
      */
     404: Problem;
     /**
+     * Uma dependência da API (ex. banco) está temporariamente fora do ar. Tentar de novo em instantes.
+     */
+    503: Problem;
+    /**
      * Erro inesperado.
      */
     default: Problem;
@@ -535,6 +539,10 @@ export type GetSceneManifestErrors = {
      * Recurso não encontrado (inclui resort de outro tenant ou inativo).
      */
     404: Problem;
+    /**
+     * Uma dependência da API (ex. banco) está temporariamente fora do ar. Tentar de novo em instantes.
+     */
+    503: Problem;
     /**
      * Erro inesperado.
      */
@@ -588,7 +596,10 @@ export type SearchAvailabilityErrors = {
      */
     502: Problem;
     /**
-     * O motor de reservas falhou e não há preço em cache. Nenhum preço é inventado.
+     * `booking-engine-unavailable`: o motor de reservas falhou e não há preço em cache.
+     * `service-unavailable`: uma dependência da própria API (ex. banco) está fora do ar.
+     * Nos dois casos nenhum preço é inventado; o cliente decide pelo `type`.
+     *
      */
     503: Problem;
     /**
@@ -685,7 +696,10 @@ export type CreateCheckoutHandoffErrors = {
      */
     409: Problem;
     /**
-     * O motor de reservas falhou e não há preço em cache. Nenhum preço é inventado.
+     * `booking-engine-unavailable`: o motor de reservas falhou e não há preço em cache.
+     * `service-unavailable`: uma dependência da própria API (ex. banco) está fora do ar.
+     * Nos dois casos nenhum preço é inventado; o cliente decide pelo `type`.
+     *
      */
     503: Problem;
     /**

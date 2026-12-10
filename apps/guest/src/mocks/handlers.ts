@@ -22,6 +22,23 @@ function langOf(request: Request): LanguageTag {
   return LANGS.find((l) => h.toLowerCase().startsWith(l.toLowerCase())) ?? LANGS.find((l) => h.startsWith(l.slice(0, 2))) ?? 'pt-BR';
 }
 
+/** Same filters in any key or value order (C3 1.1.0: order does not matter). */
+function canonicalFilters(filters: StaySearch['filters']): unknown {
+  const entries = Object.entries(filters ?? {})
+    .filter(([, v]) => v !== undefined && v !== false && !(Array.isArray(v) && v.length === 0))
+    .map(([k, v]) => [k, Array.isArray(v) ? [...v].sort() : v] as const)
+    .sort(([a], [b]) => a.localeCompare(b));
+  return entries.length ? entries : null;
+}
+
+/** Scenario of the recording for the request header (`stale` exists only in the mock). */
+function recordedScenario(header: string | null): 'ok' | 'sold-out' | 'stale' | 'down' | 'slow' | 'invalid' {
+  const aliases = { 'fora-do-ar': 'down', lento: 'slow', 'dados-invalidos': 'invalid', esgotado: 'sold-out' } as const;
+  const value = header ?? 'ok';
+  if (value in aliases) return aliases[value as keyof typeof aliases];
+  return value === 'down' || value === 'slow' || value === 'invalid' || value === 'sold-out' || value === 'stale' ? value : 'ok';
+}
+
 function sameSearch(a: StaySearch, b: StaySearch): boolean {
   const norm = (s: StaySearch) =>
     JSON.stringify({
@@ -29,7 +46,7 @@ function sameSearch(a: StaySearch, b: StaySearch): boolean {
       checkOut: s.checkOut,
       adults: s.occupancy.adults,
       childrenAges: s.occupancy.childrenAges ?? [],
-      filters: s.filters && Object.keys(s.filters).length ? s.filters : null,
+      filters: canonicalFilters(s.filters),
     });
   return norm(a) === norm(b);
 }
@@ -53,11 +70,14 @@ export function createHandlers(opts: { latencyMs?: number } = {}) {
       await wait();
       const slug = String(params.slug);
       if (!(slug in rec.resorts)) return notFound(new URL(request.url).pathname);
-      const scenario = request.headers.get('X-Fake-Engine-Scenario') ?? 'ok';
-      if (scenario === 'down') return problem(rec.problems.engineDown.status, rec.problems.engineDown.body as Problem);
+      const scenario = recordedScenario(request.headers.get('X-Fake-Engine-Scenario'));
+      const failure = { down: rec.problems.engineDown, slow: rec.problems.engineTimeout, invalid: rec.problems.engineInvalid };
+      if (scenario === 'down' || scenario === 'slow' || scenario === 'invalid') {
+        return problem(failure[scenario].status, failure[scenario].body as Problem);
+      }
       const body = (await request.json()) as StaySearch;
       const all = await loadSearches();
-      const hit = all.find((s) => s.slug === slug && s.scenario === (scenario === 'sold-out' ? 'sold-out' : 'ok') && sameSearch(s.request as StaySearch, body));
+      const hit = all.find((s) => s.slug === slug && s.scenario === scenario && sameSearch(s.request as StaySearch, body));
       if (hit) return HttpResponse.json(hit.body, { status: hit.status });
       return problem(503, {
         type: 'urn:resort3d:problem:mock-not-recorded',

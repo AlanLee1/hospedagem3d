@@ -1,4 +1,4 @@
-import { Money, type BoardType } from '../../../shared/kernel/index.js';
+import { BOARD_TYPES, Money, type BoardType } from '../../../shared/kernel/index.js';
 import type { AvailabilityFilters } from './availability-filters.js';
 import type { InventoryCategory, InventoryRoom } from './inventory-room.js';
 
@@ -72,6 +72,8 @@ export function assembleAvailability(input: AssembleInput): AvailabilityView {
     const offers: BoardOfferView[] = sellable
       ? sellableRates
           .filter((rate) => input.filters.acceptsBoard(rate.boardType))
+          // Canonical board order, whatever order the engine answers in.
+          .sort((a, b) => BOARD_TYPES.indexOf(a.boardType) - BOARD_TYPES.indexOf(b.boardType))
           .map((rate) => ({
             boardType: rate.boardType,
             nightlyFrom: Money.min(rate.nightly)!,

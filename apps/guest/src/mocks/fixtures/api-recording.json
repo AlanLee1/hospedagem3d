@@ -3647,7 +3647,7 @@
    "status": 404,
    "detail": "Resort \"nao-existe\" não encontrado.",
    "instance": "/v1/resorts/nao-existe",
-   "traceId": "edff6e5e940a457f8f649fd167c1d117"
+   "traceId": "93bb9e0b023b4d20bcae19669163addd"
   },
   "engineDown": {
    "status": 503,
@@ -3657,7 +3657,29 @@
     "title": "Motor de reservas indisponível",
     "detail": "Não foi possível consultar preços agora. Tente novamente em instantes.",
     "instance": "/v1/resorts/resort-demo/availability-search",
-    "traceId": "e882c8b194d74464b6f03a62a66a4941"
+    "traceId": "25ef3326ab904cc0915f7a290540482a"
+   }
+  },
+  "engineTimeout": {
+   "status": 504,
+   "body": {
+    "type": "urn:resort3d:problem:booking-engine-timeout",
+    "status": 504,
+    "title": "Motor de reservas sem resposta",
+    "detail": "O motor de reservas demorou demais. Tente novamente em instantes.",
+    "instance": "/v1/resorts/resort-demo/availability-search",
+    "traceId": "38720cfee1f143d9b9e143682cac6143"
+   }
+  },
+  "engineInvalid": {
+   "status": 502,
+   "body": {
+    "type": "urn:resort3d:problem:booking-engine-invalid-response",
+    "status": 502,
+    "title": "Resposta inválida do motor de reservas",
+    "detail": "Não foi possível confirmar preços agora. Tente novamente em instantes.",
+    "instance": "/v1/resorts/resort-demo/availability-search",
+    "traceId": "985d73344e6f4a2d836773a1dc9bbcf3"
    }
   }
  }

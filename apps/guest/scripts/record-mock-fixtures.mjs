@@ -12,23 +12,67 @@ mkdirSync(out, { recursive: true });
 
 const { loadConfig } = await import(pathToFileURL(resolve(apiDist, 'bootstrap/config.js')).href);
 const { createApp } = await import(pathToFileURL(resolve(apiDist, 'bootstrap/create-app.js')).href);
-const config = loadConfig({ LOG_LEVEL: 'error', FAKE_ENGINE_LATENCY_MS: '0', FAKE_ENGINE_SCENARIOS: 'enabled', PORT: '1' });
-const { app } = await createApp(config);
+// A fixed clock keeps the recording reproducible. FAILURE_RATE 1 + `random` below let the recorder
+// switch the engine off for requests without a scenario header, to record a real `stale` answer.
+let now = Date.parse('2026-12-07T15:00:00Z');
+let engineFails = false;
+const config = loadConfig({
+  LOG_LEVEL: 'error', FAKE_ENGINE_LATENCY_MS: '0', FAKE_ENGINE_SCENARIOS: 'enabled', PORT: '1',
+  FAKE_ENGINE_FAILURE_RATE: '1', FAKE_ENGINE_SLOW_LATENCY_MS: '200', BOOKING_ENGINE_TIMEOUT_MS: '50',
+});
+const { app } = await createApp(config, { clock: { now: () => new Date(now) }, random: () => (engineFails ? 0 : 1) });
 await app.listen(0, '127.0.0.1');
 const base = await app.getUrl();
 
-/** Canonical searches of the demo (shared in docs and used by the QA smoke test). */
+const stay = (adults, childrenAges, checkOut = '2027-01-14') => ({ checkIn: '2027-01-10', checkOut, occupancy: { adults, childrenAges } });
+const couple = stay(2, []);
+const family = stay(2, [4, 9]);
+
+/** Canonical searches of the demo (shared in docs and used by the QA e2e; DS-xx: estrategia.md 4.2). */
 export const SEARCHES = [
-  { id: 'family', body: { checkIn: '2027-01-10', checkOut: '2027-01-14', occupancy: { adults: 2, childrenAges: [4, 9] } } },
-  { id: 'couple', body: { checkIn: '2027-01-10', checkOut: '2027-01-14', occupancy: { adults: 2, childrenAges: [] } } },
-  { id: 'big-family', body: { checkIn: '2027-01-10', checkOut: '2027-01-14', occupancy: { adults: 4, childrenAges: [2, 6, 10] } } },
+  { id: 'family', body: family }, // DS-02
+  { id: 'couple', body: couple }, // DS-01 (DS-09: scenario sold-out; DS-10: scenarios down/slow/invalid)
+  { id: 'big-family', body: stay(4, [2, 6, 10]) },
+  { id: 'edge-ages', body: stay(2, [0, 17], '2027-01-12') }, // DS-03
+  { id: 'no-fit', body: stay(6, [3, 5, 8, 11]) }, // DS-06
 ];
 const SLUGS = ['resort-demo', 'resort-teste'];
+
+/** Filtered searches, resort-demo only (POI and category ids are its own), scenario `ok`. */
+const filteredSearches = (categories) => {
+  const connecting = categories.find((c) => c.code === 'familia-conjugado').id;
+  return [
+    { id: 'accessible-ground', body: couple, filters: { accessible: true, floors: [0] } }, // DS-07
+    { id: 'pet-lake', body: couple, filters: { views: ['lake'], petFriendly: true } }, // DS-08
+    { id: 'view-pool', body: couple, filters: { views: ['pool'] } },
+    { id: 'near-water-park', body: couple, filters: { near: ['water-park'] } },
+    { id: 'half-board', body: couple, filters: { boardTypes: ['half-board'] } },
+    { id: 'price-800-1200', body: couple, filters: { priceRange: { min: 80000, max: 120000 } } },
+    { id: 'ground-floor', body: couple, filters: { floors: [0] } },
+    { id: 'connecting', body: couple, filters: { categoryIds: [connecting] } },
+    { id: 'empty', body: couple, filters: { views: ['lake'], accessible: true } }, // "empty by filters" state
+    { id: 'family-pool-water-park', body: family, filters: { views: ['pool'], near: ['water-park'] } },
+  ].map((s) => ({ id: s.id, body: { ...s.body, filters: s.filters } }));
+};
 const LANGS = ['pt-BR', 'es', 'en'];
 
 async function call(path, init = {}) {
   const res = await fetch(`${base}${path}`, init);
   return { status: res.status, body: await res.json() };
+}
+
+function search(slug, body, scenario) {
+  return call(`/v1/resorts/${slug}/availability-search`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept-Language': 'pt-BR', ...(scenario ? { 'X-Fake-Engine-Scenario': scenario } : {}) },
+    body: JSON.stringify(body),
+  });
+}
+
+async function record(slug, s, scenario) {
+  const r = await search(slug, s.body, scenario);
+  if (r.status !== 200) throw new Error(`${slug} ${s.id} ${scenario}: ${r.status} ${JSON.stringify(r.body)}`);
+  searches.push({ slug, id: s.id, scenario, request: s.body, status: r.status, body: r.body });
 }
 
 const recordedFrom = 'apps/api (seed + FakeBookingEngine), in-process';
@@ -45,24 +89,30 @@ for (const slug of SLUGS) {
   const m = await call(`/v1/resorts/${slug}/scene-manifest`);
   fixture.manifests[slug] = m.body;
   for (const s of SEARCHES) {
-    for (const scenario of ['ok', 'sold-out']) {
-      const r = await call(`/v1/resorts/${slug}/availability-search`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept-Language': 'pt-BR', 'X-Fake-Engine-Scenario': scenario },
-        body: JSON.stringify(s.body),
-      });
-      searches.push({ slug, id: s.id, scenario, request: s.body, status: r.status, body: r.body });
-    }
+    for (const scenario of ['ok', 'sold-out']) await record(slug, s, scenario);
   }
+  if (slug === 'resort-demo') {
+    for (const s of filteredSearches(fixture.resorts[slug]['pt-BR'].categories)) await record(slug, s, 'ok');
+  }
+}
+
+// `stale` (mock-only scenario name): cache a quote, let it expire, then fail the engine.
+for (const s of SEARCHES.slice(0, 2)) {
+  await search('resort-demo', s.body);
+  now += 120_000;
+  engineFails = true;
+  const r = await search('resort-demo', s.body);
+  engineFails = false;
+  if (r.body.stale !== true) throw new Error(`stale ${s.id}: ${r.status}`);
+  searches.push({ slug: 'resort-demo', id: s.id, scenario: 'stale', request: s.body, status: r.status, body: r.body });
 }
 const nf = await call('/v1/resorts/nao-existe');
 fixture.problems.notFound = nf.body;
-const down = await call('/v1/resorts/resort-demo/availability-search', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json', 'X-Fake-Engine-Scenario': 'down' },
-  body: JSON.stringify(SEARCHES[0].body),
-});
-fixture.problems.engineDown = { status: down.status, body: down.body };
+for (const [name, scenario, status] of [['engineDown', 'down', 503], ['engineTimeout', 'slow', 504], ['engineInvalid', 'invalid', 502]]) {
+  const r = await search('resort-demo', SEARCHES[0].body, scenario);
+  if (r.status !== status) throw new Error(`${name}: ${r.status}`);
+  fixture.problems[name] = { status: r.status, body: r.body };
+}
 await app.close();
 
 const write = (name, data) => writeFileSync(resolve(out, name), `${JSON.stringify(data, null, 1)}\n`);
