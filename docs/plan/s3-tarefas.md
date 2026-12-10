@@ -13,3 +13,11 @@ Card, tour (galeria com saída clara), comparação até 3 com estado na URL (`c
 
 ## S3-QA
 Parecer, e2e e acessibilidade da fatia.
+
+## Ciclo 2 (QA reprovou: `docs/qa/S3.md`)
+
+Decisões do Orquestrador:
+- D02: o C5 ganha `rooms[].view` **opcional** (1.1.0, MINOR), porque a lista precisa da vista do quarto mesmo sem datas. Backend primeiro, Frontend depois.
+- D07: o C2 passa a dizer que `room` na URL é o número do quarto (convenção desde a S1) e `compare` usa `roomId`.
+
+Ordem: S3-BE (D02) e S3-DES (D07), depois S3-FE (D01, D02, D03, e D04–D06 e D08–D10 se simples), depois S3-QA.
