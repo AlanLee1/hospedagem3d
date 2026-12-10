@@ -1,6 +1,8 @@
 # C2 · Componentes das fatias S1, S2 e S3
 
-> v1.2.0 (S3: card do quarto, tour, comparação, lista equivalente, resumo; S2: busca e filtros; acréscimos compatíveis sobre a v1.0.0 congelada na F2) · formato do prompt 02. Tokens = nomes do C1 (`contracts/design-tokens/base.tokens.json`). Chaves i18n = `i18n-s1.md`.
+> Changelog v1.2.1 (patch): na URL, `room` é o número do quarto (ex.: A-101) e `compare` usa `roomId` (S3-QA-D07); o texto de `room={roomId}` foi corrigido.
+>
+> v1.2.1 (S3: card do quarto, tour, comparação, lista equivalente, resumo; S2: busca e filtros; acréscimos compatíveis sobre a v1.0.0 congelada na F2) · formato do prompt 02. Tokens = nomes do C1 (`contracts/design-tokens/base.tokens.json`). Chaves i18n = `i18n-s1.md`.
 > Breakpoints: `sm` < 768, `md` 768–1023, `lg` ≥ 1024, `xl` ≥ 1440. Alvo de toque mínimo `size.touch-min` (44 px) em tudo que é clicável.
 > Estados comuns a todo controle (não repetidos abaixo, salvo exceção): **hover** = fundo um passo mais escuro ou sublinhado (só com ponteiro fino); **focus** = `shadow.focus` (`shadow.focus-on-dark` sobre `color.surface.scene` ou `brand.primary`), só com `:focus-visible`; **pressed** = mesmo visual do hover + `motion.fast`; **disabled** = `aria-disabled="true"`, texto `color.text.secondary`, sem opacidade abaixo de 4,5:1 e com motivo explicado (tooltip/descrição); **loading** = spinner 20 px no lugar do ícone, rótulo mantido, `aria-busy="true"`; **error** = descrito por componente.
 > Com `prefers-reduced-motion`, toda transição usa `motion.reduced` / `motion.reduced-fade`.
@@ -266,7 +268,7 @@
 
 ## Regras comuns da S3
 - Dados: `GET /v1/resorts/{slug}/rooms/{roomId}` (`RoomDetail`) + `categories[]` e `pois[]` do `PublicResort` (nome, capacidade, regimes) + preços da busca ativa (`categories[].offers[]` da categoria do quarto). O Frontend não calcula preço; a única conta é a diferença entre dois valores do C3, na comparação.
-- URL: `room={roomId}` abre o card; `compare={id,id,id}` guarda a comparação (ordem = posição 1–3; ids desconhecidos e o 4º em diante são ignorados). Abrir tour ou tabela não cria parâmetro.
+- URL: `room={número}` (o número do quarto, ex.: `A-101`; convenção desde a S1) abre o card; `compare={roomId,roomId,roomId}` guarda a comparação (ordem = posição 1–3; ids desconhecidos e o 4º em diante são ignorados). Abrir tour ou tabela não cria parâmetro.
 - Campo opcional ausente (`areaM2`, `accessible`, `petFriendly`, `photos`, `tourUrl`, POI sem minutos): a linha some; na comparação a célula mostra `compare.notInformed`. Nada é inventado; sem foto, placeholder `surface.placeholder` + `list.photoPlaceholder`.
 
 ## RoomCard
