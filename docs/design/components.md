@@ -1,11 +1,11 @@
-# C2 · Componentes das fatias S1 e S2
+# C2 · Componentes das fatias S1, S2 e S3
 
-> v1.1.0 (S2: busca e filtros; acréscimos compatíveis sobre a v1.0.0 congelada na F2) · formato do prompt 02. Tokens = nomes do C1 (`contracts/design-tokens/base.tokens.json`). Chaves i18n = `i18n-s1.md`.
+> v1.2.0 (S3: card do quarto, tour, comparação, lista equivalente, resumo; S2: busca e filtros; acréscimos compatíveis sobre a v1.0.0 congelada na F2) · formato do prompt 02. Tokens = nomes do C1 (`contracts/design-tokens/base.tokens.json`). Chaves i18n = `i18n-s1.md`.
 > Breakpoints: `sm` < 768, `md` 768–1023, `lg` ≥ 1024, `xl` ≥ 1440. Alvo de toque mínimo `size.touch-min` (44 px) em tudo que é clicável.
 > Estados comuns a todo controle (não repetidos abaixo, salvo exceção): **hover** = fundo um passo mais escuro ou sublinhado (só com ponteiro fino); **focus** = `shadow.focus` (`shadow.focus-on-dark` sobre `color.surface.scene` ou `brand.primary`), só com `:focus-visible`; **pressed** = mesmo visual do hover + `motion.fast`; **disabled** = `aria-disabled="true"`, texto `color.text.secondary`, sem opacidade abaixo de 4,5:1 e com motivo explicado (tooltip/descrição); **loading** = spinner 20 px no lugar do ícone, rótulo mantido, `aria-busy="true"`; **error** = descrito por componente.
 > Com `prefers-reduced-motion`, toda transição usa `motion.reduced` / `motion.reduced-fade`.
 
-Índice: [Button](#button) · [AppHeader](#appheader) · [LanguageSwitcher](#languageswitcher) · [SearchSummary](#searchsummary) · [ViewModeSwitch](#viewmodeswitch) · [PlaceChips](#placechips) · [FloorSelector](#floorselector) · [FloorPlan2D](#floorplan2d) · [RoomMarker](#roommarker) · [SceneViewport](#sceneviewport) · [SceneControls](#scenecontrols) · [RoomStateLegend](#roomstatelegend) · [SelectionActionBar](#selectionactionbar) · [CategoryListItem](#categorylistitem) · [StatusBanner](#statusbanner) · [StateView](#stateview) · [Skeleton e LoadProgress](#skeleton-e-loadprogress) · S2: [StaySearchForm](#staysearchform) · [GuestPicker](#guestpicker) · [FilterPanel](#filterpanel) · [ActiveFilters](#activefilters) · [Estados da busca](#estados-da-busca)
+Índice: [Button](#button) · [AppHeader](#appheader) · [LanguageSwitcher](#languageswitcher) · [SearchSummary](#searchsummary) · [ViewModeSwitch](#viewmodeswitch) · [PlaceChips](#placechips) · [FloorSelector](#floorselector) · [FloorPlan2D](#floorplan2d) · [RoomMarker](#roommarker) · [SceneViewport](#sceneviewport) · [SceneControls](#scenecontrols) · [RoomStateLegend](#roomstatelegend) · [SelectionActionBar](#selectionactionbar) · [CategoryListItem](#categorylistitem) · [StatusBanner](#statusbanner) · [StateView](#stateview) · [Skeleton e LoadProgress](#skeleton-e-loadprogress) · S2: [StaySearchForm](#staysearchform) · [GuestPicker](#guestpicker) · [FilterPanel](#filterpanel) · [ActiveFilters](#activefilters) · [Estados da busca](#estados-da-busca) · S3: [RoomCard](#roomcard) · [RoomTour](#roomtour) · [CompareTray](#comparetray) · [CompareView](#compareview) · [Lista equivalente](#lista-equivalente) · [BookingSummary](#bookingsummary)
 
 ---
 
@@ -259,3 +259,61 @@
 | Erro do motor | 502, 503 `booking-engine-unavailable`, 504 | StateView `engineError`; filtros e datas ficam na URL |
 | Serviço fora | 503 `service-unavailable` | StateView `state.serviceError.*` com `state.engineError.retry` |
 | Parâmetros inválidos | URL ou 400 | filtro desconhecido é ignorado; datas inválidas seguem `search.invalidParams` |
+
+---
+
+# S3 · Decidir
+
+## Regras comuns da S3
+- Dados: `GET /v1/resorts/{slug}/rooms/{roomId}` (`RoomDetail`) + `categories[]` e `pois[]` do `PublicResort` (nome, capacidade, regimes) + preços da busca ativa (`categories[].offers[]` da categoria do quarto). O Frontend não calcula preço; a única conta é a diferença entre dois valores do C3, na comparação.
+- URL: `room={roomId}` abre o card; `compare={id,id,id}` guarda a comparação (ordem = posição 1–3; ids desconhecidos e o 4º em diante são ignorados). Abrir tour ou tabela não cria parâmetro.
+- Campo opcional ausente (`areaM2`, `accessible`, `petFriendly`, `photos`, `tourUrl`, POI sem minutos): a linha some; na comparação a célula mostra `compare.notInformed`. Nada é inventado; sem foto, placeholder `surface.placeholder` + `list.photoPlaceholder`.
+
+## RoomCard
+- Objetivo: tudo para decidir sobre um quarto.
+- Anatomia, na ordem: cabeçalho (`roomCard.title`, categoria, "×") · foto principal com miniaturas e botão "Ver o tour" · preço por noite (`typography.price`) + total da estadia + `roomCard.nights` · seletor de regime (rádios, um por `offers[]`; com um só, texto) · fatos (capacidade, m², vista, andar, acessível, pet) · "Distâncias a pé" (todos os POIs de `walkingMinutes`, do mais perto ao mais longe, `plan.walkTo`) · descrição da categoria · ações: `cta` `roomCard.book` (abre BookingSummary), "Comparar", "Ver na planta".
+- Variantes: `sheet` (sm/md: folha quase de altura total, preço e `cta` fixos no rodapé); `panel` (lg+: coluna direita de 360 px; em lg sobrepõe a área central, em xl fica ao lado).
+- Estados: loading (Skeleton na forma do card; o preço já conhecido da busca aparece na hora); erro de detalhe (`roomCard.error` + `state.engineError.retry`); 404 (`roomCard.notFound`, remove `room` da URL); sem datas (`state.noDates.*` no lugar do preço, `cta` oculto); esgotado (`roomCard.soldOut`, sem `cta`, ação "Próximo quarto disponível"); fora dos filtros (chip `legend.dimmed`, continua reservável); `stale` (`state.offline.priceMayChange` junto ao preço).
+- Tokens: `color.surface.raised`, `color.border.subtle`, `color.action.cta`, `radius.lg`, `shadow.sheet`, `typography.title-2`, `typography.price`, `typography.small`, `color.text.secondary`, `space.2`, `space.4`.
+- Acessibilidade: `sheet` é dialog (foco preso, Esc fecha, foco volta ao marcador ou item de origem); `panel` é `<aside aria-label={roomCard.title}>` com foco no `<h2>`; fatos em `<dl>`; preço lido como "por noite" e "no total".
+- Conteúdo: `roomCard.*`, `room.*`, `viewType.*`, `boardType.*`.
+- Interação com o 3D: abrir → `selected` + `focus({ kind: 'room', id }, { animate })`; fechar → remove a seleção, sem mover a câmera.
+
+## RoomTour
+- Objetivo: ver o interior e sair sem se perder.
+- Anatomia: tela cheia; barra superior com `tour.title` e botão **"Fechar"** com texto (sempre visível, não some com o tempo); imagem; anterior/próxima; contador `tour.position`; legenda = `alt`. Com `tourUrl`, botão `tour.open360` abre o passeio em nova aba (rótulo avisa); nada é embutido nem baixado antes do clique.
+- Variantes: única. Sem `photos` e sem `tourUrl` o botão "Ver o tour" não aparece (no card fica o placeholder).
+- Estados: loading (Skeleton da imagem), erro de imagem (`tour.imageError`, navegação segue), primeira/última (botão `aria-disabled`, sem volta circular).
+- Tokens: `color.surface.scene`, `color.text.on-dark`, `shadow.focus-on-dark`, `size.touch-min`, `motion.base` (com `reduced`: sem deslizar).
+- Acessibilidade: dialog; foco inicial em "Fechar"; ← → trocam imagem; Esc e "voltar" do aparelho fecham o tour (não o card); gesto de arrastar tem botões equivalentes; sem autoplay.
+- Conteúdo: `tour.*`.
+- Interação com o 3D: nenhuma (a cena pausa atrás).
+
+## CompareTray
+- Objetivo: juntar até 3 quartos antes de comparar.
+- Anatomia: um item por quarto (selo 1–3, número, "×"), contador `compare.count`, botão `compare.open`.
+- Variantes: sm/md faixa acima da SelectionActionBar; lg+ no rodapé da área central. Oculta sem itens.
+- Estados: 1 item (`compare.open` `aria-disabled` com `compare.needTwo`); 3 itens (os "Comparar" restantes ficam `aria-disabled` com `compare.full`). No card e na lista o botão alterna `compare.add` / `compare.remove` (`aria-pressed`).
+- Tokens: `color.surface.raised`, `color.border.subtle`, `color.3d.compared`, `radius.md`, `size.touch-min`, `space.2`.
+- Acessibilidade: `<div role="region" aria-label={compare.title}>`; mudanças anunciadas em `role="status"`; remover leva o foco ao próximo item.
+- Interação com o 3D: `setRoomStates` com `compared` e a posição (pista: selo numerado).
+
+## CompareView
+- Objetivo: mostrar o que muda e quanto custa a mais.
+- Anatomia: `<table>`; colunas = quartos (foto, número, categoria, "×"); linhas: preço por noite, total, regime, capacidade, m², vista, andar, minutos a pé por POI, acessível, pet; rodapé com "Reservar" por coluna.
+- **Diferença destacada:** base = menor preço por noite entre os comparados (empate: o primeiro). As demais colunas mostram, logo abaixo do preço, chip `compare.moreNightly` e `compare.moreTotal`; a base mostra `compare.cheapest`; empate mostra `compare.samePrice`. Linhas em que há diferença recebem `compare.differs` (texto + peso 700 + fundo, não só cor). Não afirmar que um atributo causa a diferença de preço. A comparação usa o mesmo regime em todas as colunas (seletor no topo); quarto sem esse regime mostra `compare.boardUnavailable` e fica fora do cálculo. Alternador `compare.onlyDifferences`.
+- Variantes: sm/md tela cheia, primeira coluna (rótulos) fixa e rolagem horizontal com 2 quartos visíveis; lg+ dialog de até 960 px.
+- Estados: loading por coluna; erro por coluna (`roomCard.error`); esgotado (`room.soldOut`, sem "Reservar"); sem datas (sem linhas de preço, com `state.noDates.*`); menos de 2 itens → fecha.
+- Tokens: os do RoomCard + `color.3d.compared`.
+- Acessibilidade: dialog; `<caption>` = `compare.title`; `<th scope="col|row">`; contêiner rolável focável e rotulado; chip lido junto da célula de preço.
+- Conteúdo: `compare.*`.
+- Interação com o 3D: nenhuma além do estado `compared`.
+
+## Lista equivalente
+Complementa o CategoryListItem: cada categoria ganha botão `list.showRooms` (`aria-expanded`) com `<ul>` dos quartos: número, andar, vista, minutos ao POI mais próximo, preço por noite e total, estado em texto (`legend.*`), "Detalhes" (abre RoomCard) e "Comparar". Tudo que se faz no 3D ou na planta (ver, comparar, tour, reservar) se faz aqui. Com `room` na URL e `view=list`, a categoria abre expandida.
+
+## BookingSummary
+- Objetivo: conferir o que vai para o checkout do resort. O envio (`POST /handoff`) é ativado na S4; na S3 o `cta` final fica `aria-disabled` com `summary.soon`.
+- Anatomia: datas e noites, hóspedes (com idades), categoria, número do quarto, regime, total, aviso `summary.paymentNotice`, `cta` `summary.continue`, "Voltar". Com `exactRoomSelectable`, linha do quarto exato e taxa (`summary.exactRoomFee`, se `fee`); sem isso, `summary.roomNotGuaranteed`.
+- Variantes: folha (sm/md) ou dialog 480 px (lg+). Estados: `stale` (`state.stale.text`), esgotado (`roomCard.soldOut`). Tokens: os do RoomCard. Acessibilidade: dialog, dados em `<dl>`, foco no título.
+- Interação com o 3D: nenhuma.

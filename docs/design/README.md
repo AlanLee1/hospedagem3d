@@ -1,15 +1,16 @@
-# Design · C2 · Fundações e fatias S1 e S2
+# Design · C2 · Fundações e fatias S1 a S3
 
-> Dono: Agente de Design · **C2 v1.1.0** (S2) sobre a v1.0.0 congelada na F2; C1 continua v1.0.0 (a S2 não cria tokens) · 2026-12-09
+> Dono: Agente de Design · **C2 v1.2.0** (S3) sobre a v1.0.0 congelada na F2; C1 continua v1.0.0 (S2 e S3 não criam tokens) · 2026-12-09
 > Mudanças só por pedido de mudança (`06-contratos.md`). O congelamento vale para o escopo de S1; telas e componentes de S2 em diante entram em versões novas.
 > Fonte das telas: `../../../design/canvas/project/*.dc.html` (prévias em `../../../design/canvas/shots/`). O FigCraft é cópia. **A fonte de verdade dos tokens é `contracts/design-tokens/base.tokens.json` (C1).**
 
 | Documento | Conteúdo |
 |---|---|
 | este arquivo | fluxos, escopo de S1, inventário de telas e estados |
-| [`components.md`](components.md) | especificação C2 dos componentes de S1 e S2 |
+| [`components.md`](components.md) | especificação C2 dos componentes de S1 a S3 |
 | [`telas-s2.md`](telas-s2.md) | wireframes de S2 e das telas que faltavam (F1-DES-D04) |
-| [`i18n-s1.md`](i18n-s1.md) | chaves i18n de S1 e S2 em pt-BR, es e en |
+| [`i18n-s1.md`](i18n-s1.md) | chaves i18n de S1 a S3 em pt-BR, es e en |
+| [`telas-s3.md`](telas-s3.md) | wireframes de S3 (card, tour, comparação, lista, resumo) |
 | [`mudancas-v0.md`](mudancas-v0.md) | o que mudou em relação ao mockup v0 e por quê |
 | [`tools/contrast.py`](tools/contrast.py) | contraste WCAG dos tokens e fallback do tema (regra normativa do C1) |
 
@@ -107,7 +108,7 @@ O painel (S5) mostra a cor escolhida, a efetiva e as mensagens `warnings[]`; o h
 
 | Item | Quando | Dono |
 |---|---|---|
-| F1-DES-D04: T3, T4, Lista e Estados no desktop têm wireframe e composição em `telas-s2.md`; alta fidelidade no canvas ainda não feita | S3 | Design |
+| F1-DES-D04: T3, T4, Lista e Estados no desktop têm wireframe e composição em `telas-s2.md`; alta fidelidade no canvas ainda não feita (S3 também só em wireframe, `telas-s3.md`) | S4 | Design |
 | S1-QA-D06 ("Próximo livre" no topo esquerdo abaixo de 1024 px): registrado no C2 v1.1.0 | feito | Design |
 | Datas alternativas no estado lotado: o C3 não as devolve; bloco oculto | quando o C3 oferecer | Backend |
 | Alinhar o canvas ao C2 e ao seed (`mudancas-v0.md`, parte C) | S2/S3 | Design |
