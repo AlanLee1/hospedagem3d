@@ -21,3 +21,6 @@ Decisões do Orquestrador:
 - D07: o C2 passa a dizer que `room` na URL é o número do quarto (convenção desde a S1) e `compare` usa `roomId`.
 
 Ordem: S3-BE (D02) e S3-DES (D07), depois S3-FE (D01, D02, D03, e D04–D06 e D08–D10 se simples), depois S3-QA.
+
+## Escalonamento (3º ciclo reprovado)
+Decisão do Orquestrador: um 4º ciclo, restrito a S3-QA-D11 (resto a 360–430 px com bandeja) e D17 (painel do quarto esconde o foco em 1024–1439 px; Esc fecha). São dois ajustes de layout com causa medida. Aceitar a fatia com S2 de acessibilidade aberto foi descartado (WCAG 2.2 AA é requisito).
