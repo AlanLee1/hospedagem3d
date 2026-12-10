@@ -17,6 +17,8 @@ export interface SearchState {
   readonly stay: Stay | null;
   /** Room number (A-214): readable and stable in shared links. */
   readonly room: string | null;
+  /** Room ids in comparison (S3); order = badge position. */
+  readonly compare: readonly string[];
   readonly view: ViewMode | null;
   readonly lang: LanguageTag | null;
   readonly building: string | null;
@@ -28,7 +30,7 @@ export interface SearchState {
 }
 
 export const EMPTY_SEARCH: SearchState = {
-  stay: null, room: null, view: null, lang: null, building: null, floor: null, place: null, filters: EMPTY_FILTERS, invalidParams: false,
+  stay: null, room: null, compare: [], view: null, lang: null, building: null, floor: null, place: null, filters: EMPTY_FILTERS, invalidParams: false,
 };
 
 export const LIMITS = { maxNights: 30, minAdults: 1, maxAdults: 10, maxChildren: 6, maxChildAge: 17 } as const;
@@ -36,6 +38,7 @@ const DEFAULT_ADULTS = 2;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const SLUG_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ROOM_NUMBER = /^[A-Z0-9]+-[0-9]+$/;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function parseIsoDate(value: string): number | null {
   if (!ISO_DATE.test(value)) return null;
@@ -96,6 +99,8 @@ export function parseSearchParams(params: URLSearchParams, today?: string): Sear
     stay,
     invalidParams: invalid,
     room: match(params.get('room'), ROOM_NUMBER),
+    // Unknown ids and the 4th on are dropped by the page, which knows the rooms.
+    compare: [...new Set((params.get('compare') ?? '').split(','))].filter((v) => UUID.test(v)),
     view: pick(params.get('view'), VIEW_MODES),
     lang: pick(params.get('lang'), LANGUAGES),
     building: match(params.get('building'), SLUG_ID),
@@ -116,6 +121,7 @@ export function toSearchParams(state: SearchState): URLSearchParams {
   }
   writeFilters(state.filters, p);
   if (state.room) p.set('room', state.room);
+  if (state.compare.length) p.set('compare', state.compare.join(','));
   if (state.building) p.set('building', state.building);
   if (state.floor) p.set('floor', state.floor);
   if (state.place) p.set('place', state.place);

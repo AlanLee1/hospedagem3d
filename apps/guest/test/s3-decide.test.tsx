@@ -1,0 +1,101 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { describe, expect, it } from 'vitest';
+import { renderPage, server, setupMockServer } from './helpers';
+
+setupMockServer();
+
+const COUPLE = 'checkIn=2027-01-10&checkOut=2027-01-14&adults=2';
+const C108 = '0406ab18-56d3-5996-9c0b-21c0731f20e6';
+const C109 = '0150a7d1-fa3b-5335-a98d-c251af02a533';
+const C206 = '2fd4bff3-8824-5f59-9c40-37b44bde1012';
+const B106 = '4f85c6b0-9eec-54d2-8156-b87ef4d407f1';
+const params = () => new URLSearchParams(location.search);
+
+describe('S3 · decide', () => {
+  it('shared link opens the card; summary keeps the handoff disabled; closing drops the room', async () => {
+    const user = userEvent.setup();
+    renderPage(`/resort-demo?${COUPLE}&room=C-108`);
+    const card = await screen.findByRole('dialog', { name: 'Quarto C-108' });
+    expect(await within(card).findByText('Distâncias a pé')).toBeTruthy();
+    expect(within(card).getByTestId('room-price').textContent).toMatch(/\/noite .* no total/);
+    // Placeholder tour: no button, nothing to load.
+    expect(within(card).queryByRole('button', { name: 'Ver o tour' })).toBeNull();
+    await user.click(within(card).getByRole('button', { name: 'Reservar este quarto' }));
+    const summary = await screen.findByRole('dialog', { name: 'Resumo da reserva' });
+    expect(within(summary).getByRole('button', { name: 'Continuar no site do resort' }).getAttribute('aria-disabled')).toBe('true');
+    expect(summary.textContent).toContain('Em breve');
+    await user.click(within(summary).getByRole('button', { name: 'Voltar' }));
+    await user.click(within(card).getByRole('button', { name: 'Fechar' }));
+    await waitFor(() => expect(params().has('room')).toBe(false));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('list rooms: details, compare up to 3 in the URL and the price difference', async () => {
+    const user = userEvent.setup();
+    renderPage(`/resort-demo?${COUPLE}&view=list&compare=${C108},${C109},${C206},${B106}`);
+    const tray = await screen.findByTestId('compare-tray');
+    expect(tray.textContent).toContain('3 de 3 quartos');
+    await user.click(within(tray).getByRole('button', { name: 'Tirar o quarto C-206 da comparação' }));
+    expect(params().get('compare')).toBe(`${C108},${C109}`);
+    await user.click(within(tray).getByRole('button', { name: 'Comparar agora' }));
+    const view = await screen.findByRole('dialog', { name: 'Comparar quartos' });
+    await waitFor(() => expect(view.textContent).not.toContain('Carregando'));
+    expect(view.textContent).toMatch(/Mesmo preço|Menor preço/);
+    await user.click(within(view).getByRole('checkbox', { name: 'Só as diferenças' }));
+    await user.click(within(view).getByRole('button', { name: 'Tirar o quarto C-109 da comparação' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+
+    await user.click(screen.getAllByRole('button', { name: /^Ver \d+ quartos?$/ })[0]!);
+    await user.click(screen.getAllByRole('button', { name: /^Detalhes do quarto/ })[0]!);
+    expect(await screen.findByRole('dialog', { name: /^Quarto / })).toBeTruthy();
+  });
+
+  it('tour: gallery with a clear way out', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get('*/v1/resorts/:slug/rooms/:roomId', () =>
+        HttpResponse.json({
+          roomId: C108, number: 'C-108', categoryId: 'x', buildingId: 'c', floorLevel: 0, view: 'pool', walkingMinutes: {},
+          photos: [{ url: '/a.jpg', alt: 'Cama' }, { url: '/b.jpg', alt: 'Varanda' }],
+          tourUrl: 'https://tour.example/c108',
+        }),
+      ),
+    );
+    renderPage(`/resort-demo?${COUPLE}&room=C-108`);
+    await user.click(await screen.findByRole('button', { name: 'Ver o tour' }));
+    const tour = await screen.findByTestId('room-tour');
+    expect(document.activeElement?.textContent).toBe('Fechar');
+    expect(tour.textContent).toContain('1 de 2');
+    await user.keyboard('{ArrowRight}');
+    expect(tour.textContent).toContain('2 de 2');
+    expect(within(tour).getByRole('link', { name: /360/ }).getAttribute('target')).toBe('_blank');
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByTestId('room-tour')).toBeNull());
+    expect(screen.getByTestId('room-card')).toBeTruthy();
+  });
+
+  it('the list header does not count a selected room outside the filters (S2-QA-D01)', async () => {
+    renderPage(`/resort-demo?${COUPLE}&view=list&room=A-403&roomView=pool`);
+    const header = await screen.findByRole('heading', { name: /categoria/ });
+    await waitFor(() => {
+      const cards = [...document.querySelectorAll('.r3d-card__free')].reduce((n, e) => n + Number(e.textContent!.match(/\d+/)?.[0] ?? 0), 0);
+      expect(cards).toBeGreaterThan(0);
+      expect(Number(header.textContent!.match(/\d+/)![0])).toBe(cards);
+    });
+  });
+
+  it('inverted price range blocks "Mostrar" (S2-QA-D02)', async () => {
+    const user = userEvent.setup();
+    renderPage(`/resort-demo?${COUPLE}`);
+    await user.click(await screen.findByRole('button', { name: 'Filtros' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Filtros' });
+    await user.type(within(sheet).getByLabelText('Mínimo'), '1500');
+    await user.type(within(sheet).getByLabelText('Máximo'), '1200');
+    const apply = within(sheet).getByTestId('filters-apply');
+    expect(apply.getAttribute('aria-disabled')).toBe('true');
+    await user.click(apply);
+    expect(params().has('priceMin')).toBe(false);
+  });
+});

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import type { SceneManifest } from '@resort3d/api-client';
 import type { RoomStateMap, SceneQuality } from '@resort3d/domain';
 import { markOnce, PERF_MARKS, perfSamplerFromUrl, SceneLoadError, supportsLabels, type FocusTarget, type SceneController, type SceneLabelHost, type ZoomState } from '@resort3d/scene';
@@ -50,6 +50,7 @@ export function SceneView(props: {
 }) {
   const { t, lang } = useI18n();
   const host = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const [controller, setController] = useState<SceneController | null>(null);
   const [zoom, setZoom] = useState<ZoomState>({ canZoomIn: true, canZoomOut: true });
   const latest = useRef({ ...props, lang });
@@ -109,6 +110,22 @@ export function SceneView(props: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [controller, props.focusRequest]);
 
+  // lg+: the scene ends inside the first screen, whatever is above it (chips, banners), S2-QA-D03.
+  useLayoutEffect(() => {
+    const fit = () => {
+      const el = root.current;
+      if (!el) return;
+      el.style.height = '';
+      if (!props.visible || !window.matchMedia?.('(min-width: 1024px)').matches) return;
+      const tray = document.querySelector<HTMLElement>('[data-testid="compare-tray"]')?.offsetHeight ?? 0;
+      const room = window.innerHeight - (el.getBoundingClientRect().top + window.scrollY) - tray - 16;
+      el.style.height = `${Math.round(Math.max(360, Math.min(640, room)))}px`;
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  });
+
   const doZoom = async (direction: 'in' | 'out') => {
     if (!controller) return;
     const s = controller.getZoomState();
@@ -125,7 +142,7 @@ export function SceneView(props: {
   };
 
   return (
-    <div className="r3d-scene" hidden={!props.visible} data-testid="scene-viewport" onKeyDown={onKey}>
+    <div ref={root} className="r3d-scene" hidden={!props.visible} data-testid="scene-viewport" onKeyDown={onKey}>
       <div
         ref={host}
         className="r3d-scene__canvas"

@@ -38,7 +38,9 @@ function priceValue(text: string): number | null {
 }
 
 /** Two numeric fields. `live` (sheet draft) reports while typing; else on blur or Enter. */
-function PriceFields({ filters, live, onChange }: { filters: Filters; live: boolean; onChange: (f: Filters) => void }) {
+export const PRICE_ERROR_ID = 'r3d-price-error';
+
+function PriceFields({ filters, live, onChange, onInverted }: { filters: Filters; live: boolean; onChange: (f: Filters) => void; onInverted?: (inverted: boolean) => void }) {
   const { t } = useI18n();
   const id = useId();
   const [min, setMin] = useState(filters.priceMin?.toString() ?? '');
@@ -47,6 +49,7 @@ function PriceFields({ filters, live, onChange }: { filters: Filters; live: bool
   useEffect(() => setMin((s) => (priceValue(s) === filters.priceMin ? s : (filters.priceMin?.toString() ?? ''))), [filters.priceMin]);
   useEffect(() => setMax((s) => (priceValue(s) === filters.priceMax ? s : (filters.priceMax?.toString() ?? ''))), [filters.priceMax]);
   const inverted = isPriceInverted(priceValue(min), priceValue(max));
+  useEffect(() => onInverted?.(inverted), [inverted, onInverted]);
   const commit = (nextMin: string, nextMax: string) => {
     const priceMin = priceValue(nextMin);
     const priceMax = priceValue(nextMax);
@@ -60,7 +63,7 @@ function PriceFields({ filters, live, onChange }: { filters: Filters; live: bool
         inputMode="numeric"
         value={value}
         aria-invalid={inverted || undefined}
-        aria-describedby={inverted ? `${id}-error` : `${id}-hint`}
+        aria-describedby={inverted ? PRICE_ERROR_ID : `${id}-hint`}
         onChange={(e) => {
           const next = e.target.value.replace(/\D/g, '').slice(0, 7);
           set(next);
@@ -81,13 +84,13 @@ function PriceFields({ filters, live, onChange }: { filters: Filters; live: bool
         {field('filters.priceMax', max, setMax)}
       </div>
       <p id={`${id}-hint`} className="r3d-filtergroup__hint">{t('filters.priceHint')}</p>
-      {inverted ? <p id={`${id}-error`} className="r3d-error">! {t('filters.priceInverted')}</p> : null}
+      {inverted ? <p id={PRICE_ERROR_ID} className="r3d-error">! {t('filters.priceInverted')}</p> : null}
     </fieldset>
   );
 }
 
 /** Groups of the C2 FilterPanel, with options from the data only (family first). */
-export function FilterFields({ data, filters, live, onChange }: { data: FilterData; filters: Filters; live: boolean; onChange: (f: Filters) => void }) {
+export function FilterFields({ data, filters, live, onChange, onPriceInverted }: { data: FilterData; filters: Filters; live: boolean; onChange: (f: Filters) => void; onPriceInverted?: (inverted: boolean) => void }) {
   const i18n = useI18n();
   const { t } = i18n;
   const { resort, manifest } = data;
@@ -106,7 +109,7 @@ export function FilterFields({ data, filters, live, onChange }: { data: FilterDa
     onChange({ ...filters, [key]: toggleValue<string | number>(filters[key], value) });
   return (
     <>
-      <PriceFields filters={filters} live={live} onChange={onChange} />
+      <PriceFields filters={filters} live={live} onChange={onChange} onInverted={onPriceInverted} />
       <Group
         legend={t('filters.near')}
         hint={data.nearThresholdMinutes === null ? null : t('filters.nearHint', { minutes: data.nearThresholdMinutes })}

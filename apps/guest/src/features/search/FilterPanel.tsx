@@ -5,7 +5,7 @@ import { EMPTY_FILTERS, filterItems, matchingCount, toStaySearch, type Filters, 
 import { Button, Dialog } from '@resort3d/ui';
 import { useI18n } from '../../app/i18n';
 import { availabilityQueryOptions } from './availability';
-import { FilterFields, type FilterData } from './FilterFields';
+import { FilterFields, PRICE_ERROR_ID, type FilterData } from './FilterFields';
 
 const COUNT_DEBOUNCE_MS = 300;
 
@@ -49,6 +49,10 @@ export function FilterSheet(props: {
 }) {
   const { t } = useI18n();
   const [draft, setDraft] = useState(props.filters);
+  /** A typed range with min > max is not in the draft: nothing may be applied then (S2-QA-D02). */
+  const [inverted, setInverted] = useState(false);
+  /** "Clear" remounts the fields, so uncommitted price text goes too. */
+  const [generation, setGeneration] = useState(0);
   const counted = useDebounced(draft, COUNT_DEBOUNCE_MS);
   const query = useQuery({
     ...availabilityQueryOptions(props.api, props.slug, props.lang, toStaySearch(props.stay, counted)),
@@ -57,6 +61,7 @@ export function FilterSheet(props: {
   const count = query.isError || !query.data ? null : matchingCount(query.data);
   const counting = query.isFetching || counted !== draft;
   const none = count === 0 && !counting;
+  const blocked = none || inverted;
   return (
     <Dialog
       title={t('filters.title')}
@@ -68,12 +73,15 @@ export function FilterSheet(props: {
         <>
           {none ? <p id="r3d-zero-hint" className="r3d-filters__count">{t('filters.zeroHint')}</p> : null}
           <div className="r3d-filters__actions">
-            <Button variant="link" onClick={() => setDraft(EMPTY_FILTERS)}>{t('filters.clear')}</Button>
+            <Button variant="link" onClick={() => {
+              setDraft(EMPTY_FILTERS);
+              setGeneration((g) => g + 1);
+            }}>{t('filters.clear')}</Button>
             <Button
               variant="cta"
-              aria-disabled={none || undefined}
-              aria-describedby={none ? 'r3d-zero-hint' : undefined}
-              onClick={() => (none ? undefined : props.onApply(draft))}
+              aria-disabled={blocked || undefined}
+              aria-describedby={inverted ? PRICE_ERROR_ID : none ? 'r3d-zero-hint' : undefined}
+              onClick={() => (blocked ? undefined : props.onApply(draft))}
               data-testid="filters-apply"
             >
               {counting ? <span className="r3d-spinner" aria-hidden="true" /> : null}
@@ -84,7 +92,7 @@ export function FilterSheet(props: {
         </>
       }
     >
-      <FilterFields data={props.data} filters={draft} live onChange={setDraft} />
+      <FilterFields key={generation} data={props.data} filters={draft} live onChange={setDraft} onPriceInverted={setInverted} />
     </Dialog>
   );
 }

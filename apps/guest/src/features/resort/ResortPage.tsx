@@ -1,11 +1,13 @@
 import { keepPreviousData, useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { ApiProblemError, type GuestApi, type PublicResort } from '@resort3d/api-client';
+import { ApiProblemError, type BoardType, type GuestApi, type PublicResort } from '@resort3d/api-client';
 import {
   buildCategoryList,
   canUse3d,
   changedFilters,
   chooseQuality,
+  MAX_COMPARED,
+  toggleCompared,
   computeRoomStates,
   countByState,
   defaultViewMode,
@@ -52,6 +54,10 @@ import { ActiveFilters } from '../search/ActiveFilters';
 import { availabilityQueryOptions } from '../search/availability';
 import { FilterSheet, FilterSidePanel } from '../search/FilterPanel';
 import { NOT_RECORDED } from '../search/notRecorded';
+import { BookingSummary } from '../decide/BookingSummary';
+import { CompareTray } from '../decide/CompareTray';
+import { CompareView } from '../decide/CompareView';
+import { RoomCard } from '../decide/RoomCard';
 import { StaySearchForm } from '../search/StaySearchForm';
 
 const DEMO_SLUGS = new Set(['resort-demo', 'resort-teste']);
@@ -227,13 +233,30 @@ function ResortContent(props: {
   }, [manifest, state.floor, state.building, selectedRoom]);
 
   const roomIds = useMemo(() => manifest?.rooms.map((r) => r.roomId) ?? [], [manifest]);
+  // `compare` from the URL: unknown ids and the 4th on are ignored.
+  const compared = useMemo(
+    () => (manifest ? state.compare.filter((id) => roomById(manifest, id)).slice(0, MAX_COMPARED) : []),
+    [manifest, state.compare],
+  );
   const states = useMemo(
-    () => computeRoomStates({ roomIds, availability, selectedRoomId: selectedRoom?.roomId ?? null }),
-    [roomIds, availability, selectedRoom],
+    () => computeRoomStates({ roomIds, availability, selectedRoomId: selectedRoom?.roomId ?? null, comparedRoomIds: compared }),
+    [roomIds, availability, selectedRoom, compared],
   );
   const counts = countByState(states);
   const categories = useMemo(() => resort?.categories ?? [], [resort]);
-  const options = useMemo(() => planOptions({ i18n, categories, availability }), [i18n, categories, availability]);
+  const options = useMemo(() => planOptions({ i18n, categories, availability, comparedRoomIds: compared }), [i18n, categories, availability, compared]);
+
+  // ---------- decide (S3) ----------
+  // lg+ shows the card of the selected room; sm/md opens it on request (and from a shared link).
+  const [cardOpen, setCardOpen] = useState(() => !!state.room);
+  useEffect(() => {
+    if (!state.room) setCardOpen(false);
+  }, [state.room]);
+  const [compareOpen, setCompareOpen] = useState(false);
+  const [board, setBoard] = useState<BoardType | null>(null);
+  const [booking, setBooking] = useState<{ roomId: string; board: BoardType | null } | null>(null);
+  const toggleCompare = (roomId: string) => update({ compare: toggleCompared(compared, roomId) });
+  const closeCard = useCallback(() => update({ room: null }), [update]);
 
   // ---------- search and filters (URL is the source of truth) ----------
   const [searchOpen, setSearchOpen] = useState(false);
@@ -447,7 +470,14 @@ function ResortContent(props: {
           <CategoryList
             manifest={manifest}
             entries={buildCategoryList(categories, manifest, states, availability)}
-            totalFree={counts.available + counts.selected}
+            states={states}
+            compared={compared}
+            selectedRoomId={selectedRoom?.roomId ?? null}
+            onDetails={(roomId) => {
+              pickRoom(roomId, 'list');
+              setCardOpen(true);
+            }}
+            onToggleCompare={toggleCompare}
             hasDates={!!availability}
             filtered={filterCount > 0}
             stale={!!availability?.stale}
@@ -535,6 +565,20 @@ function ResortContent(props: {
   );
   const filterData = { resort, manifest, nearThresholdMinutes: availability?.nearThresholdMinutes ?? null };
   const sidePanel = desktop && !fullState;
+  const cardRoom = selectedRoom && !fullState && (desktop || cardOpen) ? selectedRoom : null;
+  const comparedRooms = compared.map((id) => roomById(manifest, id)!);
+  const tray = comparedRooms.length ? <CompareTray rooms={comparedRooms} onRemove={toggleCompare} onOpen={() => setCompareOpen(true)} /> : null;
+  const actionBar = state.stay && !searchError ? (
+    <SelectionActionBar
+      selection={selection}
+      loading={availabilityQuery.isFetching}
+      stale={!!availability?.stale}
+      filterCount={filterCount}
+      onFilters={() => setFiltersOpen(true)}
+      onCta={() => (selection && !fullState ? setCardOpen(true) : changeView('list'))}
+    />
+  ) : null;
+  const bookingRoom = booking ? roomById(manifest, booking.roomId) : null;
 
   return (
     <div className="r3d-page" data-view={view}>
@@ -547,7 +591,7 @@ function ResortContent(props: {
         demo={DEMO_SLUGS.has(slug)}
         search={desktop ? summary('fields') : null}
       />
-      <main className={`r3d-main${sidePanel ? ' r3d-main--filters' : ''}`}>
+      <main className={`r3d-main${sidePanel ? ' r3d-main--filters' : ''}${desktop && cardRoom ? ' r3d-main--card' : ''}${tray ? ' r3d-main--tray' : ''}`}>
         {sidePanel ? (
           <FilterSidePanel
             data={filterData}
@@ -610,16 +654,68 @@ function ResortContent(props: {
           />
           <ActiveFilters resort={resort} filters={filters} onChange={setFilters} />
           {body}
+          {desktop ? tray : null}
         </div>
+        {cardRoom ? (
+          <RoomCard
+            key={cardRoom.roomId}
+            api={api}
+            slug={slug}
+            resort={resort}
+            room={cardRoom}
+            availability={availability}
+            variant={desktop ? 'panel' : 'sheet'}
+            board={board}
+            compared={compared}
+            onBoard={setBoard}
+            onToggleCompare={toggleCompare}
+            onBook={() => setBooking({ roomId: cardRoom.roomId, board })}
+            onShowOnPlan={() => {
+              setCardOpen(false);
+              if (view !== 'plan') changeView('plan');
+              update({ floor: cardRoom.floorId });
+              requestFocus({ kind: 'room', id: cardRoom.roomId });
+            }}
+            onNext={goNext}
+            onNotFound={closeCard}
+            onClose={closeCard}
+          />
+        ) : null}
       </main>
-      {state.stay && !searchError ? (
-        <SelectionActionBar
-          selection={selection}
-          loading={availabilityQuery.isFetching}
-          stale={!!availability?.stale}
-          filterCount={filterCount}
-          onFilters={() => setFiltersOpen(true)}
-          onCta={() => changeView('list')}
+      {desktop ? (
+        actionBar
+      ) : tray || actionBar ? (
+        <div className="r3d-bottom">
+          {tray}
+          {actionBar}
+        </div>
+      ) : null}
+      {compareOpen && comparedRooms.length >= 2 ? (
+        <CompareView
+          api={api}
+          slug={slug}
+          resort={resort}
+          rooms={comparedRooms}
+          availability={availability}
+          variant={desktop ? 'modal' : 'full'}
+          onRemove={(roomId) => {
+            // Fewer than two rooms: the comparison closes.
+            if (comparedRooms.length <= 2) setCompareOpen(false);
+            toggleCompare(roomId);
+          }}
+          onBook={(roomId, chosen) => setBooking({ roomId, board: chosen })}
+          onClose={() => setCompareOpen(false)}
+        />
+      ) : null}
+      {bookingRoom && state.stay && availability ? (
+        <BookingSummary
+          resort={resort}
+          room={bookingRoom}
+          stay={state.stay}
+          availability={availability}
+          board={booking!.board}
+          variant={desktop ? 'modal' : 'sheet'}
+          onClose={() => setBooking(null)}
         />
       ) : null}
       {searchOpen ? (

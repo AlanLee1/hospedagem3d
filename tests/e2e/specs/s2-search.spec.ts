@@ -79,7 +79,6 @@ test.describe('S2 · sincronia 3D, planta e lista', () => {
   });
 
   test('contagem da lista não inclui o selecionado que está fora do filtro', async ({ page }) => {
-    test.fail(true, 'S2-QA-D01: o cabeçalho da lista soma o quarto selecionado fora do filtro');
     await page.goto(resortUrl(DS01, { view: 'list', room: FREE_ROOM.number, roomView: 'pool' }));
     const list = await listMatching(page);
     expect(list.header).toBe(list.cards);
