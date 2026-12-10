@@ -2,7 +2,7 @@ import { useI18n } from '../../app/i18n';
 
 /** C2 SelectionActionBar `withFilters`: mobile footer; hidden without dates (E0) and on lg+. */
 export function SelectionActionBar(props: {
-  selection: { number: string; price: string | null; total: string | null; outsideFilters: boolean } | null;
+  selection: { number: string; price: string | null; total: string | null; unavailable: string | null; outsideFilters: boolean } | null;
   loading: boolean;
   stale: boolean;
   filterCount: number;
@@ -33,7 +33,11 @@ export function SelectionActionBar(props: {
       </button>
       <button type="button" className="r3d-btn r3d-btn--cta r3d-actionbar__cta" onClick={props.onCta} aria-busy={props.loading || undefined}>
         <span aria-live="polite">
-          {s && s.price ? t('actionBar.viewRoom', { number: s.number, price: s.price }) : t('actionBar.seeAvailable')}
+          {s?.unavailable
+            ? `${t('roomCard.title', { number: s.number })} · ${s.unavailable}`
+            : s && s.price
+              ? t('actionBar.viewRoom', { number: s.number, price: s.price })
+              : t('actionBar.seeAvailable')}
         </span>
         {details ? <small>{details}</small> : null}
       </button>

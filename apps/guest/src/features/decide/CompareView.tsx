@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useQueries } from '@tanstack/react-query';
 import type { AvailabilitySearchResult, BoardType, GuestApi, PublicResort, RoomDetail, SceneManifestRoom } from '@resort3d/api-client';
-import { BOARD_TYPES, compareAmounts } from '@resort3d/domain';
+import { BOARD_TYPES, compareAmounts, isSoldOut } from '@resort3d/domain';
 import { Button, Dialog } from '@resort3d/ui';
 import { useI18n } from '../../app/i18n';
-import { boardName, floorName, viewName } from '../explore/labels';
-import { isSoldOut, offersOf, roomQueryOptions, type Offer } from './offers';
+import { boardName, floorName, unavailableText, viewName } from '../explore/labels';
+import { offersOf, roomQueryOptions, type Offer } from './offers';
 
 interface Row {
   key: string;
@@ -21,6 +21,8 @@ export function CompareView(props: {
   resort: PublicResort;
   rooms: readonly SceneManifestRoom[];
   availability: AvailabilitySearchResult | null;
+  /** Said in place of the prices while there are none: no dates, still loading or failed. */
+  noPriceText: string | null;
   variant: 'modal' | 'full';
   onRemove: (roomId: string) => void;
   onBook: (roomId: string, board: BoardType) => void;
@@ -33,14 +35,15 @@ export function CompareView(props: {
   const [chosen, setChosen] = useState<BoardType | null>(null);
   const [onlyDifferences, setOnlyDifferences] = useState(false);
 
-  const offers = rooms.map((r) => (isSoldOut(availability, r.roomId) ? [] : offersOf(availability, r.categoryId)));
+  const offers = rooms.map((r) => (isSoldOut(r.roomId, availability) ? [] : offersOf(availability, r.categoryId)));
   const boards = BOARD_TYPES.filter((b) => offers.some((list) => list.some((o) => o.boardType === b)));
   const offeredBy = (b: BoardType) => offers.filter((list) => list.some((o) => o.boardType === b)).length;
   // Same meal plan in every column; by default the one most of the rooms offer.
   const board = chosen && boards.includes(chosen) ? chosen : ([...boards].sort((a, b) => offeredBy(b) - offeredBy(a))[0] ?? null);
   const columns: (Offer | null)[] = offers.map((list) => list.find((o) => o.boardType === board) ?? null);
   const category = (r: SceneManifestRoom) => resort.categories.find((c) => c.id === r.categoryId);
-  const missing = (i: number) => t(isSoldOut(availability, rooms[i]!.roomId) ? 'room.soldOut' : 'compare.boardUnavailable');
+  const missing = (i: number) =>
+    isSoldOut(rooms[i]!.roomId, availability) ? unavailableText(i18n, rooms[i]!.categoryId, availability) : t('compare.boardUnavailable');
 
   const priceRow = (key: 'nightlyFrom' | 'total'): Row => {
     const amounts = columns.map((o) => o?.[key].amount ?? null);
@@ -105,7 +108,8 @@ export function CompareView(props: {
           {t('compare.onlyDifferences')}
         </label>
       </div>
-      {availability ? null : <p>{t('state.noDates.text').replaceAll('**', '')}</p>}
+      {availability ? null : <p role="status">{props.noPriceText}</p>}
+      {availability?.stale ? <p className="r3d-room__note">{t('state.offline.priceMayChange')}</p> : null}
       <div className="r3d-compare__scroll" role="region" aria-label={t('compare.title')} tabIndex={0}>
         <table className="r3d-compare">
           <caption className="r3d-sr-only">{t('compare.title')}</caption>

@@ -61,7 +61,8 @@ export function SceneLabels(props: {
       {rooms.map((room) => {
         const state = props.states[room.roomId] ?? 'available';
         const view = props.options.describeRoom(room, state);
-        const priority = state === 'selected' ? 5 : (room.floorId === props.floorId ? 3 : 2) + (state === 'available' ? 0.5 : 0);
+        // Selected, then compared: their badges must not be the ones hidden by a collision (S3-QA-D03).
+        const priority = state === 'selected' ? 5 : state === 'compared' ? 4 : (room.floorId === props.floorId ? 3 : 2) + (state === 'available' ? 0.5 : 0);
         return (
           <button
             key={room.roomId}
@@ -79,6 +80,14 @@ export function SceneLabels(props: {
               {state === 'unavailable' ? <span aria-hidden="true">× </span> : null}
               {view.label}
               {view.detail ? ` · ${view.detail}` : ''}
+              {/* Position 1–3, same cue as plan, legend and tray: never colour alone (WCAG 1.4.1). After the
+                  price so the visible text keeps the order of the accessible name (WCAG 2.5.3). */}
+              {state === 'compared' ? (
+                <>
+                  {' '}
+                  <span className="r3d-label__badge">{view.glyph}</span>
+                </>
+              ) : null}
             </span>
           </button>
         );

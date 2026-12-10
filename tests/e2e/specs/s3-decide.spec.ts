@@ -375,7 +375,6 @@ test.describe('S3 · isolamento entre tenants', () => {
 /** Defeitos abertos (docs/qa/S3.md). Remover o `test.fail` junto com a correção. */
 test.describe('S3 · defeitos abertos', () => {
   test('quarto esgotado selecionado ou em comparação não mostra preço', async ({ page }) => {
-    test.fail(true, 'S3-QA-D01: planta, lista e barra de ação mostram preço em quarto esgotado');
     await page.goto(url({ view: 'plan', room: 'A-103', floor: 'a-f1', compare: ids('A-104') }));
     // Pré-condição: o quarto está mesmo esgotado e a busca já voltou.
     await expect(card(page)).toContainText('Esgotado nas datas escolhidas.');
@@ -388,7 +387,6 @@ test.describe('S3 · defeitos abertos', () => {
   });
 
   test('a lista mostra a vista do quarto, igual ao card', async ({ page }) => {
-    test.fail(true, 'S3-QA-D02: a lista usa a vista da categoria (27 de 120 quartos diferem)');
     await page.goto(url({ view: 'list', room: 'C-201' }));
     const detail = card(page).locator('.r3d-room__facts div').filter({ hasText: /^Vista/ }).locator('dd');
     const view = await detail.innerText();
@@ -398,7 +396,6 @@ test.describe('S3 · defeitos abertos', () => {
 
   test('3D: quarto em comparação tem o selo numerado, não só cor', async ({ page }, info) => {
     test.skip(isNoWebgl(info.project.name), 'sem WebGL não há cena');
-    test.fail(true, 'S3-QA-D03: o rótulo 3D de quarto em comparação não tem o selo 1–3');
     await page.goto(url({ view: '3d', building: 'c', floor: 'c-f3', compare: ids('C-303') }));
     await waitForMark(page, MARKS.sceneReady, 30_000);
     const label = page.getByTestId('scene-room-C-303');
@@ -407,7 +404,6 @@ test.describe('S3 · defeitos abertos', () => {
   });
 
   test('card com datas, enquanto o preço carrega, não pede para escolher datas', async ({ page }) => {
-    test.fail(true, 'S3-QA-D04: o card diz "Escolha as datas" durante a busca de preços');
     await engine(page, 'delay');
     await page.goto(roomUrl());
     await expect(card(page).locator('.r3d-room__facts')).toBeVisible();

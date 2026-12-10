@@ -1,5 +1,5 @@
 import type { AvailabilitySearchResult, BoardType, RoomCategory, SceneManifestBuilding, SceneManifestFloor, SceneManifestRoom } from '@resort3d/api-client';
-import { comparedPosition, isGroundFloor, isOutsideFilters, nightlyPriceOfRoom, type RoomState, type Stay } from '@resort3d/domain';
+import { comparedPosition, isGroundFloor, isOccupancyExceeded, isOutsideFilters, isSoldOut, nightlyPriceOfRoom, type RoomState, type Stay } from '@resort3d/domain';
 import { resolveAssetUrl, type Plan2DOptions, type Plan2DRoomView } from '@resort3d/scene';
 import { config } from '../../config';
 import type { I18n } from '../../app/i18n';
@@ -31,6 +31,16 @@ export function floorShort(i18n: I18n, level: number): string {
   return isGroundFloor(level) ? i18n.t('floor.groundShort') : i18n.t('floor.levelShort', { level });
 }
 
+/** Why a searched room cannot be booked: the group does not fit (S3-QA-D06) or it is taken. */
+export function unavailableText(
+  i18n: I18n,
+  categoryId: string,
+  availability: AvailabilitySearchResult | null,
+  takenKey: 'room.soldOut' | 'roomCard.soldOut' = 'room.soldOut',
+): string {
+  return i18n.t(isOccupancyExceeded(categoryId, availability) ? 'list.occupancyExceeded' : takenKey);
+}
+
 export interface RoomLabelContext {
   i18n: I18n;
   categories: readonly RoomCategory[];
@@ -42,31 +52,35 @@ export interface RoomLabelContext {
 export function describeRoom(ctx: RoomLabelContext, room: SceneManifestRoom, state: RoomState): Plan2DRoomView {
   const { i18n } = ctx;
   const category = ctx.categories.find((c) => c.id === room.categoryId)?.name ?? '';
-  const price = nightlyPriceOfRoom(room.categoryId, ctx.availability);
+  // A sold-out room keeps saying so when selected or compared, and never has a price (S3-QA-D01).
+  const soldOut = isSoldOut(room.roomId, ctx.availability);
+  const price = soldOut ? null : nightlyPriceOfRoom(room.categoryId, ctx.availability);
   const priceText = price ? i18n.money(price) : null;
+  const detail = soldOut ? i18n.t('room.soldOut') : (priceText ?? undefined);
   const base = { number: room.number, category };
   switch (state) {
     case 'unavailable':
-      return { label: room.number, detail: i18n.t('room.soldOut'), ariaLabel: i18n.t('room.a11y.unavailable', base), glyph: '×' };
+      return { label: room.number, detail, ariaLabel: i18n.t('room.a11y.unavailable', base), glyph: '×' };
     case 'dimmed':
       return { label: room.number, ariaLabel: i18n.t('room.a11y.dimmed', base), glyph: '–' };
     case 'compared': {
       const position = comparedPosition(room.roomId, ctx.comparedRoomIds) ?? 1;
-      return { label: room.number, detail: priceText ?? undefined, ariaLabel: i18n.t('room.a11y.compared', { ...base, position }), glyph: String(position) };
+      return { label: room.number, detail, ariaLabel: i18n.t('room.a11y.compared', { ...base, position }), glyph: String(position) };
     }
-    case 'selected':
+    case 'selected': {
+      const spoken = soldOut
+        ? i18n.t('room.a11y.unavailable', base)
+        : priceText
+          ? i18n.t('room.a11y.selected', { ...base, price: priceText })
+          : i18n.t('room.a11y.availableNoPrice', base);
       return {
         label: room.number,
-        detail: priceText ?? undefined,
+        detail,
         // A selected room that the filters leave out stays selected and says so.
-        ariaLabel: [
-          priceText ? i18n.t('room.a11y.selected', { ...base, price: priceText }) : i18n.t('room.a11y.availableNoPrice', base),
-          isOutsideFilters(room.roomId, ctx.availability) ? i18n.t('legend.dimmed') : null,
-        ]
-          .filter(Boolean)
-          .join('. '),
+        ariaLabel: [spoken, isOutsideFilters(room.roomId, ctx.availability) ? i18n.t('legend.dimmed') : null].filter(Boolean).join('. '),
         glyph: '✓',
       };
+    }
     default:
       return priceText
         ? { label: room.number, detail: priceText, ariaLabel: i18n.t('room.a11y.available', { ...base, price: priceText }) }

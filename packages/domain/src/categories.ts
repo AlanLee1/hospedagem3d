@@ -84,6 +84,19 @@ export function matchingCount(availability: Pick<AvailabilitySearchResult, 'cate
   return availability.categories.reduce((sum, c) => sum + c.matchingRooms, 0);
 }
 
+/**
+ * Searched and not free in every night (or unknown to the engine). Selection and comparison override the
+ * visual state, never this fact: such a room has no price to show (S3-QA-D01).
+ */
+export function isSoldOut(roomId: string, availability: Pick<AvailabilitySearchResult, 'rooms'> | null): boolean {
+  return !!availability && !availability.rooms.find((r) => r.roomId === roomId)?.available;
+}
+
+/** The category cannot host the group: another date does not help (S3-QA-D06). */
+export function isOccupancyExceeded(categoryId: string, availability: Pick<AvailabilitySearchResult, 'categories'> | null): boolean {
+  return availability?.categories.find((c) => c.categoryId === categoryId)?.unavailableReason === 'occupancy-exceeded';
+}
+
 /** Free room that the filters leave out (a selected one keeps its price and says so). */
 export function isOutsideFilters(roomId: string, availability: Pick<AvailabilitySearchResult, 'rooms'> | null): boolean {
   const room = availability?.rooms.find((r) => r.roomId === roomId);

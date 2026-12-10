@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
-import { floorById, roomsInOrder, type CategoryListEntry, type RoomStateMap } from '@resort3d/domain';
-import type { SceneManifest } from '@resort3d/api-client';
+import { floorById, isSoldOut, roomsInOrder, type CategoryListEntry, type RoomStateMap } from '@resort3d/domain';
+import type { AvailabilitySearchResult, SceneManifest } from '@resort3d/api-client';
 import { Button } from '@resort3d/ui';
 import { useI18n } from '../../app/i18n';
 import { poiLabel } from './PlaceChips';
@@ -8,7 +8,7 @@ import { floorName, viewName } from './labels';
 import { CompareButton } from '../decide/CompareButton';
 
 /** C2 CategoryListItem list ("Ver em lista"): same content as 3D/2D, sorted by lowest price. */
-export function CategoryList(props: { entries: CategoryListEntry[]; manifest: SceneManifest; states: RoomStateMap; compared: readonly string[]; selectedRoomId: string | null; onDetails: (roomId: string) => void; onToggleCompare: (roomId: string) => void; hasDates: boolean; filtered: boolean; stale: boolean; notice?: ReactNode; onShowOnPlan: (roomId: string) => void }) {
+export function CategoryList(props: { entries: CategoryListEntry[]; manifest: SceneManifest; states: RoomStateMap; compared: readonly string[]; selectedRoomId: string | null; onDetails: (roomId: string) => void; onToggleCompare: (roomId: string) => void; availability: AvailabilitySearchResult | null; filtered: boolean; stale: boolean; notice?: ReactNode; onShowOnPlan: (roomId: string) => void }) {
   const i18n = useI18n();
   const { t, money, lang } = i18n;
   const attributes = (e: CategoryListEntry) =>
@@ -33,11 +33,14 @@ export function CategoryList(props: { entries: CategoryListEntry[]; manifest: Sc
     const state = props.states[r.roomId] ?? 'available';
     const level = floorById(props.manifest, r.floorId)?.level;
     const poi = nearest(r.walkingMinutes);
-    // A room outside the filters or sold out never shows a price.
-    const priced = state !== 'dimmed' && state !== 'unavailable' ? e.fromNightly : null;
+    // A room outside the filters or sold out never shows a price; selected or compared, it still says
+    // that it is sold out (S3-QA-D01).
+    const soldOut = isSoldOut(r.roomId, props.availability);
+    const priced = state !== 'dimmed' && !soldOut ? e.fromNightly : null;
     const facts = [
       level === undefined ? null : floorName(i18n, level),
-      viewName(i18n, e.category.view),
+      // The room's own view (C5 1.1.0) may differ from its category's (S3-QA-D02).
+      viewName(i18n, r.view ?? e.category.view),
       poi ? t('plan.walkTo', { poi: poiLabel(props.manifest, poi.id, lang), minutes: poi.minutes }) : null,
     ].filter(Boolean);
     return (
@@ -48,8 +51,10 @@ export function CategoryList(props: { entries: CategoryListEntry[]; manifest: Sc
         </p>
         <p>
           {t(`legend.${state}`)}
+          {soldOut && state !== 'unavailable' ? ` · ${t('legend.unavailable')}` : ''}
           {priced ? ` · ${t('room.pricePerNight', { price: money(priced) })}` : ''}
           {priced && e.fromTotal ? ` · ${t('room.total', { total: money(e.fromTotal) })}` : ''}
+          {priced && props.stale ? ` ${t('state.offline.priceMayChange')}` : ''}
         </p>
         <div className="r3d-room-row__actions">
           <button type="button" className="r3d-btn r3d-btn--link r3d-btn--sm" aria-label={t('list.detailsA11y', { number: r.number })} onClick={() => props.onDetails(r.roomId)}>
@@ -92,7 +97,7 @@ export function CategoryList(props: { entries: CategoryListEntry[]; manifest: Sc
                 <p className="r3d-card__soldout">{t('list.occupancyExceeded')}</p>
               ) : e.outsideFilters ? (
                 <p className="r3d-card__soldout">{t('list.outsideFilters')}</p>
-              ) : props.hasDates && !e.soldOut ? (
+              ) : props.availability && !e.soldOut ? (
                 <p className="r3d-card__free">{t(props.filtered ? 'list.matching' : 'list.roomsFree', { count: e.freeRooms })}</p>
               ) : null}
               {e.firstFreeRoomId ? (

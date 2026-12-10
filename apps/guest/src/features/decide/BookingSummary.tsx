@@ -1,9 +1,9 @@
 import type { AvailabilitySearchResult, BoardType, PublicResort, SceneManifestRoom } from '@resort3d/api-client';
-import type { Stay } from '@resort3d/domain';
+import { isSoldOut, type Stay } from '@resort3d/domain';
 import { Button, Dialog } from '@resort3d/ui';
 import { useI18n } from '../../app/i18n';
 import { boardName, guestsText } from '../explore/labels';
-import { chosenOffer, isSoldOut, offersOf } from './offers';
+import { chosenOffer, offersOf } from './offers';
 
 /** C2 BookingSummary. The handoff to the resort's checkout is S4: the last button only says "soon". */
 export function BookingSummary(props: {
@@ -18,7 +18,7 @@ export function BookingSummary(props: {
   const i18n = useI18n();
   const { t, money } = i18n;
   const { room, stay, availability } = props;
-  const soldOut = isSoldOut(availability, room.roomId);
+  const soldOut = isSoldOut(room.roomId, availability);
   const offer = chosenOffer(offersOf(availability, room.categoryId), props.board);
   const exact = availability.rooms.find((r) => r.roomId === room.roomId)?.exactRoomSelectable;
   const fee = availability.exactRoomPolicy?.fee;

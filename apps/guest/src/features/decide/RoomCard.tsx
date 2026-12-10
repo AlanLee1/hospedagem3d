@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ApiProblemError, type AvailabilitySearchResult, type BoardType, type GuestApi, type PublicResort, type SceneManifestRoom } from '@resort3d/api-client';
-import { isOutsideFilters } from '@resort3d/domain';
+import { isOutsideFilters, isSoldOut } from '@resort3d/domain';
 import { Button, Dialog, Skeleton } from '@resort3d/ui';
 import { useAnnounce } from '../../app/announcer';
 import { useI18n } from '../../app/i18n';
-import { boardName, floorName, viewName } from '../explore/labels';
+import { boardName, floorName, unavailableText, viewName } from '../explore/labels';
 import { CompareButton } from './CompareButton';
-import { chosenOffer, isSoldOut, offersOf, useRoomDetail } from './offers';
+import { chosenOffer, offersOf, useRoomDetail } from './offers';
 import { hasTour, RoomTour, tourImages } from './RoomTour';
 
 export interface RoomCardProps {
@@ -15,6 +15,8 @@ export interface RoomCardProps {
   resort: PublicResort;
   room: SceneManifestRoom;
   availability: AvailabilitySearchResult | null;
+  /** Said in place of the price while there is none: no dates, still loading or failed. */
+  noPriceText: string | null;
   /** `sheet` (sm/md, modal) or `panel` (lg+, side column). */
   variant: 'sheet' | 'panel';
   board: BoardType | null;
@@ -39,10 +41,22 @@ export function RoomCard(props: RoomCardProps) {
   const category = resort.categories.find((c) => c.id === room.categoryId);
   const offers = offersOf(availability, room.categoryId);
   const offer = chosenOffer(offers, props.board);
-  const soldOut = isSoldOut(availability, room.roomId);
+  const soldOut = isSoldOut(room.roomId, availability);
   const [tourOpen, setTourOpen] = useState(false);
   const closeTour = useCallback(() => setTourOpen(false), []);
+  const [shot, setShot] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
+  const [opener] = useState(() => document.activeElement as HTMLElement | null);
+  // The panel is not a dialog: closing it sends the focus back to where it came from, else to the room
+  // marker on screen (S3-QA-D09). The sheet's Dialog already does this.
+  const closePanel = () => {
+    props.onClose();
+    setTimeout(() => {
+      const markers = document.querySelectorAll<HTMLElement>(`[data-room-id="${room.roomId}"], [data-testid="scene-room-${room.number}"]`);
+      const marker = [...markers].find((m) => !m.closest('[hidden]'));
+      (opener && opener !== document.body && opener.isConnected ? opener : marker)?.focus();
+    });
+  };
 
   const notFound = query.error instanceof ApiProblemError && query.error.status === 404;
   const { onNotFound } = props;
@@ -58,9 +72,9 @@ export function RoomCard(props: RoomCardProps) {
 
   const title = t('roomCard.title', { number: room.number });
   const price: ReactNode = !availability ? (
-    <p className="r3d-room__note">{t('state.noDates.text').replaceAll('**', '')}</p>
+    <p className="r3d-room__note" role="status">{props.noPriceText}</p>
   ) : soldOut ? (
-    <p className="r3d-room__note">{t('roomCard.soldOut')}</p>
+    <p className="r3d-room__note">{unavailableText(i18n, room.categoryId, availability, 'roomCard.soldOut')}</p>
   ) : offer ? (
     <div className="r3d-room__price" data-testid="room-price">
       <p>
@@ -90,7 +104,8 @@ export function RoomCard(props: RoomCardProps) {
     .map(([id, minutes]) => ({ id, minutes, label: resort.pois.find((p) => p.id === id)?.label }))
     .filter((w) => !!w.label)
     .sort((a, b) => a.minutes - b.minutes);
-  const photo = detail ? tourImages(detail)[0] : undefined;
+  const photos = detail ? tourImages(detail) : [];
+  const photo = photos[shot] ?? photos[0];
 
   const content = (
     <>
@@ -101,6 +116,17 @@ export function RoomCard(props: RoomCardProps) {
       ) : (
         <div className="r3d-card__photo">{t('list.photoPlaceholder')}</div>
       )}
+      {photos.length > 1 ? (
+        <ul className="r3d-room__thumbs">
+          {photos.map((p, i) => (
+            <li key={p.url}>
+              <button type="button" aria-label={p.alt} aria-pressed={p === photo} onClick={() => setShot(i)}>
+                <img src={p.url} alt="" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {detail && hasTour(detail) ? (
         <Button
           variant="secondary"
@@ -190,12 +216,13 @@ export function RoomCard(props: RoomCardProps) {
         <aside className="r3d-room-panel" aria-label={title} data-testid="room-card">
           <div className="r3d-room-panel__head">
             <h2 ref={heading} tabIndex={-1} className="r3d-title-2">{title}</h2>
-            <button type="button" className="r3d-btn r3d-btn--icon" aria-label={t('roomCard.close')} onClick={props.onClose}>
+            <button type="button" className="r3d-btn r3d-btn--icon" aria-label={t('roomCard.close')} onClick={closePanel}>
               <span aria-hidden="true">×</span>
             </button>
           </div>
           {content}
-          {cta}
+          {/* Stays at the bottom of the panel, never below its fold (S3-QA-D10). */}
+          {cta ? <div className="r3d-room-panel__foot">{cta}</div> : null}
         </aside>
       )}
       {tourOpen && detail ? <RoomTour room={detail} onClose={closeTour} /> : null}

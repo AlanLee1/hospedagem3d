@@ -17,6 +17,7 @@ import {
   floorById,
   floorSummaries,
   isOutsideFilters,
+  isSoldOut,
   matchingCount,
   nearestBuilding,
   nextAvailableRoom,
@@ -43,7 +44,7 @@ import { CategoryList } from '../explore/CategoryList';
 import { FloorPlanView } from '../explore/FloorPlanView';
 import { FloorSelector } from '../explore/FloorSelector';
 import { AppHeader } from '../explore/Header';
-import { floorName, guestsText, planOptions, viewName } from '../explore/labels';
+import { floorName, guestsText, planOptions, unavailableText, viewName } from '../explore/labels';
 import { RoomStateLegend } from '../explore/Legend';
 import { focusedBuilding, SceneLabels } from '../explore/SceneLabels';
 import { PlaceChips, poiLabel, type Place } from '../explore/PlaceChips';
@@ -256,7 +257,9 @@ function ResortContent(props: {
   const [board, setBoard] = useState<BoardType | null>(null);
   const [booking, setBooking] = useState<{ roomId: string; board: BoardType | null } | null>(null);
   const toggleCompare = (roomId: string) => update({ compare: toggleCompared(compared, roomId) });
-  const closeCard = useCallback(() => update({ room: null }), [update]);
+  // A shared link has no `floor`: closing keeps the plan where the room is, so its marker stays (S3-QA-D09).
+  const keepFloor = state.floor ? null : (selectedRoom?.floorId ?? null);
+  const closeCard = useCallback(() => update({ room: null, ...(keepFloor ? { floor: keepFloor } : {}) }), [update, keepFloor]);
 
   // ---------- search and filters (URL is the source of truth) ----------
   const [searchOpen, setSearchOpen] = useState(false);
@@ -306,6 +309,11 @@ function ResortContent(props: {
     update({ room: room.number, floor: room.floorId, building: f?.buildingId ?? null, place: null });
     requestFocus({ kind: 'room', id: roomId });
     track('room_viewed', lang, { roomId, categoryId: room.categoryId, source });
+  };
+  // Without dates there is no action bar on sm/md: the tap itself opens the card (S3-QA-D05).
+  const tapRoom = (roomId: string, source: '3d' | '2d') => {
+    pickRoom(roomId, source);
+    if (!state.stay) setCardOpen(true);
   };
   const goHome = () => {
     update({ place: null, building: null, floor: null });
@@ -383,14 +391,27 @@ function ResortContent(props: {
     !!availability && !availability.rooms.some((r) => r.available) && availability.categories.some((c) => c.unavailableReason === 'sold-out');
   const stayKey = JSON.stringify(state.stay);
   const noMatch = !!availability && filterCount > 0 && availability.rooms.some((r) => r.available) && matchingCount(availability) === 0;
+  // A sold-out room has no price in the action bar either (S3-QA-D01).
+  const selectedSoldOut = !!selectedRoom && isSoldOut(selectedRoom.roomId, availability);
+  const selectedNightly = selectedRoom && !selectedSoldOut ? nightlyPriceOfRoom(selectedRoom.categoryId, availability) : null;
+  const selectedTotal = selectedRoom && !selectedSoldOut ? totalPriceOfRoom(selectedRoom.categoryId, availability) : null;
   const selection = selectedRoom
     ? {
         number: selectedRoom.number,
-        price: nightlyPriceOfRoom(selectedRoom.categoryId, availability) ? i18n.money(nightlyPriceOfRoom(selectedRoom.categoryId, availability)!) : null,
-        total: totalPriceOfRoom(selectedRoom.categoryId, availability) ? i18n.money(totalPriceOfRoom(selectedRoom.categoryId, availability)!) : null,
+        price: selectedNightly ? i18n.money(selectedNightly) : null,
+        total: selectedTotal ? i18n.money(selectedTotal) : null,
+        unavailable: selectedSoldOut ? unavailableText(i18n, selectedRoom.categoryId, availability) : null,
         outsideFilters: isOutsideFilters(selectedRoom.roomId, availability),
       }
     : null;
+  // Why there is no price yet. "Choose the dates" is only true without dates (S3-QA-D04).
+  const noPriceText = availability
+    ? null
+    : !state.stay
+      ? t('state.noDates.text').replaceAll('**', '')
+      : availabilityQuery.isError
+        ? t(serviceDown ? 'state.serviceError.title' : 'state.engineError.title')
+        : t('state.loading.prices', { dates: i18n.dates(state.stay.checkIn, state.stay.checkOut) });
   const floors = floor ? floorSummaries(manifest, floor.buildingId, states) : [];
   const building = manifest.buildings.find((b) => b.id === floor?.buildingId);
   const planLabel = building && floor ? t('plan.a11y', { building: building.label, floor: floorName(i18n, floor.level) }) : '';
@@ -478,7 +499,7 @@ function ResortContent(props: {
               setCardOpen(true);
             }}
             onToggleCompare={toggleCompare}
-            hasDates={!!availability}
+            availability={availability}
             filtered={filterCount > 0}
             stale={!!availability?.stale}
             notice={noMatchBanner}
@@ -506,7 +527,7 @@ function ResortContent(props: {
                 floorId={floor?.id ?? null}
                 selectedRoomId={selectedRoom?.roomId ?? null}
                 options={options}
-                onPick={(id) => pickRoom(id, '2d')}
+                onPick={(id) => tapRoom(id, '2d')}
                 label={planLabel}
               />
               {availability && !floorHasFree ? (
@@ -527,7 +548,7 @@ function ResortContent(props: {
                 focusRequest={focusRequest ?? initialFocus}
                 factory={sceneFactory}
                 attempt={attempt}
-                onPick={(id) => pickRoom(id, '3d')}
+                onPick={(id) => tapRoom(id, '3d')}
                 onStatus={onThreeStatus}
                 onHome={goHome}
                 onNext={goNext}
@@ -541,7 +562,7 @@ function ResortContent(props: {
                     options={options}
                     buildingId={focusedBuilding(manifest, (focusRequest ?? initialFocus)?.target)}
                     floorId={floor?.id ?? null}
-                    onPickRoom={(id) => pickRoom(id, '3d')}
+                    onPickRoom={(id) => tapRoom(id, '3d')}
                     onSelectPoi={(id) => selectPlace({ kind: 'poi', id })}
                   />
                 )}
@@ -664,6 +685,7 @@ function ResortContent(props: {
             resort={resort}
             room={cardRoom}
             availability={availability}
+            noPriceText={noPriceText}
             variant={desktop ? 'panel' : 'sheet'}
             board={board}
             compared={compared}
@@ -697,6 +719,7 @@ function ResortContent(props: {
           resort={resort}
           rooms={comparedRooms}
           availability={availability}
+          noPriceText={noPriceText}
           variant={desktop ? 'modal' : 'full'}
           onRemove={(roomId) => {
             // Fewer than two rooms: the comparison closes.
