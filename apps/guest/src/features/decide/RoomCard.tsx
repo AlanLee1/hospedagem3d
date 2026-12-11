@@ -4,6 +4,7 @@ import { isOutsideFilters, isSoldOut } from '@resort3d/domain';
 import { Button, Dialog, Skeleton } from '@resort3d/ui';
 import { useAnnounce } from '../../app/announcer';
 import { useI18n } from '../../app/i18n';
+import { clearFoot } from '../../app/scrollClearance';
 import { boardName, floorName, unavailableText, viewName } from '../explore/labels';
 import { CompareButton } from './CompareButton';
 import { chosenOffer, offersOf, useRoomDetail } from './offers';
@@ -237,7 +238,7 @@ export function RoomCard(props: RoomCardProps) {
           </div>
           {content}
           {/* Stays at the bottom of the panel, never below its fold (S3-QA-D10). */}
-          {cta ? <div className="r3d-room-panel__foot">{cta}</div> : null}
+          {cta ? <div ref={clearFoot} className="r3d-room-panel__foot">{cta}</div> : null}
         </aside>
       )}
       {tourOpen && detail ? <RoomTour room={detail} onClose={closeTour} /> : null}

@@ -492,7 +492,6 @@ test.describe('S3 · defeitos abertos', () => {
 
   test('painel do quarto: o rodapé "Reservar" não esconde o botão focado', async ({ page }) => {
     test.skip(!isLg(page), 'o painel só existe no desktop');
-    test.fail(true, 'S3-QA-D18: o rodapé colado do painel cobre "Comparar" e "Ver na planta" no foco (WCAG 2.4.11)');
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(url({ view: 'list', room: 'C-303' }));
     await expect(card(page).locator('.r3d-room__facts')).toBeVisible();
