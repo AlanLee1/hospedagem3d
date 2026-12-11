@@ -490,6 +490,26 @@ test.describe('S3 · defeitos abertos', () => {
     }
   });
 
+  test('painel do quarto: o rodapé "Reservar" não esconde o botão focado', async ({ page }) => {
+    test.skip(!isLg(page), 'o painel só existe no desktop');
+    test.fail(true, 'S3-QA-D18: o rodapé colado do painel cobre "Comparar" e "Ver na planta" no foco (WCAG 2.4.11)');
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(url({ view: 'list', room: 'C-303' }));
+    await expect(card(page).locator('.r3d-room__facts')).toBeVisible();
+    const compare = card(page).locator('.r3d-room__actions button').first();
+    // A altura da janela vem do layout (muda com a fonte): o botão termina na borda de baixo do painel.
+    const box = (await compare.boundingBox())!;
+    await page.setViewportSize({ width: 1280, height: Math.ceil(box.y + box.height) });
+    await card(page).getByRole('radio').last().focus();
+    await page.keyboard.press('Tab');
+    await expect(compare).toBeFocused();
+    const visible = await compare.evaluate((el) => {
+      const b = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2));
+    });
+    expect(visible, 'o botão focado aparece acima do rodapé').toBe(true);
+  });
+
   test('comparação só com quartos esgotados diz que estão esgotados', async ({ page }) => {
     test.fail(true, 'S3-QA-D13: sem linha de preço, a comparação não diz o motivo');
     await page.goto(url({ view: 'plan', compare: ids('A-103', 'A-104') }));
