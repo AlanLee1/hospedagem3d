@@ -26,6 +26,10 @@ export interface RoomCardProps {
   onToggleCompare: (roomId: string) => void;
   onBook: () => void;
   onShowOnPlan: () => void;
+  /** Opens the ShareSheet with this room (the header is behind the sheet on phones). */
+  onShare: () => void;
+  /** Notice shown on top of the sheet (the page banners are behind it on phones), e.g. the ReturnBanner. */
+  notice?: ReactNode;
   onNext: () => void;
   onNotFound: () => void;
   onClose: () => void;
@@ -204,6 +208,7 @@ export function RoomCard(props: RoomCardProps) {
         {soldOut ? <Button variant="primary" onClick={props.onNext}>{t('scene.next')}</Button> : null}
         <CompareButton roomId={room.roomId} compared={props.compared} onToggle={props.onToggleCompare} />
         <Button variant="secondary" onClick={props.onShowOnPlan}>{t('roomCard.showOnPlan')}</Button>
+        <Button variant="secondary" onClick={props.onShare}>{t('share.title')}</Button>
       </div>
     </>
   );
@@ -226,6 +231,7 @@ export function RoomCard(props: RoomCardProps) {
             ) : undefined
           }
         >
+          {props.notice}
           {content}
         </Dialog>
       ) : (

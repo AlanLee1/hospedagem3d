@@ -57,6 +57,10 @@ import { availabilityQueryOptions } from '../search/availability';
 import { FilterSheet, FilterSidePanel } from '../search/FilterPanel';
 import { NOT_RECORDED } from '../search/notRecorded';
 import { BookingSummary } from '../decide/BookingSummary';
+import { clearMarker, isExpired, readMarker } from '../handoff/marker';
+import { ReturnBanner } from '../handoff/ReturnBanner';
+import { ShareSheet } from '../share/ShareSheet';
+import { shareUrl } from '../share/shareUrl';
 import { CompareTray } from '../decide/CompareTray';
 import { CompareView } from '../decide/CompareView';
 import { RoomCard } from '../decide/RoomCard';
@@ -256,10 +260,33 @@ function ResortContent(props: {
   }, [state.room]);
   const [compareOpen, setCompareOpen] = useState(false);
   const [board, setBoard] = useState<BoardType | null>(null);
-  const [booking, setBooking] = useState<{ roomId: string; board: BoardType | null } | null>(null);
+  // Back from the resort's checkout (S4): the mark of the handoff of this session; the state itself comes from the URL.
+  const [returnMark] = useState(() => readMarker(slug));
+  const [returned, setReturned] = useState(() => !!returnMark);
+  const [booking, setBooking] = useState<{ roomId: string; board: BoardType | null; startExpired?: boolean } | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
   const toggleCompare = (roomId: string) => update({ compare: toggleCompared(compared, roomId) });
   // A shared link has no `floor`: closing keeps the plan where the room is, so its marker stays (S3-QA-D09).
   const keepFloor = state.floor ? null : (selectedRoom?.floorId ?? null);
+  // A page restored from the bfcache after the checkout (browser back) is also a return.
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => e.persisted && !!readMarker(slug) && setReturned(true);
+    window.addEventListener('pageshow', onShow);
+    return () => window.removeEventListener('pageshow', onShow);
+  }, [slug]);
+  // With the link expired and the room back from the URL, the summary reopens saying so.
+  const reopened = useRef(false);
+  useEffect(() => {
+    if (reopened.current || !returnMark || !isExpired(returnMark.expiresAt) || !manifest || !state.room) return;
+    const room = roomByNumber(manifest, state.room);
+    if (!room) return;
+    reopened.current = true;
+    setBooking({ roomId: room.roomId, board: returnMark.board, startExpired: true });
+  }, [returnMark, manifest, state.room]);
+  const dismissReturn = () => {
+    clearMarker();
+    setReturned(false);
+  };
   const closeCard = useCallback(() => update({ room: null, ...(keepFloor ? { floor: keepFloor } : {}) }), [update, keepFloor]);
 
   // ---------- search and filters (URL is the source of truth) ----------
@@ -603,6 +630,9 @@ function ResortContent(props: {
       onCta={() => (selection && !fullState ? setCardOpen(true) : changeView('list'))}
     />
   ) : null;
+  // On phones the card is a modal sheet over the page banners: the ReturnBanner goes inside it.
+  const returnInSheet = !desktop && !!cardRoom;
+  const returnBanner = <ReturnBanner refreshing={availabilityQuery.isFetching} onRefresh={() => void availabilityQuery.refetch()} onDismiss={dismissReturn} />;
   const bookingRoom = booking ? roomById(manifest, booking.roomId) : null;
 
   return (
@@ -613,6 +643,7 @@ function ResortContent(props: {
         onHome={goHome}
         onLanguage={(l) => update({ lang: l })}
         onOpenList={() => changeView('list')}
+        onShare={() => setShareOpen(true)}
         demo={DEMO_SLUGS.has(slug)}
         search={desktop ? summary('fields') : null}
       />
@@ -629,6 +660,7 @@ function ResortContent(props: {
         ) : null}
         <div className="r3d-center">
           <div className="r3d-banners">
+            {returned && !returnInSheet ? returnBanner : null}
             {!online ? <StatusBanner tone="warn" urgent text={t('state.offline.text')} testId="banner-offline" /> : null}
             {!can3d ? <StatusBanner tone="warn" text={t('state.noWebgl.text')} testId="banner-no-webgl" /> : null}
             {sceneError && sceneError.code !== 'aborted' ? (
@@ -696,6 +728,8 @@ function ResortContent(props: {
             onBoard={setBoard}
             onToggleCompare={toggleCompare}
             onBook={() => setBooking({ roomId: cardRoom.roomId, board })}
+            onShare={() => setShareOpen(true)}
+            notice={returned && returnInSheet ? returnBanner : undefined}
             onShowOnPlan={() => {
               setCardOpen(false);
               if (view !== 'plan') changeView('plan');
@@ -736,6 +770,19 @@ function ResortContent(props: {
       ) : null}
       {bookingRoom && state.stay && availability ? (
         <BookingSummary
+          api={api}
+          slug={slug}
+          sameTab={!desktop}
+          startExpired={!!booking!.startExpired}
+          onSeeOtherRooms={() => {
+            setBooking(null);
+            closeCard();
+            changeView('list');
+          }}
+          onChangeSearch={() => {
+            setBooking(null);
+            setSearchOpen(true);
+          }}
           resort={resort}
           room={bookingRoom}
           stay={state.stay}
@@ -743,6 +790,24 @@ function ResortContent(props: {
           board={booking!.board}
           variant={desktop ? 'modal' : 'sheet'}
           onClose={() => setBooking(null)}
+        />
+      ) : null}
+      {shareOpen ? (
+        <ShareSheet
+          resortName={resort.name}
+          room={state.room}
+          variant={desktop ? 'popover' : 'sheet'}
+          url={shareUrl({
+            slug,
+            lang,
+            room: state.room,
+            stay: state.stay,
+            apiBaseUrl: config.apiBaseUrl,
+            mock: config.mock,
+            origin: location.origin,
+            basePath: config.basePath,
+          })}
+          onClose={() => setShareOpen(false)}
         />
       ) : null}
       {searchOpen ? (

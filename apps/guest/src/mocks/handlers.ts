@@ -99,7 +99,11 @@ export function createHandlers(opts: { latencyMs?: number } = {}) {
           ((h.selection as { roomId?: string }).roomId ?? null) === (selection.roomId ?? null) &&
           sameSearch(h.search as StaySearch, body.search),
       );
-      if (hit) return HttpResponse.json(hit.body, { status: hit.status });
+      if (hit) {
+        // The recorded `expiresAt` is long past: the link of the demo is always fresh (same 30 min TTL of the fake engine).
+        const fresh = hit.status === 201 ? { ...hit.body, expiresAt: new Date(Date.now() + 30 * 60_000).toISOString() } : hit.body;
+        return HttpResponse.json(fresh, { status: hit.status });
+      }
       return problem(503, {
         type: 'urn:resort3d:problem:mock-not-recorded',
         title: 'Checkout não gravado no mock',

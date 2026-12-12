@@ -5,7 +5,7 @@ import type { AnalyticsEventBase, LanguageTag } from '@resort3d/api-client';
  * Sending in batches to POST /v1/events is S6; until then events are queued in memory and exposed
  * as window.__r3dAnalytics for tests (QA checks webgl_unavailable / scene_loaded / fallback_list_opened).
  */
-export type AnalyticsName = 'scene_loaded' | 'poi_focused' | 'room_viewed' | 'fallback_list_opened' | 'webgl_unavailable' | 'share_link_created' | 'filter_changed';
+export type AnalyticsName = 'scene_loaded' | 'poi_focused' | 'room_viewed' | 'fallback_list_opened' | 'webgl_unavailable' | 'share_link_created' | 'filter_changed' | 'handoff_started';
 
 /** Generated C9 event (api-client), with `name` narrowed to the events this app emits in S1. */
 export type AnalyticsEvent = AnalyticsEventBase & { name: AnalyticsName; properties: Record<string, string | number | boolean> };

@@ -15,7 +15,7 @@ const B106 = '4f85c6b0-9eec-54d2-8156-b87ef4d407f1';
 const params = () => new URLSearchParams(location.search);
 
 describe('S3 · decide', () => {
-  it('shared link opens the card; summary keeps the handoff disabled; closing drops the room', async () => {
+  it('shared link opens the card; summary asks for the handoff; closing drops the room', async () => {
     const user = userEvent.setup();
     renderPage(`/resort-demo?${COUPLE}&room=C-108`);
     const card = await screen.findByRole('dialog', { name: 'Quarto C-108' });
@@ -25,8 +25,8 @@ describe('S3 · decide', () => {
     expect(within(card).queryByRole('button', { name: 'Ver o tour' })).toBeNull();
     await user.click(within(card).getByRole('button', { name: 'Reservar este quarto' }));
     const summary = await screen.findByRole('dialog', { name: 'Resumo da reserva' });
-    expect(within(summary).getByRole('button', { name: 'Continuar no site do resort' }).getAttribute('aria-disabled')).toBe('true');
-    expect(summary.textContent).toContain('Em breve');
+    expect(within(summary).getByRole('button', { name: 'Continuar no site do resort' })).toBeTruthy();
+    expect(summary.textContent).toContain('O pagamento é feito no site do resort');
     await user.click(within(summary).getByRole('button', { name: 'Voltar' }));
     await user.click(within(card).getByRole('button', { name: 'Fechar' }));
     await waitFor(() => expect(params().has('room')).toBe(false));

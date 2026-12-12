@@ -2,9 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { LanguageTag, PublicResort } from '@resort3d/api-client';
 import { resolveAssetUrl } from '@resort3d/scene';
 import { Button } from '@resort3d/ui';
-import { useAnnounce } from '../../app/announcer';
 import { useI18n } from '../../app/i18n';
-import { track } from '../../app/analytics';
 import { clearTop } from '../../app/scrollClearance';
 import { config } from '../../config';
 
@@ -17,6 +15,7 @@ export function AppHeader(props: {
   onHome: () => void;
   onLanguage: (lang: LanguageTag) => void;
   onOpenList: () => void;
+  onShare: () => void;
   demo: boolean;
   /** lg+: search fields in the middle of the header. */
   search?: ReactNode;
@@ -48,31 +47,16 @@ export function AppHeader(props: {
       <div className="r3d-header__actions">
         <Button variant="link" className="r3d-only-lg" onClick={props.onOpenList}>{t('list.open')}</Button>
         <LanguageSwitcher languages={resort.languages} onChange={props.onLanguage} />
-        <ShareButton />
+        <ShareButton onShare={props.onShare} />
       </div>
     </header>
   );
 }
 
-function ShareButton() {
-  const { t, lang } = useI18n();
-  const announce = useAnnounce();
-  const share = async () => {
-    const url = location.href;
-    track('share_link_created', lang, { channel: typeof navigator.share === 'function' ? 'native' : 'copy' });
-    try {
-      if (typeof navigator.share === 'function') {
-        await navigator.share({ url });
-        return;
-      }
-      await navigator.clipboard.writeText(url);
-      announce(t('header.linkCopied'));
-    } catch {
-      // user cancelled the share sheet: nothing to announce
-    }
-  };
+function ShareButton({ onShare }: { onShare: () => void }) {
+  const { t } = useI18n();
   return (
-    <Button variant="icon" aria-label={t('header.share')} onClick={share}>
+    <Button variant="icon" aria-label={t('header.share')} aria-haspopup="dialog" onClick={onShare}>
       <span aria-hidden="true">↗</span>
     </Button>
   );

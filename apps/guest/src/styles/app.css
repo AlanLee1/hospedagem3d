@@ -273,3 +273,16 @@ html { --r3d-clear-top: 0px; --r3d-clear-bottom: 0px; --r3d-clear-foot: 0px; scr
   .r3d-main--card .r3d-list__items { grid-template-columns: repeat(2, 1fr); }
   .r3d-room-panel { position: sticky; top: calc(var(--r3d-clear-top) + var(--space-3)); bottom: auto; width: auto; max-height: calc(100dvh - var(--r3d-clear-top) - 2 * var(--space-3)); align-self: start; box-shadow: none; }
 }
+
+/* S4 · BookingSummary states, ShareSheet */
+.r3d-summary__state { display: grid; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-surface-sunken, var(--color-surface-raised)); border: 1px solid var(--color-border-subtle); }
+.r3d-summary__state h3 { margin: 0; font-size: var(--typography-body-font-size); }
+.r3d-summary__state h3:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+.r3d-summary__code { font-size: var(--typography-small-font-size); color: var(--color-text-secondary); }
+.r3d-dialog__footer a.r3d-btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.r3d-share__label { display: grid; gap: var(--space-1); font-size: var(--typography-small-font-size); color: var(--color-text-secondary); }
+.r3d-share__field { width: 100%; min-height: var(--size-touch-min, 44px); padding: 0 var(--space-3); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-md); background: var(--color-surface-raised); color: var(--color-text-primary); font: inherit; }
+.r3d-share__field:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+.r3d-share__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.r3d-share__actions > * { flex: 1 1 140px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.r3d-dialog__body a.r3d-btn { text-decoration: none; }

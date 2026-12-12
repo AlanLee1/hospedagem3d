@@ -20,7 +20,7 @@ Vite + React + TS. Rota `/:slug`; a busca vive na URL (`checkIn`, `checkOut`, `a
 - `npm run measure:spike` — Edge/Chrome headless (playwright-core) sobre `dist/` → `spike-report/`
 
 ## Mock (só builds demo)
-`?mockScenario=down|sold-out|slow` força cenários do motor fake. O mock só responde às buscas gravadas; outra busca devolve 503 `urn:resort3d:problem:mock-not-recorded`.
+`?mockScenario=down|sold-out|slow` força cenários do motor fake; `?mockHandoff=down|sold-out|invalid|slow` só no link de checkout (S4, a busca segue normal). Links de checkout só existem para as ofertas gravadas; as demais dão 503 `mock-not-recorded`, explicado no resumo. O mock só responde às buscas gravadas; outra busca devolve 503 `urn:resort3d:problem:mock-not-recorded`.
 
 ## Medições QA
 Marks `r3d:plan2d-interactive`, `r3d:scene-requested`, `r3d:scene-ready`; `?perf=1` expõe `window.__r3dPerf.summary()`; seletores `data-testid="room-<número>"` e `poi-<id>`.

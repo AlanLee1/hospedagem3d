@@ -98,13 +98,9 @@ test.describe('S3 · card do quarto', () => {
     const summary = page.getByTestId('booking-summary');
     await expect(summary).toBeVisible();
     const text = await flat(summary);
-    for (const part of ['4 noites', '2 adultos', 'A-403', brl(second.total.amount), 'O pagamento é feito no site do resort', 'Em breve']) expect(text, part).toContain(part);
-    const go = summary.getByRole('button', { name: 'Continuar no site do resort' });
-    await expect(go).toHaveAttribute('aria-disabled', 'true');
-    const before = page.url();
-    await go.click({ force: true });
-    await page.waitForTimeout(300);
-    expect(page.url()).toBe(before);
+    for (const part of ['4 noites', '2 adultos', 'A-403', brl(second.total.amount), 'O pagamento é feito no site do resort']) expect(text, part).toContain(part);
+    // O handoff em si (S4) tem a sua suíte: aqui só a ação existe e nada sai antes do clique.
+    await expect(summary.getByRole('button', { name: 'Continuar no site do resort' })).toBeEnabled();
     expect(handoffs).toEqual([]);
     expect(await seriousAxeViolations(page), 'resumo').toEqual([]);
     await summary.getByRole('button', { name: 'Voltar' }).click();
