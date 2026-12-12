@@ -13,3 +13,7 @@ Resumo, handoff (abre `checkoutUrl`), volta restaurando o estado pela URL, compa
 
 ## S4-OPS
 Proxy para `/share` se necessário. ## S4-QA: parecer e e2e (handoff com cenários do fake; volta do checkout; link compartilhado).
+
+## Ciclo 2 (QA reprovou: `docs/qa/S4.md`)
+Decisão do Orquestrador sobre D05: `og:url` e `canonical` apontam para o resort (ou o quarto), **sem datas nem idades**; só o redirecionamento (`meta refresh` e o link) leva os parâmetros da busca. `og:image` fica fora (ADR-0007) até haver fotos.
+Atribuição: S4-FE (D01, D02, D03, D04; remover os `test.fail`) e S4-BE (D05) em paralelo.
