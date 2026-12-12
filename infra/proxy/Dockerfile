@@ -1,7 +1,18 @@
 # syntax=docker/dockerfile:1.12
 # Proxy de entrada (Caddy) sem root. Contexto: infra/proxy.
-ARG CADDY_IMAGE=caddy:2.11.9-alpine
+ARG CADDY_VERSION=2.11.9
+ARG CADDY_IMAGE=caddy:${CADDY_VERSION}-alpine
+ARG CADDY_BUILDER_IMAGE=caddy:${CADDY_VERSION}-builder-alpine
+
+# Estágio de build: Caddy oficial recompilado com klauspost/compress 1.20.2 (CVE-2026-116591; o Caddy 2.11.9
+# publicado ainda embute 1.20.1). Remover o --replace quando o Caddy trouxer >= 1.20.2 (Dependabot na imagem base).
+FROM ${CADDY_BUILDER_IMAGE} AS builder
+RUN xcaddy build "$CADDY_VERSION" \
+      --replace github.com/klauspost/compress=github.com/klauspost/compress@v1.20.2 \
+      --output /usr/bin/caddy
+
 FROM ${CADDY_IMAGE}
+COPY --from=builder /usr/bin/caddy /usr/bin/caddy
 ARG VCS_REF=unknown
 LABEL org.opencontainers.image.title="resort3d-proxy" \
       org.opencontainers.image.description="Proxy de entrada do Resort 3D (Caddy)" \
