@@ -167,7 +167,11 @@ describe.skipIf(!DATABASE_URL)('PostgreSQL with RLS', () => {
       expect(pages[1]!.status).toBe(200);
       expect(pages[1]!.text.replace(/127\.0\.0\.1:\d+/g, 'H')).toBe(pages[0]!.text.replace(/127\.0\.0\.1:\d+/g, 'H'));
       expect(pages[1]!.text).not.toContain(demo.name);
-      expect(pages[1]!.text).not.toContain(only.number);
+      // The room number is echoed in the redirect URL (validated query), so assert on the card itself:
+      // resort-teste has no such room, hence no room line in the title nor the demo's category name.
+      const card = pages[1]!.text.replace(/<meta http-equiv="refresh"[^>]*>|<link rel="canonical"[^>]*>|<meta property="og:url"[^>]*>|<a href="[^"]*">/g, '');
+      expect(card).not.toContain(only.number);
+      expect(card).not.toMatch(/(?:Quarto|Habitaci[oó]n|Room) /);
     });
 
     it('never mixes tenants in a response', async () => {
