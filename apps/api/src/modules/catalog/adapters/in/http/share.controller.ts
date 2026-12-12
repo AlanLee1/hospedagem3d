@@ -60,8 +60,8 @@ export class ShareController {
     const qs = params.toString();
     const base = `${this.origin(req)}/${encodeURIComponent(preview.slug)}`;
     const appUrl = `${base}${qs ? `?${qs}` : ''}`;
-    // Canonical/og:url: the resort, or the room; never the stay (dates, ages).
-    const pageUrl = params.has('room') ? `${base}?room=${encodeURIComponent(params.get('room')!)}` : base;
+    // Canonical/og:url: the resort, or the room when it exists in THIS resort; never the stay (dates, ages).
+    const pageUrl = preview.room ? `${base}?room=${encodeURIComponent(preview.room.number)}` : base;
     res
       .status(200)
       .type('text/html; charset=utf-8')
