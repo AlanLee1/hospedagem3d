@@ -6,6 +6,8 @@ export interface AppConfig {
   readonly port: number;
   readonly logLevel: LogLevel;
   readonly corsOrigins: readonly string[];
+  /** Origin of the guest app for share links (`GET /v1/resorts/{slug}/share`). null = the request's own origin. */
+  readonly appPublicUrl: string | null;
   /** null = in-memory repositories (dev and tests only). */
   readonly databaseUrl: string | null;
   /** null = in-memory availability cache (dev and tests only). */
@@ -43,8 +45,11 @@ export function loadConfig(env: Env = process.env): AppConfig {
   if (!['enabled', 'disabled'].includes(scenarios)) throw new Error('FAKE_ENGINE_SCENARIOS deve ser "enabled" ou "disabled".');
   const cacheUrl = env.CACHE_URL || null;
   if (cacheUrl && !/^rediss?:\/\//.test(cacheUrl)) throw new Error('CACHE_URL deve começar com redis:// ou rediss://.');
+  const appPublicUrl = env.APP_PUBLIC_URL ? env.APP_PUBLIC_URL.replace(/\/+$/, '') : null;
+  if (appPublicUrl && !/^https?:\/\/[^\s/?#]+$/.test(appPublicUrl)) throw new Error('APP_PUBLIC_URL deve ser uma origem http(s), sem caminho (ex.: https://app.exemplo.com).');
   return {
     databaseUrl: env.DATABASE_URL || null,
+    appPublicUrl,
     cacheUrl,
     port: int(env, 'PORT', 3000, 1),
     logLevel,

@@ -1,6 +1,7 @@
 import { delay, http, HttpResponse, type JsonBodyType } from 'msw';
-import type { LanguageTag, Problem, StaySearch } from '@resort3d/api-client';
+import type { HandoffRequest, LanguageTag, Problem, StaySearch } from '@resort3d/api-client';
 import recording from './fixtures/api-recording.json';
+import type handoffsJson from './fixtures/api-recording.handoffs.json';
 import type searchesJson from './fixtures/api-recording.searches.json';
 
 /**
@@ -13,6 +14,10 @@ type Searches = (typeof searchesJson)['searches'];
 let searches: Promise<Searches> | null = null;
 /** The recorded searches are the heavy part: fetched on the first search, never before the plan. */
 export const loadSearches = () => (searches ??= import('./fixtures/api-recording.searches.json').then((m) => m.default.searches as Searches));
+type Handoffs = (typeof handoffsJson)['handoffs'];
+let handoffs: Promise<Handoffs> | null = null;
+/** Handoff recordings (S4): lazy like the searches, only the checkout step needs them. */
+const loadHandoffs = () => (handoffs ??= import('./fixtures/api-recording.handoffs.json').then((m) => m.default.handoffs as Handoffs));
 let rooms: Promise<Record<string, Record<string, JsonBodyType>>> | null = null;
 const loadRooms = () => (rooms ??= import('./fixtures/api-recording.rooms.json').then((m) => m.default.rooms as Record<string, Record<string, JsonBodyType>>));
 const LANGS: LanguageTag[] = ['pt-BR', 'es', 'en'];
@@ -73,6 +78,34 @@ export function createHandlers(opts: { latencyMs?: number } = {}) {
       const byLang = (rec.resorts as Record<string, Record<LanguageTag, JsonBodyType>>)[String(params.slug)];
       const lang = langOf(request);
       return byLang ? HttpResponse.json(byLang[lang], { headers: { 'Content-Language': lang } }) : notFound(new URL(request.url).pathname);
+    }),
+    http.post('*/v1/resorts/:slug/handoff', async ({ params, request }) => {
+      await wait();
+      const slug = String(params.slug);
+      if (!(slug in rec.resorts)) return notFound(new URL(request.url).pathname);
+      const scenario = recordedScenario(request.headers.get('X-Fake-Engine-Scenario'));
+      const failures = rec.problems.handoff;
+      const failure = { down: failures.engineDown, slow: failures.engineTimeout, invalid: failures.engineInvalid, 'sold-out': failures.soldOut } as const;
+      if (scenario === 'down' || scenario === 'slow' || scenario === 'invalid' || scenario === 'sold-out') {
+        return problem(failure[scenario].status, { ...(failure[scenario].body as Problem), instance: new URL(request.url).pathname });
+      }
+      const body = (await request.json()) as HandoffRequest;
+      const { selection } = body;
+      const hit = (await loadHandoffs()).find(
+        (h) =>
+          h.slug === slug &&
+          h.selection.categoryId === selection.categoryId &&
+          h.selection.boardType === selection.boardType &&
+          ((h.selection as { roomId?: string }).roomId ?? null) === (selection.roomId ?? null) &&
+          sameSearch(h.search as StaySearch, body.search),
+      );
+      if (hit) return HttpResponse.json(hit.body, { status: hit.status });
+      return problem(503, {
+        type: 'urn:resort3d:problem:mock-not-recorded',
+        title: 'Checkout não gravado no mock',
+        status: 503,
+        detail: 'O modo demonstração só tem links de checkout gravados para as buscas e ofertas do resort fictício.',
+      });
     }),
     http.post('*/v1/resorts/:slug/availability-search', async ({ params, request }) => {
       await wait();

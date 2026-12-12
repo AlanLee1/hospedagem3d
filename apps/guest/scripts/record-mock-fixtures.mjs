@@ -104,6 +104,39 @@ for (const slug of SLUGS) {
   }
 }
 
+// Handoff (C3 1.3.0, S4): one recording per offer a recorded `ok` search shows (category x board, plus the
+// first selectable exact room of each category), so the mock hands out only links the engine really built.
+const handoffs = [];
+function handoff(slug, body, scenario) {
+  return call(`/v1/resorts/${slug}/handoff`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept-Language': 'pt-BR', ...(scenario ? { 'X-Fake-Engine-Scenario': scenario } : {}) },
+    body: JSON.stringify(body),
+  });
+}
+for (const hit of searches.filter((x) => x.scenario === 'ok' && !('filters' in x.request))) {
+  for (const category of hit.body.categories.filter((c) => c.available)) {
+    const selections = category.offers.map((o) => ({ categoryId: category.categoryId, boardType: o.boardType }));
+    const exact = hit.body.rooms.find((r) => r.categoryId === category.categoryId && r.exactRoomSelectable);
+    if (exact) selections.push({ categoryId: category.categoryId, boardType: category.offers[0].boardType, roomId: exact.roomId });
+    for (const selection of selections) {
+      const request = { selection, search: hit.request };
+      const r = await handoff(hit.slug, request);
+      if (r.status !== 201) throw new Error(`handoff ${hit.slug} ${hit.id} ${JSON.stringify(selection)}: ${r.status} ${JSON.stringify(r.body)}`);
+      handoffs.push({ slug: hit.slug, searchId: hit.id, selection, search: hit.request, status: r.status, body: r.body });
+    }
+  }
+}
+// Failure scenarios: the same selection the demo couple would pick, with each engine behaviour.
+const probe = handoffs.find((h) => h.slug === 'resort-demo' && h.searchId === 'couple' && !h.selection.roomId);
+const handoffProblems = {};
+for (const [name, scenario, status] of [['engineDown', 'down', 503], ['engineTimeout', 'slow', 504], ['engineInvalid', 'invalid', 502], ['soldOut', 'sold-out', 409]]) {
+  const r = await handoff('resort-demo', { selection: probe.selection, search: probe.search }, scenario);
+  if (r.status !== status) throw new Error(`handoff ${name}: ${r.status}`);
+  handoffProblems[name] = { status: r.status, body: r.body };
+}
+fixture.problems.handoff = handoffProblems;
+
 // `stale` (mock-only scenario name): cache a quote, let it expire, then fail the engine.
 for (const s of SEARCHES.slice(0, 2)) {
   await search('resort-demo', s.body);
@@ -128,4 +161,5 @@ const write = (name, data) => writeFileSync(resolve(out, name), `${JSON.stringif
 write('api-recording.json', fixture);
 write('api-recording.searches.json', { recordedFrom, searches });
 write('api-recording.rooms.json', { recordedFrom, rooms });
-console.log(`gravado: ${SLUGS.length} resorts × ${LANGS.length} idiomas, ${searches.length} buscas, problemas: ${Object.keys(fixture.problems).join(', ')}`);
+write('api-recording.handoffs.json', { recordedFrom, handoffs });
+console.log(`gravado: ${SLUGS.length} resorts × ${LANGS.length} idiomas, ${searches.length} buscas, ${handoffs.length} handoffs, problemas: ${Object.keys(fixture.problems).join(', ')}`);

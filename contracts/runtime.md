@@ -33,6 +33,7 @@ Legenda da coluna **Lida hoje**: ✔ a API já lê; **S1** = reservada, o Backen
 | `NODE_ENV` | ✔ | — | `production` | `production` |
 | `LOG_LEVEL` | ✔ | `info` | `.env` | `info` |
 | `CORS_ORIGINS` | ✔ | vazio (desligado) | vazio (mesma origem via proxy) | domínio(s) do front e dos sites dos resorts |
+| `APP_PUBLIC_URL` | ✔ | vazio (origem da requisição) | vazio (mesma origem via proxy) | origem do app (`https://...`, sem caminho), para o link compartilhável (S4, opcional) |
 | `BOOKING_ENGINE_TIMEOUT_MS` | ✔ | `3000` | `.env` | manter abaixo do limite de execução da função |
 | `BOOKING_ENGINE_RETRIES` | ✔ | `1` | `.env` | `1` |
 | `BOOKING_ENGINE_BACKOFF_MS` | ✔ | `100` | `.env` | `100` |

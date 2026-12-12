@@ -1,14 +1,18 @@
 openapi: 3.1.0
 info:
   title: Resort 3D · API pública do hóspede (C3)
-  version: 1.2.0
-  summary: Dados públicos do resort, manifesto de cena e busca de disponibilidade.
+  version: 1.3.0
+  summary: Dados públicos do resort, manifesto de cena, busca de disponibilidade, handoff ao checkout e link compartilhável.
   description: |
-    Contrato C3, congelado em 1.0.0 (F2); versão atual **1.2.0**. Dono: Agente de Backend. Mudança incompatível exige `2.0.0`
+    Contrato C3, congelado em 1.0.0 (F2); versão atual **1.3.0**. Dono: Agente de Backend. Mudança incompatível exige `2.0.0`
     e convivência das duas versões; acréscimos compatíveis são `MINOR`.
     O corpo de `POST /v1/events` segue o C9, que continua rascunho e fica fora deste congelamento.
 
     Changelog:
+    - 1.3.0 (S4, compatível): `POST /v1/resorts/{slug}/handoff` implementado (201 `CheckoutLink`; 400, 404, 409
+      `selection-unavailable`, 502, 503, 504) com exemplos; novo `GET /v1/resorts/{slug}/share` (HTML mínimo com
+      Open Graph e redirecionamento ao app, sem dados pessoais). Nenhum schema existente mudou; o evento
+      `handoff_started` já fazia parte do C9 0.1.0.
     - 1.2.0 (S3, compatível): `GET /v1/resorts/{slug}/rooms/{roomId}` implementado; `RoomDetail` ganha o campo
       opcional `tour` (referências de assets, hoje placeholders `[A_PREENCHER]`) e a rota documenta o 503.
     - 1.1.0 (S2, compatível): documenta o 503 `urn:resort3d:problem:service-unavailable` (dependência da
@@ -29,7 +33,7 @@ info:
     - Datas de estadia em ISO 8601 sem hora (`YYYY-MM-DD`), no fuso do resort.
     - `Accept-Language` (`pt-BR`, `es`, `en`; padrão `pt-BR`) escolhe os textos; a resposta traz `Content-Language`.
     - O tenant é resolvido pelo `slug` do caminho (e, no futuro, pelo host). Nunca pelo corpo.
-    - Rotas marcadas com `x-implementation-status: planned` estão no contrato, mas ainda não respondem (S3, S4, S6).
+    - Rotas marcadas com `x-implementation-status: planned` estão no contrato, mas ainda não respondem (S6).
 
     Cabeçalho de teste `X-Fake-Engine-Scenario`: aceito **somente** quando a API roda com
     `FAKE_ENGINE_SCENARIOS=enabled` (perfil e2e). Em qualquer outro ambiente é ignorado.
@@ -200,23 +204,36 @@ paths:
   /v1/resorts/{slug}/handoff:
     post:
       operationId: createCheckoutHandoff
-      x-implementation-status: planned
       tags: [handoff]
       summary: Gera o link de checkout no motor do hotel (S4)
+      description: |
+        Valida a seleção contra o catálogo do próprio resort, confere que ela continua disponível para a estadia,
+        aplica a política de quarto exato (`roomId` só com política ativa e motor com suporte) e pede o link ao
+        motor via `BookingEngineGateway`. O corpo nunca leva preço, tenant nem dados pessoais; o preço final é o do
+        checkout do motor. O link vale até `expiresAt` e o pagamento acontece no site do resort.
+        `filters` em `search` é aceito (o cliente reenvia a busca que fez) mas ignorado.
+        Com a disponibilidade só em cache (`stale`) a API não gera o link: responde `503`.
+        Categoria, regime ou quarto que não existem neste resort, ou quarto fora da categoria, são `400`.
+        Em teste, `X-Fake-Engine-Scenario`: `ok`, `down` (503), `invalid` (502), `slow` (504), `sold-out` (409).
       parameters:
         - $ref: '#/components/parameters/Slug'
+        - $ref: '#/components/parameters/AcceptLanguage'
         - $ref: '#/components/parameters/FakeEngineScenario'
       requestBody:
         required: true
         content:
           application/json:
             schema: { $ref: '#/components/schemas/HandoffRequest' }
+            examples:
+              exactRoom: { $ref: '#/components/examples/HandoffRequestExactRoom' }
       responses:
         '201':
           description: Link criado.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CheckoutLink' }
+              examples:
+                link: { $ref: '#/components/examples/CheckoutLinkOk' }
         '400': { $ref: '#/components/responses/ValidationError' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
@@ -224,7 +241,46 @@ paths:
           content:
             application/problem+json:
               schema: { $ref: '#/components/schemas/Problem' }
+              examples:
+                soldOut: { $ref: '#/components/examples/ProblemSelectionUnavailable' }
+        '502': { $ref: '#/components/responses/BookingEngineInvalidResponse' }
         '503': { $ref: '#/components/responses/BookingEngineUnavailable' }
+        '504': { $ref: '#/components/responses/BookingEngineTimeout' }
+        default: { $ref: '#/components/responses/UnexpectedError' }
+
+  /v1/resorts/{slug}/share:
+    get:
+      operationId: getSharePage
+      tags: [handoff]
+      summary: Página de link compartilhável (WhatsApp) com Open Graph (S4)
+      description: |
+        HTML mínimo para o rastreador de prévia (WhatsApp, Slack…) e para quem abre o link: tags Open Graph do
+        resort (e do quarto, quando `room` existe **neste** resort) e redirecionamento ao app com a mesma busca.
+        Sem script, sem recurso externo e sem dados pessoais; todo texto dinâmico é escapado. Só estes parâmetros
+        chegam ao app, cada um validado: `checkIn`+`checkOut` (com `adults`, `childrenAges`), `room`, `lang`.
+        Os demais são descartados. Número de quarto que não existe no resort é ignorado (prévia do resort),
+        nunca um erro que revele outro tenant. Não há imagem Open Graph enquanto o resort não tiver fotos (ADR-0007).
+        `APP_PUBLIC_URL` define a origem do app; sem ela vale a origem da própria requisição.
+      parameters:
+        - $ref: '#/components/parameters/Slug'
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: room, in: query, required: false, description: Número do quarto (ex. A-101)., schema: { type: string, pattern: '^[A-Z0-9]{1,8}-[0-9]{1,6}$' } }
+        - { name: checkIn, in: query, required: false, schema: { type: string, format: date } }
+        - { name: checkOut, in: query, required: false, schema: { type: string, format: date } }
+        - { name: adults, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 10 } }
+        - { name: childrenAges, in: query, required: false, description: 'Idades separadas por vírgula (0 a 17).', schema: { type: string } }
+        - { name: lang, in: query, required: false, description: Idioma da prévia; sem ele vale `Accept-Language`., schema: { $ref: '#/components/schemas/LanguageTag' } }
+      responses:
+        '200':
+          description: Página HTML com Open Graph.
+          headers:
+            Content-Language: { $ref: '#/components/headers/ContentLanguage' }
+            Cache-Control: { schema: { type: string }, description: 'public, max-age=300' }
+          content:
+            text/html:
+              schema: { type: string }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
         default: { $ref: '#/components/responses/UnexpectedError' }
 
   /v1/events:
@@ -692,6 +748,27 @@ components:
         expiresAt: { type: string, format: date-time }
 
   examples:
+    HandoffRequestExactRoom:
+      summary: Quarto exato (política ativa) para 2 adultos e 2 crianças
+      value:
+        selection: { categoryId: 445f08b4-2448-5087-8713-7188a9dc1bbc, boardType: all-inclusive, roomId: 11f87103-3242-5652-8fce-16a32f7d339a }
+        search: { checkIn: '2027-01-10', checkOut: '2027-01-14', occupancy: { adults: 2, childrenAges: [4, 9] } }
+    CheckoutLinkOk:
+      summary: Link gerado pelo motor
+      value:
+        checkoutUrl: https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=4%2C9&room_type=445f08b4-2448-5087-8713-7188a9dc1bbc&rate_plan=all-inclusive
+        expiresAt: '2026-12-07T15:30:00.000Z'
+    ProblemSelectionUnavailable:
+      summary: Categoria esgotada desde a busca
+      value:
+        type: urn:resort3d:problem:selection-unavailable
+        title: Seleção indisponível
+        status: 409
+        detail: Essa opção não está mais disponível para as datas escolhidas. Escolha outra e tente novamente.
+        instance: /v1/resorts/resort-demo/handoff
+        traceId: 2f6c0d8e9b1a4c3d
+        errors:
+          - { pointer: /selection, code: SELECTION_UNAVAILABLE, message: A seleção não está mais disponível. }
     ProblemServiceUnavailable:
       summary: Banco fora do ar
       value:

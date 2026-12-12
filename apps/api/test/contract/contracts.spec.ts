@@ -106,12 +106,12 @@ describe('C5 1.1.0 · rooms[].view', () => {
   });
 });
 
-describe('C3 1.2.0 · conformance examples', () => {
+describe('C3 1.3.0 · conformance examples', () => {
   const cases = conformanceCases('api/examples/guest');
   const component = (name: string) => ajv.compile(schemaRef(`api/guest.openapi.yaml#/components/schemas/${name}`));
 
-  it('is at 1.2.0 with valid and invalid examples', () => {
-    expect(guestOpenApi().info.version).toBe('1.2.0');
+  it('is at 1.3.0 with valid and invalid examples', () => {
+    expect(guestOpenApi().info.version).toBe('1.3.0');
     for (const subject of new Set(cases.map((c) => c.subject))) {
       expect(cases.filter((c) => c.subject === subject).map((c) => c.valid), subject).toEqual(expect.arrayContaining([true, false]));
     }
@@ -131,6 +131,20 @@ describe('C9 · analytics events', () => {
   });
   it('a batch with personal data is rejected', () => {
     expect(eventsSchema(readJson('analytics/examples/batch.invalid-pii.json'))).toBe(false);
+  });
+  it('handoff_started and share_link_created (S4): accepted with their counts only, never a link or ages', () => {
+    const base = readJson('analytics/examples/batch.valid.json') as any;
+    const handoff = base.events[1];
+    const withProps = (event: any, properties: object) => ({ ...base, events: [{ ...event, properties }] });
+    const ok = { categoryId: handoff.properties.categoryId, boardType: 'breakfast', nights: 4, adults: 2, children: 0 };
+    expect(eventsSchema(withProps(handoff, ok)), JSON.stringify(eventsSchema.errors)).toBe(true);
+    expect(eventsSchema(withProps(handoff, { ...ok, roomId: '603e98d1-6472-54ab-bf19-793bf62ea409', totalAmount: 0 }))).toBe(true);
+    for (const extra of [{ checkoutUrl: 'https://x.test/c' }, { childrenAges: [4] }, { email: 'a@b.co' }]) {
+      expect(eventsSchema(withProps(handoff, { ...ok, ...extra })), JSON.stringify(extra)).toBe(false);
+    }
+    const share = { ...handoff, name: 'share_link_created' };
+    for (const channel of ['whatsapp', 'copy', 'native']) expect(eventsSchema(withProps(share, { channel }))).toBe(true);
+    expect(eventsSchema(withProps(share, { channel: 'whatsapp', url: 'https://x.test' }))).toBe(false);
   });
   it('each event name has its own properties', () => {
     const batch = structuredClone(readJson('analytics/examples/batch.valid.json')) as any;

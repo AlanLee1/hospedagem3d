@@ -1,0 +1,9 @@
+{
+  "type": "urn:resort3d:problem:selection-unavailable",
+  "title": "Seleção indisponível",
+  "status": 409,
+  "detail": "Essa opção não está mais disponível para as datas escolhidas. Escolha outra e tente novamente.",
+  "instance": "/v1/resorts/resort-demo/handoff",
+  "traceId": "2f6c0d8e9b1a4c3d",
+  "errors": [{ "pointer": "/selection", "code": "SELECTION_UNAVAILABLE", "message": "A seleção não está mais disponível." }]
+}

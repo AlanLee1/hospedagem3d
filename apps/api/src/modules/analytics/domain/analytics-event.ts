@@ -36,7 +36,8 @@ export class AnalyticsEvent {
     if (Number.isNaN(Date.parse(p.occurredAt))) issues.add('EVENT_TIME_INVALID', 'occurredAt deve ser data-hora ISO 8601.', '/occurredAt');
     for (const [key, value] of Object.entries(p.properties)) {
       if (PII_KEY.test(key)) issues.add('EVENT_PII_FORBIDDEN', `Propriedade com cara de dado pessoal: "${key}".`, `/properties/${key}`);
-      const texts = Array.isArray(value) ? value : typeof value === 'string' ? [value] : [];
+      // Ids (UUID v5 of categories and rooms) can hold 10+ digits in a row and look like a phone number.
+      const texts = (Array.isArray(value) ? value : typeof value === 'string' ? [value] : []).filter((t) => !isUuid(t));
       if (texts.some((t) => EMAIL.test(t) || PHONE.test(t))) issues.add('EVENT_PII_FORBIDDEN', 'Valor parece e-mail ou telefone.', `/properties/${key}`);
     }
     issues.throwIfAny();

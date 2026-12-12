@@ -9,10 +9,14 @@ import {
   type RoomInventoryPort,
 } from '../modules/availability/index.js';
 import {
+  CreateCheckoutHandoff,
   GetExactRoomPolicy,
+  HandoffController,
   InMemoryExactRoomPolicyRepository,
   PostgresExactRoomPolicyRepository,
   exactRoomPolicyFromSeed,
+  type HandoffResortPort,
+  type StayQuotePort,
 } from '../modules/booking-handoff/index.js';
 import {
   FloorPlansController,
@@ -21,9 +25,12 @@ import {
   GetResortInventory,
   GetRoomDetail,
   GetSceneManifest,
+  GetSharePreview,
   InMemoryResortRepository,
   PostgresResortRepository,
   ResortsController,
+  SHARE_APP_ORIGIN,
+  ShareController,
   resortFromSeed,
   type BookingInfoPort,
   type ContentHasher,
@@ -101,9 +108,10 @@ export function createContainer(config: AppConfig, overrides: ContainerOverrides
     db ? new PostgresTenantRepository(db) : new InMemoryTenantRepository(data.tenants.map(tenantFromSeed)),
   );
   const resortRepository = db ? new PostgresResortRepository(db) : new InMemoryResortRepository(data.resorts.map(resortFromSeed));
-  const getExactRoomPolicy = new GetExactRoomPolicy(
-    db ? new PostgresExactRoomPolicyRepository(db) : new InMemoryExactRoomPolicyRepository(data.resorts.map(exactRoomPolicyFromSeed)),
-  );
+  const exactRoomPolicies = db
+    ? new PostgresExactRoomPolicyRepository(db)
+    : new InMemoryExactRoomPolicyRepository(data.resorts.map(exactRoomPolicyFromSeed));
+  const getExactRoomPolicy = new GetExactRoomPolicy(exactRoomPolicies);
 
   // Bridges (module A's public service → module B's port).
   const tenantDirectory: TenantDirectory = {
@@ -138,6 +146,30 @@ export function createContainer(config: AppConfig, overrides: ContainerOverrides
     ? new RedisAvailabilityCache(redis, { ...cacheOptions, onError: warn('availability cache error') })
     : new InMemoryAvailabilityCache(cacheOptions);
   const searchAvailability = new SearchAvailability(roomInventory, engine, availabilityCache, exactRoomPolicy, clock);
+
+  // booking-handoff reads the catalog and the availability quote only through these bridges.
+  const handoffResort: HandoffResortPort = {
+    async forResort(slug) {
+      const inv = await getResortInventory.execute(slug);
+      return {
+        tenantId: tenantId(inv.tenantId),
+        resortId: inv.resortId,
+        slug: inv.slug,
+        currency: inv.currency,
+        timezone: inv.timezone,
+        categories: inv.categories,
+        rooms: inv.rooms.map((r) => ({ roomId: r.roomId, categoryId: r.categoryId })),
+      };
+    },
+  };
+  const stayQuote: StayQuotePort = {
+    async forStay(slug, search) {
+      const result = await searchAvailability.execute(slug, search);
+      return { stale: result.stale, categories: result.categories, rooms: result.rooms };
+    },
+  };
+  const createCheckoutHandoff = new CreateCheckoutHandoff(handoffResort, stayQuote, exactRoomPolicies, engine, clock);
+  const getSharePreview = new GetSharePreview(tenantDirectory, resortRepository);
   const ingestAnalyticsEvents = new IngestAnalyticsEvents(db ? new PostgresEventSink(db) : new InMemoryEventSink());
   const getFloorPlan = new GetFloorPlan(tenantDirectory, resortRepository, hasher);
 
@@ -167,8 +199,11 @@ export function createContainer(config: AppConfig, overrides: ContainerOverrides
       { provide: SearchAvailability, useValue: searchAvailability },
       { provide: IngestAnalyticsEvents, useValue: ingestAnalyticsEvents },
       { provide: GetFloorPlan, useValue: getFloorPlan },
+      { provide: CreateCheckoutHandoff, useValue: createCheckoutHandoff },
+      { provide: GetSharePreview, useValue: getSharePreview },
+      { provide: SHARE_APP_ORIGIN, useValue: config.appPublicUrl },
     ],
-    controllers: [ResortsController, AvailabilityController, FloorPlansController],
+    controllers: [ResortsController, AvailabilityController, FloorPlansController, HandoffController, ShareController],
     // Exposed for tests and scripts.
     services: { getSceneManifest, getPublicResort, searchAvailability, availabilityCache },
   };

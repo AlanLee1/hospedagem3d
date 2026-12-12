@@ -1,0 +1,5 @@
+{
+  "tenantId": "00000000-0000-4000-8000-000000000001",
+  "selection": { "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc", "boardType": "breakfast" },
+  "search": { "checkIn": "2027-01-10", "checkOut": "2027-01-14", "occupancy": { "adults": 2 } }
+}

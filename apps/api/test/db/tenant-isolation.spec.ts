@@ -137,6 +137,39 @@ describe.skipIf(!DATABASE_URL)('PostgreSQL with RLS', () => {
       expect((await send(postgres)).body).toEqual(first.body); // served from the cache
     });
 
+    it('handoff and share: same answers as in memory, and no tenant crossing (S4)', async () => {
+      const couple = { checkIn: '2027-01-10', checkOut: '2027-01-14', occupancy: { adults: 2, childrenAges: [] as number[] } };
+      const quote = (await request(postgres.server).post('/v1/resorts/resort-demo/availability-search').send(couple)).body;
+      const cat = quote.categories.find((c: { available: boolean }) => c.available);
+      const free = quote.rooms.find((r: { categoryId: string; available: boolean }) => r.categoryId === cat.categoryId && r.available);
+      const selection = { categoryId: cat.categoryId, boardType: cat.offers[0].boardType };
+      const send = (app: TestApp, slug: string, body: unknown) => request(app.server).post(`/v1/resorts/${slug}/handoff`).send(body as object);
+
+      const [a, b] = await Promise.all([send(memory, 'resort-demo', { selection, search: couple }), send(postgres, 'resort-demo', { selection, search: couple })]);
+      expect(b.status).toBe(201);
+      expect(b.body).toEqual(a.body);
+      const exact = await send(postgres, 'resort-demo', { selection: { ...selection, roomId: free.roomId }, search: couple });
+      expect(exact.status).toBe(201);
+      expect(new URL(exact.body.checkoutUrl).searchParams.get('room')).toBe(free.roomId);
+
+      // resort-teste (RLS: its own tenant) neither knows resort-demo's category/room nor sells exact rooms.
+      const crossCategory = await send(postgres, 'resort-teste', { selection, search: couple });
+      expect(crossCategory.status).toBe(400);
+      expect(crossCategory.body.errors[0].code).toBe('CATEGORY_UNKNOWN');
+      const ownCategory = teste.categories[0]!;
+      const crossRoom = await send(postgres, 'resort-teste', { selection: { categoryId: ownCategory.id, boardType: ownCategory.boardTypes[0]!, roomId: demo.rooms[0]!.id }, search: couple });
+      expect(crossRoom.status).toBe(400);
+      expect(crossRoom.body.errors[0].code).toBe('ROOM_UNKNOWN');
+      expect((await send(postgres, 'nao-existe', { selection, search: couple })).status).toBe(404);
+
+      const only = demo.rooms.find((r) => !teste.rooms.some((x) => x.number === r.number))!;
+      const pages = await Promise.all([memory, postgres].map((app) => request(app.server).get(`/v1/resorts/resort-teste/share?room=${only.number}`)));
+      expect(pages[1]!.status).toBe(200);
+      expect(pages[1]!.text.replace(/127\.0\.0\.1:\d+/g, 'H')).toBe(pages[0]!.text.replace(/127\.0\.0\.1:\d+/g, 'H'));
+      expect(pages[1]!.text).not.toContain(demo.name);
+      expect(pages[1]!.text).not.toContain(only.number);
+    });
+
     it('never mixes tenants in a response', async () => {
       const res = await request(postgres.server).post('/v1/resorts/resort-teste/availability-search').send(search);
       const own = new Set(teste.rooms.map((r) => r.id));

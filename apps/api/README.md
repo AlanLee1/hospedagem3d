@@ -25,6 +25,8 @@ Monólito modular NestJS (ADR-0001/0002). Contratos que esta API publica: C3 `co
 - Circuit breaker por resort: abre após 5 falhas seguidas, por 30 s, devolve o mesmo tipo de erro (o preço `stale` continua valendo) e então testa uma chamada. Estado por processo.
 - `/health/ready` verifica `database` (alcançável e migrado) e `cache`.
 - Plantas 2D: `GET /assets/{slug}/plans/{andar}.svg` (o `plan2d.url` do manifesto), uma forma por quarto com `id="room-<número>"`, duas fileiras e um corredor.
+- Handoff: `POST /v1/resorts/{slug}/handoff` valida a seleção no catálogo do resort, reconfere a disponibilidade (nunca com preço só em cache), aplica a política de quarto exato e devolve `{checkoutUrl, expiresAt}` do motor (409 `selection-unavailable`, 502/503/504 do motor). O link nunca é registrado em log.
+- Compartilhar: `GET /v1/resorts/{slug}/share?room=A-101&checkIn=...&lang=pt-BR` devolve HTML mínimo com Open Graph e redirecionamento ao app (ADR-0007); só `checkIn`, `checkOut`, `adults`, `childrenAges`, `room` e `lang` passam, validados.
 - Detalhe do quarto: `GET /v1/resorts/{slug}/rooms/{roomId}` (404 para quarto de outro resort). Sem fotos nem tour reais: `tour.status: placeholder` com referências `[A_PREENCHER]`.
 
 Teste de integração (banco descartável: o schema `public` é recriado):
@@ -60,6 +62,7 @@ Módulos não importam uns aos outros; o `bootstrap/` liga o serviço público d
 | `CACHE_URL` | vazio (memória) | `redis://` ou `rediss://` |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn`, `error` |
 | `CORS_ORIGINS` | vazio (CORS desligado) | Origens permitidas, separadas por vírgula |
+| `APP_PUBLIC_URL` | vazio (origem da própria requisição) | Origem do app do hóspede (`https://app.exemplo.com`, sem caminho) usada no `og:url` e no redirecionamento de `GET /v1/resorts/{slug}/share` |
 | `BOOKING_ENGINE_TIMEOUT_MS` | `3000` | Tempo limite por chamada ao motor |
 | `BOOKING_ENGINE_RETRIES` | `1` | Novas tentativas da busca (só quando o motor responde indisponível) |
 | `BOOKING_ENGINE_BACKOFF_MS` | `100` | Espera da 1ª nova tentativa (dobra a cada uma) |

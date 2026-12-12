@@ -114,8 +114,10 @@ export class FakeEngineServer {
     request: RawSearchRequest & { room_type: string; rate_plan: string; room?: string },
     signal?: AbortSignal,
   ): Promise<{ url: string; expires_at: string }> {
-    await this.beforeCall(signal);
+    const scenario = await this.beforeCall(signal);
     const hotel = this.hotel(request.hotel_code);
+    // `invalid`: a broken engine hands back something that is not a usable link.
+    if (scenario === 'invalid') return { url: '', expires_at: 'not-a-date' };
     const params = new URLSearchParams({
       checkin: request.checkin,
       checkout: request.checkout,

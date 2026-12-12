@@ -17,3 +17,15 @@ export class NotFoundError extends Error {
     this.name = 'NotFoundError';
   }
 }
+
+/** The guest's choice no longer holds (sold out, policy changed). Mapped to 409 Conflict. */
+export class SelectionConflictError extends Error {
+  constructor(
+    readonly code: 'SELECTION_UNAVAILABLE' | 'EXACT_ROOM_NOT_ALLOWED',
+    message: string,
+    readonly pointer: string,
+  ) {
+    super(message);
+    this.name = 'SelectionConflictError';
+  }
+}

@@ -1,0 +1,1558 @@
+{
+ "recordedFrom": "apps/api (seed + FakeBookingEngine), in-process",
+ "handoffs": [
+  {
+   "slug": "resort-demo",
+   "searchId": "family",
+   "selection": {
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "boardType": "breakfast"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      4,
+      9
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=4%2C9&room_type=f1aae077-d6a9-522b-9b8f-9ff652cc7aea&rate_plan=breakfast",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "family",
+   "selection": {
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "boardType": "half-board"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      4,
+      9
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=4%2C9&room_type=f1aae077-d6a9-522b-9b8f-9ff652cc7aea&rate_plan=half-board",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "family",
+   "selection": {
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "boardType": "all-inclusive"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      4,
+      9
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=4%2C9&room_type=f1aae077-d6a9-522b-9b8f-9ff652cc7aea&rate_plan=all-inclusive",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "family",
+   "selection": {
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "boardType": "breakfast",
+    "roomId": "4f85c6b0-9eec-54d2-8156-b87ef4d407f1"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      4,
+      9
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=4%2C9&room_type=f1aae077-d6a9-522b-9b8f-9ff652cc7aea&rate_plan=breakfast&room=4f85c6b0-9eec-54d2-8156-b87ef4d407f1",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "family",
+   "selection": {
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "boardType": "breakfast"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      4,
+      9
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=4%2C9&room_type=445f08b4-2448-5087-8713-7188a9dc1bbc&rate_plan=breakfast",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "family",
+   "selection": {
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "boardType": "half-board"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      4,
+      9
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=4%2C9&room_type=445f08b4-2448-5087-8713-7188a9dc1bbc&rate_plan=half-board",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "family",
+   "selection": {
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "boardType": "full-board"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      4,
+      9
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=4%2C9&room_type=445f08b4-2448-5087-8713-7188a9dc1bbc&rate_plan=full-board",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "family",
+   "selection": {
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "boardType": "all-inclusive"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      4,
+      9
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=4%2C9&room_type=445f08b4-2448-5087-8713-7188a9dc1bbc&rate_plan=all-inclusive",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "family",
+   "selection": {
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "boardType": "breakfast",
+    "roomId": "93e3b69d-2d2d-5b78-b461-8409dcbd92e7"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      4,
+      9
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=4%2C9&room_type=445f08b4-2448-5087-8713-7188a9dc1bbc&rate_plan=breakfast&room=93e3b69d-2d2d-5b78-b461-8409dcbd92e7",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "family",
+   "selection": {
+    "categoryId": "89cf40da-0087-5f85-b0a7-daa9459a8f22",
+    "boardType": "breakfast"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      4,
+      9
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=4%2C9&room_type=89cf40da-0087-5f85-b0a7-daa9459a8f22&rate_plan=breakfast",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "family",
+   "selection": {
+    "categoryId": "89cf40da-0087-5f85-b0a7-daa9459a8f22",
+    "boardType": "half-board"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      4,
+      9
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=4%2C9&room_type=89cf40da-0087-5f85-b0a7-daa9459a8f22&rate_plan=half-board",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "family",
+   "selection": {
+    "categoryId": "89cf40da-0087-5f85-b0a7-daa9459a8f22",
+    "boardType": "full-board"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      4,
+      9
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=4%2C9&room_type=89cf40da-0087-5f85-b0a7-daa9459a8f22&rate_plan=full-board",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "family",
+   "selection": {
+    "categoryId": "89cf40da-0087-5f85-b0a7-daa9459a8f22",
+    "boardType": "all-inclusive"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      4,
+      9
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=4%2C9&room_type=89cf40da-0087-5f85-b0a7-daa9459a8f22&rate_plan=all-inclusive",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "family",
+   "selection": {
+    "categoryId": "89cf40da-0087-5f85-b0a7-daa9459a8f22",
+    "boardType": "breakfast",
+    "roomId": "5c3a5b92-aa7b-5537-a021-7b10be5e47d6"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      4,
+      9
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=4%2C9&room_type=89cf40da-0087-5f85-b0a7-daa9459a8f22&rate_plan=breakfast&room=5c3a5b92-aa7b-5537-a021-7b10be5e47d6",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "family",
+   "selection": {
+    "categoryId": "af4ddb29-af42-5136-8a92-f423f51fd719",
+    "boardType": "breakfast"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      4,
+      9
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=4%2C9&room_type=af4ddb29-af42-5136-8a92-f423f51fd719&rate_plan=breakfast",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "family",
+   "selection": {
+    "categoryId": "af4ddb29-af42-5136-8a92-f423f51fd719",
+    "boardType": "half-board"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      4,
+      9
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=4%2C9&room_type=af4ddb29-af42-5136-8a92-f423f51fd719&rate_plan=half-board",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "family",
+   "selection": {
+    "categoryId": "af4ddb29-af42-5136-8a92-f423f51fd719",
+    "boardType": "full-board"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      4,
+      9
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=4%2C9&room_type=af4ddb29-af42-5136-8a92-f423f51fd719&rate_plan=full-board",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "family",
+   "selection": {
+    "categoryId": "af4ddb29-af42-5136-8a92-f423f51fd719",
+    "boardType": "all-inclusive"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      4,
+      9
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=4%2C9&room_type=af4ddb29-af42-5136-8a92-f423f51fd719&rate_plan=all-inclusive",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "family",
+   "selection": {
+    "categoryId": "af4ddb29-af42-5136-8a92-f423f51fd719",
+    "boardType": "breakfast",
+    "roomId": "f0ccf06a-e188-576d-b56d-f4100568f515"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      4,
+      9
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=4%2C9&room_type=af4ddb29-af42-5136-8a92-f423f51fd719&rate_plan=breakfast&room=f0ccf06a-e188-576d-b56d-f4100568f515",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "couple",
+   "selection": {
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "boardType": "breakfast"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": []
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=&room_type=ec615599-4d80-5f8f-b384-d01d466bf09f&rate_plan=breakfast",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "couple",
+   "selection": {
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "boardType": "half-board"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": []
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=&room_type=ec615599-4d80-5f8f-b384-d01d466bf09f&rate_plan=half-board",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "couple",
+   "selection": {
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "boardType": "all-inclusive"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": []
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=&room_type=ec615599-4d80-5f8f-b384-d01d466bf09f&rate_plan=all-inclusive",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "couple",
+   "selection": {
+    "categoryId": "ec615599-4d80-5f8f-b384-d01d466bf09f",
+    "boardType": "breakfast",
+    "roomId": "0406ab18-56d3-5996-9c0b-21c0731f20e6"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": []
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=&room_type=ec615599-4d80-5f8f-b384-d01d466bf09f&rate_plan=breakfast&room=0406ab18-56d3-5996-9c0b-21c0731f20e6",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "couple",
+   "selection": {
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "boardType": "breakfast"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": []
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=&room_type=f1aae077-d6a9-522b-9b8f-9ff652cc7aea&rate_plan=breakfast",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "couple",
+   "selection": {
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "boardType": "half-board"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": []
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=&room_type=f1aae077-d6a9-522b-9b8f-9ff652cc7aea&rate_plan=half-board",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "couple",
+   "selection": {
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "boardType": "all-inclusive"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": []
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=&room_type=f1aae077-d6a9-522b-9b8f-9ff652cc7aea&rate_plan=all-inclusive",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "couple",
+   "selection": {
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "boardType": "breakfast",
+    "roomId": "4f85c6b0-9eec-54d2-8156-b87ef4d407f1"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": []
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=&room_type=f1aae077-d6a9-522b-9b8f-9ff652cc7aea&rate_plan=breakfast&room=4f85c6b0-9eec-54d2-8156-b87ef4d407f1",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "couple",
+   "selection": {
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "boardType": "breakfast"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": []
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=&room_type=445f08b4-2448-5087-8713-7188a9dc1bbc&rate_plan=breakfast",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "couple",
+   "selection": {
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "boardType": "half-board"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": []
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=&room_type=445f08b4-2448-5087-8713-7188a9dc1bbc&rate_plan=half-board",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "couple",
+   "selection": {
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "boardType": "full-board"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": []
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=&room_type=445f08b4-2448-5087-8713-7188a9dc1bbc&rate_plan=full-board",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "couple",
+   "selection": {
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "boardType": "all-inclusive"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": []
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=&room_type=445f08b4-2448-5087-8713-7188a9dc1bbc&rate_plan=all-inclusive",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "couple",
+   "selection": {
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "boardType": "breakfast",
+    "roomId": "93e3b69d-2d2d-5b78-b461-8409dcbd92e7"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": []
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=&room_type=445f08b4-2448-5087-8713-7188a9dc1bbc&rate_plan=breakfast&room=93e3b69d-2d2d-5b78-b461-8409dcbd92e7",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "couple",
+   "selection": {
+    "categoryId": "89cf40da-0087-5f85-b0a7-daa9459a8f22",
+    "boardType": "breakfast"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": []
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=&room_type=89cf40da-0087-5f85-b0a7-daa9459a8f22&rate_plan=breakfast",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "couple",
+   "selection": {
+    "categoryId": "89cf40da-0087-5f85-b0a7-daa9459a8f22",
+    "boardType": "half-board"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": []
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=&room_type=89cf40da-0087-5f85-b0a7-daa9459a8f22&rate_plan=half-board",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "couple",
+   "selection": {
+    "categoryId": "89cf40da-0087-5f85-b0a7-daa9459a8f22",
+    "boardType": "full-board"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": []
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=&room_type=89cf40da-0087-5f85-b0a7-daa9459a8f22&rate_plan=full-board",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "couple",
+   "selection": {
+    "categoryId": "89cf40da-0087-5f85-b0a7-daa9459a8f22",
+    "boardType": "all-inclusive"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": []
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=&room_type=89cf40da-0087-5f85-b0a7-daa9459a8f22&rate_plan=all-inclusive",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "couple",
+   "selection": {
+    "categoryId": "89cf40da-0087-5f85-b0a7-daa9459a8f22",
+    "boardType": "breakfast",
+    "roomId": "5c3a5b92-aa7b-5537-a021-7b10be5e47d6"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": []
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=&room_type=89cf40da-0087-5f85-b0a7-daa9459a8f22&rate_plan=breakfast&room=5c3a5b92-aa7b-5537-a021-7b10be5e47d6",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "couple",
+   "selection": {
+    "categoryId": "af4ddb29-af42-5136-8a92-f423f51fd719",
+    "boardType": "breakfast"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": []
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=&room_type=af4ddb29-af42-5136-8a92-f423f51fd719&rate_plan=breakfast",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "couple",
+   "selection": {
+    "categoryId": "af4ddb29-af42-5136-8a92-f423f51fd719",
+    "boardType": "half-board"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": []
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=&room_type=af4ddb29-af42-5136-8a92-f423f51fd719&rate_plan=half-board",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "couple",
+   "selection": {
+    "categoryId": "af4ddb29-af42-5136-8a92-f423f51fd719",
+    "boardType": "full-board"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": []
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=&room_type=af4ddb29-af42-5136-8a92-f423f51fd719&rate_plan=full-board",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "couple",
+   "selection": {
+    "categoryId": "af4ddb29-af42-5136-8a92-f423f51fd719",
+    "boardType": "all-inclusive"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": []
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=&room_type=af4ddb29-af42-5136-8a92-f423f51fd719&rate_plan=all-inclusive",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "couple",
+   "selection": {
+    "categoryId": "af4ddb29-af42-5136-8a92-f423f51fd719",
+    "boardType": "breakfast",
+    "roomId": "f0ccf06a-e188-576d-b56d-f4100568f515"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-14",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": []
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-14&adults=2&children_ages=&room_type=af4ddb29-af42-5136-8a92-f423f51fd719&rate_plan=breakfast&room=f0ccf06a-e188-576d-b56d-f4100568f515",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "edge-ages",
+   "selection": {
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "boardType": "breakfast"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-12",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      0,
+      17
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-12&adults=2&children_ages=0%2C17&room_type=f1aae077-d6a9-522b-9b8f-9ff652cc7aea&rate_plan=breakfast",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "edge-ages",
+   "selection": {
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "boardType": "half-board"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-12",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      0,
+      17
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-12&adults=2&children_ages=0%2C17&room_type=f1aae077-d6a9-522b-9b8f-9ff652cc7aea&rate_plan=half-board",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "edge-ages",
+   "selection": {
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "boardType": "all-inclusive"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-12",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      0,
+      17
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-12&adults=2&children_ages=0%2C17&room_type=f1aae077-d6a9-522b-9b8f-9ff652cc7aea&rate_plan=all-inclusive",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "edge-ages",
+   "selection": {
+    "categoryId": "f1aae077-d6a9-522b-9b8f-9ff652cc7aea",
+    "boardType": "breakfast",
+    "roomId": "f5a1a21d-fabf-5c59-a43f-1ee585e182e8"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-12",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      0,
+      17
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-12&adults=2&children_ages=0%2C17&room_type=f1aae077-d6a9-522b-9b8f-9ff652cc7aea&rate_plan=breakfast&room=f5a1a21d-fabf-5c59-a43f-1ee585e182e8",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "edge-ages",
+   "selection": {
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "boardType": "breakfast"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-12",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      0,
+      17
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-12&adults=2&children_ages=0%2C17&room_type=445f08b4-2448-5087-8713-7188a9dc1bbc&rate_plan=breakfast",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "edge-ages",
+   "selection": {
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "boardType": "half-board"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-12",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      0,
+      17
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-12&adults=2&children_ages=0%2C17&room_type=445f08b4-2448-5087-8713-7188a9dc1bbc&rate_plan=half-board",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "edge-ages",
+   "selection": {
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "boardType": "full-board"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-12",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      0,
+      17
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-12&adults=2&children_ages=0%2C17&room_type=445f08b4-2448-5087-8713-7188a9dc1bbc&rate_plan=full-board",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "edge-ages",
+   "selection": {
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "boardType": "all-inclusive"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-12",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      0,
+      17
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-12&adults=2&children_ages=0%2C17&room_type=445f08b4-2448-5087-8713-7188a9dc1bbc&rate_plan=all-inclusive",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "edge-ages",
+   "selection": {
+    "categoryId": "445f08b4-2448-5087-8713-7188a9dc1bbc",
+    "boardType": "breakfast",
+    "roomId": "11171215-6946-5d50-8d14-26c831c82919"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-12",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      0,
+      17
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-12&adults=2&children_ages=0%2C17&room_type=445f08b4-2448-5087-8713-7188a9dc1bbc&rate_plan=breakfast&room=11171215-6946-5d50-8d14-26c831c82919",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "edge-ages",
+   "selection": {
+    "categoryId": "89cf40da-0087-5f85-b0a7-daa9459a8f22",
+    "boardType": "breakfast"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-12",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      0,
+      17
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-12&adults=2&children_ages=0%2C17&room_type=89cf40da-0087-5f85-b0a7-daa9459a8f22&rate_plan=breakfast",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "edge-ages",
+   "selection": {
+    "categoryId": "89cf40da-0087-5f85-b0a7-daa9459a8f22",
+    "boardType": "half-board"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-12",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      0,
+      17
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-12&adults=2&children_ages=0%2C17&room_type=89cf40da-0087-5f85-b0a7-daa9459a8f22&rate_plan=half-board",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "edge-ages",
+   "selection": {
+    "categoryId": "89cf40da-0087-5f85-b0a7-daa9459a8f22",
+    "boardType": "full-board"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-12",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      0,
+      17
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-12&adults=2&children_ages=0%2C17&room_type=89cf40da-0087-5f85-b0a7-daa9459a8f22&rate_plan=full-board",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "edge-ages",
+   "selection": {
+    "categoryId": "89cf40da-0087-5f85-b0a7-daa9459a8f22",
+    "boardType": "all-inclusive"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-12",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      0,
+      17
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-12&adults=2&children_ages=0%2C17&room_type=89cf40da-0087-5f85-b0a7-daa9459a8f22&rate_plan=all-inclusive",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "edge-ages",
+   "selection": {
+    "categoryId": "89cf40da-0087-5f85-b0a7-daa9459a8f22",
+    "boardType": "breakfast",
+    "roomId": "010b5341-827e-55d4-8291-fdf864ec5fdd"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-12",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      0,
+      17
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-12&adults=2&children_ages=0%2C17&room_type=89cf40da-0087-5f85-b0a7-daa9459a8f22&rate_plan=breakfast&room=010b5341-827e-55d4-8291-fdf864ec5fdd",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "edge-ages",
+   "selection": {
+    "categoryId": "af4ddb29-af42-5136-8a92-f423f51fd719",
+    "boardType": "breakfast"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-12",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      0,
+      17
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-12&adults=2&children_ages=0%2C17&room_type=af4ddb29-af42-5136-8a92-f423f51fd719&rate_plan=breakfast",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "edge-ages",
+   "selection": {
+    "categoryId": "af4ddb29-af42-5136-8a92-f423f51fd719",
+    "boardType": "half-board"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-12",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      0,
+      17
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-12&adults=2&children_ages=0%2C17&room_type=af4ddb29-af42-5136-8a92-f423f51fd719&rate_plan=half-board",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "edge-ages",
+   "selection": {
+    "categoryId": "af4ddb29-af42-5136-8a92-f423f51fd719",
+    "boardType": "full-board"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-12",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      0,
+      17
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-12&adults=2&children_ages=0%2C17&room_type=af4ddb29-af42-5136-8a92-f423f51fd719&rate_plan=full-board",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "edge-ages",
+   "selection": {
+    "categoryId": "af4ddb29-af42-5136-8a92-f423f51fd719",
+    "boardType": "all-inclusive"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-12",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      0,
+      17
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-12&adults=2&children_ages=0%2C17&room_type=af4ddb29-af42-5136-8a92-f423f51fd719&rate_plan=all-inclusive",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "edge-ages",
+   "selection": {
+    "categoryId": "af4ddb29-af42-5136-8a92-f423f51fd719",
+    "boardType": "breakfast",
+    "roomId": "d0e54e6d-e029-5a50-964a-74de5f5bc3de"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-12",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      0,
+      17
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-12&adults=2&children_ages=0%2C17&room_type=af4ddb29-af42-5136-8a92-f423f51fd719&rate_plan=breakfast&room=d0e54e6d-e029-5a50-964a-74de5f5bc3de",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "edge-ages",
+   "selection": {
+    "categoryId": "af549fd7-ab80-5d0c-b4f9-63f66e33a1df",
+    "boardType": "breakfast"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-12",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      0,
+      17
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-12&adults=2&children_ages=0%2C17&room_type=af549fd7-ab80-5d0c-b4f9-63f66e33a1df&rate_plan=breakfast",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "edge-ages",
+   "selection": {
+    "categoryId": "af549fd7-ab80-5d0c-b4f9-63f66e33a1df",
+    "boardType": "half-board"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-12",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      0,
+      17
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-12&adults=2&children_ages=0%2C17&room_type=af549fd7-ab80-5d0c-b4f9-63f66e33a1df&rate_plan=half-board",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "edge-ages",
+   "selection": {
+    "categoryId": "af549fd7-ab80-5d0c-b4f9-63f66e33a1df",
+    "boardType": "all-inclusive"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-12",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      0,
+      17
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-12&adults=2&children_ages=0%2C17&room_type=af549fd7-ab80-5d0c-b4f9-63f66e33a1df&rate_plan=all-inclusive",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-demo",
+   "searchId": "edge-ages",
+   "selection": {
+    "categoryId": "af549fd7-ab80-5d0c-b4f9-63f66e33a1df",
+    "boardType": "breakfast",
+    "roomId": "603e98d1-6472-54ab-bf19-793bf62ea409"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-12",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      0,
+      17
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-demo/checkout?checkin=2027-01-10&checkout=2027-01-12&adults=2&children_ages=0%2C17&room_type=af549fd7-ab80-5d0c-b4f9-63f66e33a1df&rate_plan=breakfast&room=603e98d1-6472-54ab-bf19-793bf62ea409",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-teste",
+   "searchId": "edge-ages",
+   "selection": {
+    "categoryId": "14cc7a58-ec51-53f1-8373-d810286d58b7",
+    "boardType": "breakfast"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-12",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      0,
+      17
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-teste/checkout?checkin=2027-01-10&checkout=2027-01-12&adults=2&children_ages=0%2C17&room_type=14cc7a58-ec51-53f1-8373-d810286d58b7&rate_plan=breakfast",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  },
+  {
+   "slug": "resort-teste",
+   "searchId": "edge-ages",
+   "selection": {
+    "categoryId": "14cc7a58-ec51-53f1-8373-d810286d58b7",
+    "boardType": "half-board"
+   },
+   "search": {
+    "checkIn": "2027-01-10",
+    "checkOut": "2027-01-12",
+    "occupancy": {
+     "adults": 2,
+     "childrenAges": [
+      0,
+      17
+     ]
+    }
+   },
+   "status": 201,
+   "body": {
+    "checkoutUrl": "https://checkout.fake-engine.invalid/resort-teste/checkout?checkin=2027-01-10&checkout=2027-01-12&adults=2&children_ages=0%2C17&room_type=14cc7a58-ec51-53f1-8373-d810286d58b7&rate_plan=half-board",
+    "expiresAt": "2026-12-07T15:30:00.000Z"
+   }
+  }
+ ]
+}

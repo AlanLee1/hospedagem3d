@@ -1,10 +1,13 @@
 import type {
+  CheckoutLink,
+  CreateCheckoutHandoffData,
   GetPublicResortData,
   GetPublicResortResponse,
   GetRoomDetailData,
   GetRoomDetailResponse,
   GetSceneManifestData,
   GetSceneManifestResponse,
+  HandoffRequest,
   LanguageTag,
   Problem,
   SearchAvailabilityData,
@@ -53,6 +56,8 @@ export interface GuestApi {
     lang: LanguageTag,
     signal?: AbortSignal,
   ): Promise<SearchAvailabilityResponse>;
+  /** C3 1.3.0: asks the resort's booking engine for the checkout link (201). 409 = the selection is gone. */
+  createCheckoutHandoff(slug: string, body: HandoffRequest, lang: LanguageTag, signal?: AbortSignal): Promise<CheckoutLink>;
 }
 
 export function createGuestApi(options: GuestApiOptions): GuestApi {
@@ -87,6 +92,12 @@ export function createGuestApi(options: GuestApiOptions): GuestApi {
     },
     searchAvailability(slug, body, lang, signal) {
       const url: SearchAvailabilityData['url'] = '/v1/resorts/{slug}/availability-search';
+      const headers: Record<string, string> = { 'Content-Type': 'application/json', 'Accept-Language': lang };
+      if (options.fakeEngineScenario) headers['X-Fake-Engine-Scenario'] = options.fakeEngineScenario;
+      return request(fillPath(url, { slug }), { method: 'POST', headers, body: JSON.stringify(body), signal });
+    },
+    createCheckoutHandoff(slug, body, lang, signal) {
+      const url: CreateCheckoutHandoffData['url'] = '/v1/resorts/{slug}/handoff';
       const headers: Record<string, string> = { 'Content-Type': 'application/json', 'Accept-Language': lang };
       if (options.fakeEngineScenario) headers['X-Fake-Engine-Scenario'] = options.fakeEngineScenario;
       return request(fillPath(url, { slug }), { method: 'POST', headers, body: JSON.stringify(body), signal });

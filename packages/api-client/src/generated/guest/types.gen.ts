@@ -690,6 +690,7 @@ export type GetRoomDetailResponse = GetRoomDetailResponses[keyof GetRoomDetailRe
 export type CreateCheckoutHandoffData = {
     body: HandoffRequest;
     headers?: {
+        'Accept-Language'?: string;
         /**
          * Só em teste (`FAKE_ENGINE_SCENARIOS=enabled`). Valores: `ok` (`normal`), `slow` (`lento`, 5 s),
          * `down` (`fora-do-ar`), `invalid` (`dados-invalidos`, preço ausente ou negativo), `sold-out` (`esgotado`).
@@ -722,12 +723,20 @@ export type CreateCheckoutHandoffErrors = {
      */
     409: Problem;
     /**
+     * O motor respondeu com dados inválidos (preço ausente ou negativo) e não há preço em cache.
+     */
+    502: Problem;
+    /**
      * `booking-engine-unavailable`: o motor de reservas falhou e não há preço em cache.
      * `service-unavailable`: uma dependência da própria API (ex. banco) está fora do ar.
      * Nos dois casos nenhum preço é inventado; o cliente decide pelo `type`.
      *
      */
     503: Problem;
+    /**
+     * O motor de reservas não respondeu no tempo limite e não há preço em cache.
+     */
+    504: Problem;
     /**
      * Erro inesperado.
      */
@@ -744,6 +753,63 @@ export type CreateCheckoutHandoffResponses = {
 };
 
 export type CreateCheckoutHandoffResponse = CreateCheckoutHandoffResponses[keyof CreateCheckoutHandoffResponses];
+
+export type GetSharePageData = {
+    body?: never;
+    headers?: {
+        'Accept-Language'?: string;
+    };
+    path: {
+        /**
+         * Identificador público do resort (também usado como subdomínio).
+         */
+        slug: string;
+    };
+    query?: {
+        /**
+         * Número do quarto (ex. A-101).
+         */
+        room?: string;
+        checkIn?: string;
+        checkOut?: string;
+        adults?: number;
+        /**
+         * Idades separadas por vírgula (0 a 17).
+         */
+        childrenAges?: string;
+        /**
+         * Idioma da prévia; sem ele vale `Accept-Language`.
+         */
+        lang?: LanguageTag;
+    };
+    url: '/v1/resorts/{slug}/share';
+};
+
+export type GetSharePageErrors = {
+    /**
+     * Recurso não encontrado (inclui resort de outro tenant ou inativo).
+     */
+    404: Problem;
+    /**
+     * Uma dependência da API (ex. banco) está temporariamente fora do ar. Tentar de novo em instantes.
+     */
+    503: Problem;
+    /**
+     * Erro inesperado.
+     */
+    default: Problem;
+};
+
+export type GetSharePageError = GetSharePageErrors[keyof GetSharePageErrors];
+
+export type GetSharePageResponses = {
+    /**
+     * Página HTML com Open Graph.
+     */
+    200: string;
+};
+
+export type GetSharePageResponse = GetSharePageResponses[keyof GetSharePageResponses];
 
 export type IngestAnalyticsEventsData = {
     body: EventsSchema;

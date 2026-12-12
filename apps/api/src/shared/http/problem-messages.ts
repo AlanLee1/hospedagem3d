@@ -12,6 +12,7 @@ export interface ProblemMessages {
   readonly payloadTooLargeTitle: string;
   readonly unsupportedMediaTitle: string;
   readonly requestErrorTitle: string;
+  readonly selectionUnavailable: { readonly title: string; readonly detail: string };
   readonly engineTimeout: { readonly title: string; readonly detail: string };
   readonly engineInvalid: { readonly title: string; readonly detail: string };
   readonly engineUnavailable: { readonly title: string; readonly detail: string };
@@ -36,6 +37,7 @@ export const PROBLEM_MESSAGES: Record<Language, ProblemMessages> = {
     payloadTooLargeTitle: 'Corpo da requisição grande demais',
     unsupportedMediaTitle: 'Formato de conteúdo não suportado',
     requestErrorTitle: 'Erro na requisição',
+    selectionUnavailable: { title: 'Seleção indisponível', detail: 'Essa opção não está mais disponível para as datas escolhidas. Escolha outra e tente novamente.' },
     engineTimeout: { title: 'Motor de reservas sem resposta', detail: 'O motor de reservas demorou demais. Tente novamente em instantes.' },
     engineInvalid: { title: 'Resposta inválida do motor de reservas', detail: 'Não foi possível confirmar preços agora. Tente novamente em instantes.' },
     engineUnavailable: { title: 'Motor de reservas indisponível', detail: 'Não foi possível consultar preços agora. Tente novamente em instantes.' },
@@ -52,6 +54,7 @@ export const PROBLEM_MESSAGES: Record<Language, ProblemMessages> = {
     payloadTooLargeTitle: 'El cuerpo de la solicitud es demasiado grande',
     unsupportedMediaTitle: 'Formato de contenido no admitido',
     requestErrorTitle: 'Error en la solicitud',
+    selectionUnavailable: { title: 'Selección no disponible', detail: 'Esta opción ya no está disponible para las fechas elegidas. Elija otra e inténtelo de nuevo.' },
     engineTimeout: { title: 'El motor de reservas no responde', detail: 'El motor de reservas tardó demasiado. Inténtelo de nuevo en unos instantes.' },
     engineInvalid: { title: 'Respuesta no válida del motor de reservas', detail: 'No fue posible confirmar los precios. Inténtelo de nuevo en unos instantes.' },
     engineUnavailable: { title: 'Motor de reservas no disponible', detail: 'No fue posible consultar los precios. Inténtelo de nuevo en unos instantes.' },
@@ -68,6 +71,7 @@ export const PROBLEM_MESSAGES: Record<Language, ProblemMessages> = {
     payloadTooLargeTitle: 'Request body too large',
     unsupportedMediaTitle: 'Unsupported content type',
     requestErrorTitle: 'Request error',
+    selectionUnavailable: { title: 'Selection unavailable', detail: 'This option is no longer available for the chosen dates. Pick another and try again.' },
     engineTimeout: { title: 'Booking engine did not respond', detail: 'The booking engine took too long. Please try again shortly.' },
     engineInvalid: { title: 'Invalid booking engine response', detail: 'Prices could not be confirmed right now. Please try again shortly.' },
     engineUnavailable: { title: 'Booking engine unavailable', detail: 'Prices could not be checked right now. Please try again shortly.' },

@@ -14,3 +14,5 @@ export { PostgresResortRepository } from './adapters/out/db/postgres-resort-repo
 export { GetFloorPlan, type FloorPlanResult } from './application/get-floor-plan.js';
 export { renderFloorPlanSvg } from './application/floor-plan-svg.js';
 export { FloorPlansController } from './adapters/in/http/floor-plans.controller.js';
+export { GetSharePreview, type SharePreviewDto } from './application/get-share-preview.js';
+export { ShareController, SHARE_APP_ORIGIN } from './adapters/in/http/share.controller.js';

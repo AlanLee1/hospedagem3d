@@ -36,6 +36,9 @@ describe('C3/C5 contract', () => {
     expect(v.component('RoomDetail', example('RoomDetailPlaceholderTour'))).toEqual([]);
     expect(v.component('StaySearch', example<StaySearch>('StaySearchFamily'))).toEqual([]);
     expect(v.component('AvailabilitySearchResult', example<AvailabilitySearchResult>('AvailabilitySearchResultFamily'))).toEqual([]);
+    expect(v.component('HandoffRequest', example('HandoffRequestExactRoom'))).toEqual([]);
+    expect(v.component('CheckoutLink', example('CheckoutLinkOk'))).toEqual([]);
+    expect(v.component('Problem', example('ProblemSelectionUnavailable'))).toEqual([]);
   });
 
   it('rejects an invalid payload (validator is not a no-op)', () => {

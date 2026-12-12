@@ -20,6 +20,16 @@ describe('AnalyticsEvent (LGPD guard)', () => {
   it('accepts an anonymous event', () => {
     expect(AnalyticsEvent.create(props()).name).toBe('poi_focused');
   });
+  it('accepts the S4 events: handoff_started (counts, no ages) and share_link_created', () => {
+    const handoff = { categoryId: '445f08b4-2448-5087-8713-7188a9dc1bbc', boardType: 'breakfast', nights: 4, adults: 2, children: 1, totalAmount: 120000 };
+    expect(AnalyticsEvent.create(props({ name: 'handoff_started', properties: handoff })).name).toBe('handoff_started');
+    expect(AnalyticsEvent.create(props({ name: 'share_link_created', properties: { channel: 'whatsapp' } })).name).toBe('share_link_created');
+  });
+  it('does not mistake a UUID of digits for a phone number (ids are not personal data)', () => {
+    const digits = '12345678-2448-5087-8713-718812345678';
+    expect(AnalyticsEvent.create(props({ name: 'room_viewed', properties: { roomId: digits, source: 'list' } })).name).toBe('room_viewed');
+    expect(codes(() => AnalyticsEvent.create(props({ properties: { note: '2448-5087-8713-7188' } })))).toEqual(['EVENT_PII_FORBIDDEN']);
+  });
   it('rejects personal data in keys or values', () => {
     expect(codes(() => AnalyticsEvent.create(props({ properties: { email: 'x' } })))).toEqual(['EVENT_PII_FORBIDDEN']);
     expect(codes(() => AnalyticsEvent.create(props({ properties: { note: 'ana@example.test' } })))).toEqual(['EVENT_PII_FORBIDDEN']);
