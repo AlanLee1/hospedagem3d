@@ -16,7 +16,9 @@ describe('messages', () => {
   it('every message compiles and formats in every language', () => {
     const values = { n: 1, nights: 2, adults: 2, count: 1, ages: '4', age: 4, rooms: 3, categories: 2, floor: 0, level: 2, percent: 40,
       price: 'R$ 1', total: 'R$ 2', dates: 'x', datesLong: 'x', guestsLong: 'x', guests: 'x', number: 'A-1', category: 'c', position: 1,
-      place: 'p', poi: 'p', minutes: 2, building: 'b', view: 'v', code: 'c', children: 'c' };
+      place: 'p', poi: 'p', minutes: 2, building: 'b', view: 'v', code: 'c', children: 'c',
+      ratio: 4.6, effective: 'a cor de texto', status: 'Texto legível.', version: 3, max: '200 MB', pct: 40, name: 'hotel.glb', found: 3,
+      done: 2, block: 'Bloco A', id: 'A1', rest: 2, other: 'B-2', text: 'texto', date: '12/12/2026' };
     for (const lang of SUPPORTED_LANGUAGES) {
       const t = createTranslator(lang);
       for (const key of Object.keys(messages[lang]) as (keyof (typeof messages)['pt-BR'])[]) expect(t(key, values)).not.toMatch(/[{}]/);
