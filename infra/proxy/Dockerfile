@@ -20,7 +20,11 @@ LABEL org.opencontainers.image.title="resort3d-proxy" \
 COPY Caddyfile /etc/caddy/Caddyfile
 # apk upgrade: correções de segurança do Alpine publicadas depois da imagem base.
 # validate provisiona a CA interna (tls internal): roda num diretório temporário para não deixar chave na imagem.
+# setcap -r: o binário do builder traz cap_net_bind_service=ep, que o exec recusa com cap_drop ALL (portas 8080/8443 não precisam).
 RUN apk upgrade --no-cache \
+ && apk add --no-cache --virtual .cap libcap-setcap \
+ && setcap -r /usr/bin/caddy \
+ && apk del .cap \
  && XDG_DATA_HOME=/tmp/validate XDG_CONFIG_HOME=/tmp/validate \
     caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile \
  && rm -rf /tmp/validate /data/caddy /config/caddy \

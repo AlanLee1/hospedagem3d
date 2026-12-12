@@ -13,6 +13,15 @@ Alvo de produção (ADR-0006, ajustado em 2026-12-08): front estático e API Nes
 - Variáveis (Production e Preview): `VITE_API_BASE_URL=<URL do projeto da API>`, `VITE_API_MOCK=false`, `GUEST_BASE_PATH=/`. Sem `VITE_API_BASE_URL` o build sai em modo demo (MSW), igual ao Pages.
 - O `404.html` gerado para o Pages é inofensivo na Vercel.
 
+### Link compartilhável (`/v1/resorts/{slug}/share`)
+
+A rota é da API (HTML com Open Graph e redirecionamento ao app). O `rewrites` do `vercel.json` do guest manda tudo para `/index.html`, então `/v1/*` precisa ser roteado **antes** do fallback, de uma destas formas:
+
+- **Origem única (recomendado, igual ao proxy local):** no `vercel.json` do guest, antes do fallback SPA, adicionar `{ "source": "/v1/:path*", "destination": "https://<URL do projeto da API>/v1/:path*" }` (e o mesmo para `/health/:path*` se for exposto). Com isso `APP_PUBLIC_URL` pode ficar vazia (a API usa a origem da requisição) e `VITE_API_BASE_URL` também.
+- **Origens separadas:** o link compartilhado aponta para o domínio da API; definir `APP_PUBLIC_URL=https://<domínio do app>` (sem caminho) no projeto da API, para o redirecionamento voltar ao app, e `CORS_ORIGINS` com o domínio do app.
+
+Atrás do rewrite a API vê o host da função; por isso, com origem única, preferir definir `APP_PUBLIC_URL` explicitamente. Cache do HTML: `public, max-age=300` (definido pela API).
+
 ## Projeto 2 · API (rascunho; código é do Backend)
 
 A Vercel roda funções Node, não um processo que escuta porta. O DevOps **não alterou** `apps/api`; o que segue é o pedido ao Backend.

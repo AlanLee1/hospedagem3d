@@ -1,6 +1,6 @@
 # C8 · Contrato de runtime
 
-- Dono: DevOps · Versão: **1.1.0** (base 1.0.0 congelada no gate da F2) · 2026-12-09
+- Dono: DevOps · Versão: **1.2.0** (base 1.0.0 congelada no gate da F2) · 2026-12-12
 - Consumidores: Backend (`apps/api`), Frontend (`apps/guest`, futuros `apps/admin` e widget), QA.
 - Alvos: **dev e CI** = `docker compose` (`compose.yaml`); **produção** = Vercel (front estático + API em Vercel Functions) com **PostgreSQL gerenciado** padrão (provedor a definir, ADR-0006) acessível por `DATABASE_URL` e armazenamento **S3-compatível** (provedor a definir). Fontes: ADR-0004, ADR-0006, `CLAUDE.md`.
 
@@ -148,6 +148,7 @@ Versão semântica. Mudança só por pedido ao Orquestrador (`docs/prompts/06-co
 
 ## Changelog
 
+- 1.2.0 (2026-12-12, S4-OPS): `APP_PUBLIC_URL` (opcional, vazia por padrão) para o link compartilhável `GET /v1/resorts/{slug}/share`; o proxy já encaminha `/v1/*` à API (sem mudança de rota) e o roteamento na Vercel está em `infra/vercel/README.md`. Compatível (MINOR).
 - 1.1.0 (2026-12-09, S1-OPS): `DATABASE_URL`, `MIGRATE_DATABASE_URL` e `CACHE_URL` passam a ser lidas; `migrate` executa as migrações reais; `api` depende de `db` e `cache`; proxy encaminha as plantas SVG para a API. Nenhuma variável, rota de health ou formato de log mudou (compatível).
 - 1.0.0 (2026-12-09): congelado no gate da F2 (F2-OPS). Seções 6 (validação) e 7 (versionamento); teste automático de `.env.example` contra o contrato; R6 delimitado aos serviços da aplicação e log do job `migrate` corrigido (`msg` → `message`); redação do banco de produção alinhada ao ADR-0006 (PostgreSQL gerenciado). Nenhuma variável, rota ou serviço mudou em relação à 0.1.1.
 - 0.1.1 (2026-12-08): job `storage-init` (bucket público de assets); `cache` com uid 999; `config`/`build` sem `.env`; verificação de processos não root (F1-OPS ciclo 2).

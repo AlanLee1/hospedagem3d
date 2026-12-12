@@ -2,7 +2,7 @@
 #   http://localhost:8080/resort-demo         app do hóspede
 #   http://resort-demo.localhost:8080/         redireciona para /resort-demo (tenant pelo subdomínio)
 #   https://localhost:8443                     o mesmo com TLS local (CA interna do Caddy)
-#   /v1/*, /health/*                           API
+#   /v1/*, /health/*                           API (inclui /v1/resorts/<slug>/share, HTML Open Graph)
 #   /assets/<slug>/plans/<andar>.svg           API (plantas 2D)
 #   /media/*                                   storage S3 local (bucket público de assets), pronto para S1
 {
