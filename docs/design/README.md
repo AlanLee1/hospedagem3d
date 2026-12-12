@@ -1,6 +1,6 @@
 # Design · C2 · Fundações e fatias S1 a S4
 
-> Dono: Agente de Design · **C2 v1.3.0** (S4: handoff e compartilhar; antes, v1.2.0 da S3) sobre a v1.0.0 congelada na F2; C1 continua v1.0.0 (S2 e S3 não criam tokens) · 2026-12-09
+> Dono: Agente de Design · **C2 v1.4.0** (S5: painel do gestor; antes, v1.3.0) (S4: handoff e compartilhar; antes, v1.2.0 da S3) sobre a v1.0.0 congelada na F2; C1 continua v1.0.0 (S2 e S3 não criam tokens) · 2026-12-09
 > Mudanças só por pedido de mudança (`06-contratos.md`). O congelamento vale para o escopo de S1; telas e componentes de S2 em diante entram em versões novas.
 > Fonte das telas: `../../../design/canvas/project/*.dc.html` (prévias em `../../../design/canvas/shots/`). O FigCraft é cópia. **A fonte de verdade dos tokens é `contracts/design-tokens/base.tokens.json` (C1).**
 
@@ -11,6 +11,7 @@
 | [`telas-s2.md`](telas-s2.md) | wireframes de S2 e das telas que faltavam (F1-DES-D04) |
 | [`i18n-s1.md`](i18n-s1.md) | chaves i18n de S1 a S3 em pt-BR, es e en |
 | [`telas-s3.md`](telas-s3.md) | wireframes de S3 (card, tour, comparação, lista, resumo) |
+| [`telas-s5.md`](telas-s5.md) | telas, estados e regras de teclado e foco do painel do gestor (S5) |
 | [`mudancas-v0.md`](mudancas-v0.md) | o que mudou em relação ao mockup v0 e por quê |
 | [`tools/contrast.py`](tools/contrast.py) | contraste WCAG dos tokens e fallback do tema (regra normativa do C1) |
 
@@ -32,7 +33,7 @@ Saídas sempre disponíveis: "Ver em lista", "Visão geral", idioma.
 
 ### Gestor
 
-Login → Modelo 3D e plantas (validação automática) → Mapeamento quarto ↔ nó 3D ↔ forma 2D → Tema (alerta de contraste) → Motor de reservas (status e quarto exato) → Publicar → Métricas (C9). Alta fidelidade do gestor é S5; está no canvas só como referência.
+Login → Modelo 3D e plantas (validação automática) → Mapeamento quarto ↔ nó 3D ↔ forma 2D → Tema (alerta de contraste) → Motor de reservas (status e quarto exato) → Publicar → Métricas (C9). Alta fidelidade do gestor: [`telas-s5.md`](telas-s5.md) (S5).
 
 ## 2. Escopo da fatia S1 · "Explorar o resort"
 

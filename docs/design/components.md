@@ -1,5 +1,7 @@
-# C2 · Componentes das fatias S1 a S4
+# C2 · Componentes das fatias S1 a S5
 
+> Changelog v1.4.0 (S5, compatível; só acrescenta): painel do gestor, seção "S5 · Painel" no fim deste arquivo (AdminShell, LoginForm, FormField, ResortForm, ThemeEditor, ContrastAlert, ThemePreview, UploadCard, ValidationChecklist, PendingList, MappingPanel, PublishBar, ExactRoomRule); regras transversais de teclado e foco em [`telas-s5.md`](telas-s5.md). Nenhum token novo (C1 segue v1.0.0).
+>
 > Changelog v1.3.0 (S4, compatível): BookingSummary ativado (handoff, estados gerando/lento/expirado/indisponível/erro do motor/redirecionando); novos ShareSheet, ReturnBanner e prévia Open Graph; S3-QA-D19 e D20 resolvidos no C2 (PlaceChips e CompareTray); AppHeader: "Compartilhar" abre o ShareSheet.
 >
 > Changelog v1.2.2 (patch): S3 · layout do painel do quarto: de 1024 a 1439 px a página reserva 360 px para o painel (não sobrepõe o conteúdo); abaixo de 1280 px o FilterPanel fica oculto com o card aberto (chips de ActiveFilters seguem); Esc fecha o card e devolve o foco a quem o abriu; sem datas, o toque no quarto (planta ou 3D) abre o card.
@@ -368,3 +370,75 @@ Complementa o CategoryListItem: cada categoria ganha botão `list.showRooms` (`a
 ## Correções de backlog (S3-QA-D19, D20)
 - **PlaceChips (D19):** o chip focado ou selecionado rola para ficar inteiramente visível (`scrollIntoView({ inline: 'center' })`, ou `scroll-margin-inline: 24px` na fileira); nenhum chip fica com menos de 100% à mostra após o foco; com `prefers-reduced-motion` a rolagem é instantânea.
 - **CompareTray (D20):** a bandeja não pode cobrir controles do 3D. Abaixo de 1440 px a bandeja é uma linha única (selos 1–3 compactos, `compare.count` e `compare.open`, sem quebra); os controles do 3D ("Próximo quarto disponível", legenda) sobem acima dela (`bottom` = altura da bandeja + `space.2`) e a altura útil da cena desconta a bandeja. A 1024 × 768 o botão não pode ficar coberto nem com card aberto (com card, a legenda recolhe).
+
+
+---
+
+# S5 · Painel do gestor
+
+Telas e fluxos: [`telas-s5.md`](telas-s5.md). Chaves: `admin.*` em [`i18n-s1.md`](i18n-s1.md). O painel reutiliza `Button`, `StatusBanner`, `StateView`, `Skeleton e LoadProgress` e os estados comuns do início deste arquivo. **Regra de foco para todos os componentes abaixo** (R-FOCO): o elemento focado nunca fica atrás de barra fixa, diálogo ou toast; contêiner de rolagem com `scroll-padding-block` = altura das barras fixas + `space.2`; anel `shadow.focus` (`shadow.focus-on-dark` sobre o menu e a cena); alvo ≥ `size.touch-min`; sem atalhos de tecla única.
+
+## AdminShell
+- Objetivo: casca do painel (menu, conteúdo, barra de ação).
+- Anatomia: link `admin.shell.skip`, cabeçalho com nome do resort e menu da conta, `<nav aria-label="admin.shell.nav">`, `<main id>` com `<h1>`, região `role="status"` global (visualmente oculta) para anúncios.
+- Variantes: `lg+` menu lateral fixo 256 px (fundo `color.brand.primary`, texto `color.text.on-dark`, foco `shadow.focus-on-dark`); `md` e `sm` menu em gaveta aberta por botão `admin.shell.menu` (`aria-expanded`, foco preso, Esc fecha e devolve o foco ao botão).
+- Estados: item atual `aria-current="page"` (+ barra de 4 px e peso, não só cor), item `admin.nav.soon` desabilitado com motivo, carregando, sessão expirada.
+- Tokens: `color.brand.primary`, `color.surface.base`, `color.surface.raised`, `color.border.subtle`, `typography.*`, `space.*`, `shadow.focus`, `shadow.focus-on-dark`.
+- Acessibilidade: landmarks `banner`, `navigation`, `main`; foco no `<h1>` ao trocar de rota; ordem de Tab = ordem visual.
+- Interação com o 3D: nenhuma.
+
+## LoginForm
+- Anatomia: `<form>`, `FormField` e-mail, `FormField` senha com botão mostrar/ocultar (`aria-pressed`, nome `admin.login.showPassword`), `Button primary` `admin.login.submit`, link `admin.login.forgot`.
+- Estados: padrão, enviando, credencial inválida (mensagem única, sem revelar se o e-mail existe), bloqueado, sem rede, sessão expirada. Erros em resumo `role="alert"`.
+- Acessibilidade: `autocomplete`, rótulos visíveis, Enter envia, foco no `<h1>` ao abrir.
+
+## FormField
+- Anatomia: rótulo visível acima, campo, ajuda (`aria-describedby`), erro com ícone e texto (`aria-invalid`), contador opcional. Altura `size.control`. Obrigatório marcado com texto `admin.form.required`, não só asterisco.
+- Estados: default, hover, focus (anel), preenchido, erro, desabilitado (motivo), somente leitura (fundo `color.surface.base`, sem aparência de desabilitado).
+- Tokens: `color.border.control`, `color.feedback.error`, `radius.md`, `typography.body`.
+
+## ResortForm
+- Campos: nome, cidade, estado, país, fuso, idioma padrão, idiomas ativos (grupo `fieldset`/`legend`), `slug` somente leitura. Barra `Salvar`/`Descartar` na rolagem do formulário (não fixa abaixo de `lg`). Alterações não salvas: diálogo ao sair.
+
+## ThemeEditor
+- Campos: logo (`UploadCard` compacto + `alt`), cor principal, cor de destaque (`ColorField`: hex + amostra + seletor nativo), fonte dos títulos, fonte do texto (campo de texto com lista de sugestões; só nome da família), cantos (`radiogroup` de 3 valores: 0,5 / 1 / 1,5). Nada além do C1.
+- Estados: padrão, sujo, validando, hex inválido, com aviso de contraste, publicando, publicado, erro de logo.
+- Acessibilidade: cada `ColorField` tem rótulo e anuncia o resultado do contraste por `role="status"`; a amostra tem `aria-hidden` e o hex em texto é a informação.
+
+## ContrastAlert
+- Objetivo: mostrar os 3 pares da regra do C1 e o fallback.
+- Anatomia: linhas "par · razão (2 casas, truncada) · ✓/!"; quando há aviso: cor original, cor efetiva, explicação (`admin.theme.contrast.*`), ação "Usar a cor efetiva".
+- Variantes: ok (`color.feedback.success` + ícone), aviso (`color.feedback.warning` + ícone). **Não bloqueia.**
+- Acessibilidade: `role="status"`; razão e estado em texto; cores em texto hex; não depende de cor. A cor efetiva vem do Backend (`UpdateTheme`); o cálculo local de `contrast.py` só adianta o feedback.
+
+## ThemePreview
+- Anatomia: contêiner com as variáveis do tema só dentro dele, alternância Celular/Desktop (`radiogroup`), selo `admin.theme.preview.draft`, amostra com cabeçalho, chip, card de quarto e botão `cta` (componentes reais de `packages/ui`, dados de exemplo fixos sem preço real: usar `[A_PREENCHER]`).
+- Acessibilidade: `role="img"` com `aria-label` descritivo **ou** região `inert`; nunca introduz tabulação própria. As cores dos estados do 3D permanecem as do sistema (aviso `admin.theme.systemColors`).
+
+## UploadCard
+- Estados: aguardando, validando local (extensão, tamanho ≤ 50 MB para o modelo), enviando (progresso), processando (indeterminado), validado, com problemas, erro de rede (retomar), cancelado.
+- Anatomia: área de soltar **e** botão `Escolher arquivo` (equivalente obrigatório), nome e tamanho, `progressbar` (`aria-valuenow`, `aria-valuetext` "{pct} %"), botão cancelar, resultado.
+- Acessibilidade: a área de soltar não é a única via; anúncios de progresso em marcos de 25 % e ao concluir; erro em `role="alert"`; o foco permanece no botão que iniciou o envio e, ao concluir, **não** é movido.
+- Tokens: `color.action.primary` (barra), `color.border.subtle`, `color.feedback.*`, `motion.*` (sem animação com reduced).
+
+## ValidationChecklist
+- Anatomia: lista `<ul>` de checagens; cada item ícone (`✓` / `!` / `✕`) + rótulo + resumo `{found} de {total}` + detalhe expansível (`aria-expanded`, botão com nome da checagem).
+- Severidades: conforme, aviso (não bloqueia), bloqueia. Ícone e texto sempre juntos.
+
+## PendingList
+- Anatomia: abas "Pendências {n}" / "Todos {n}" (`tablist`), campo de busca, lista de linhas (quarto + problema por texto). Padrão ARIA de listbox/tabs; Home/End; a linha atual tem `aria-current` e borda 2 px.
+- Estados: carregando (Skeleton), vazia (StateView positivo), sem resultado da busca, com pendências.
+- R-FOCO: a lista rola em contêiner próprio com `scroll-padding`; a linha focada fica sempre visível.
+
+## MappingPanel
+- Anatomia: quarto, `combobox` "Nó 3D" (nós livres do manifesto), `combobox` "Forma 2D", mini-mapa da planta (formas focáveis, `role="button"`, `aria-pressed`), categoria (`select`), minutos a pé calculados (somente leitura), avisos do quarto, ações `Salvar e próxima pendência`, `Pular`, `Desvincular`.
+- Interação com o 3D: o clique no 3D (`lg+`) preenche o campo "Nó 3D"; o campo escolhido focaliza o nó na cena sem mover o foco do teclado. A cena é `aria-hidden`; o combobox é a interface acessível primária. Sem WebGL: só combobox e mini-mapa.
+- Estados: sem quarto selecionado, quarto selecionado, salvando, salvo, conflito de nó duplicado, sem permissão.
+
+## PublishBar
+- Anatomia: progresso `{done} de {total}`, contagem de bloqueios, botão `Publicar` (desabilitado com `aria-describedby` do motivo). Fixa no rodapé em `lg+`; no fluxo abaixo disso.
+- R-FOCO: o conteúdo reserva a altura da barra (`scroll-padding-bottom`); nenhum foco fica sob ela. Diálogo de confirmação com foco inicial em "Cancelar".
+
+## ExactRoomRule
+- Anatomia: `switch`, campo de taxa (inteiro em reais, sem valor padrão), categorias (checkboxes), prévia do texto do hóspede (`summary.exactRoomFee`), `Salvar regras`. Somente `owner` e `manager`.
+- Estados: desligado (campos desabilitados com motivo), ligado e válido, taxa inválida, salvando, salvo, motor desconectado (aviso).
