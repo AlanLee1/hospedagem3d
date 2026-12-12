@@ -1,6 +1,6 @@
 # apps/api · API do Resort 3D
 
-Monólito modular NestJS (ADR-0001/0002). Contratos que esta API publica: C3 `contracts/api/guest.openapi.yaml`, C4 (rascunho) `contracts/api/admin.openapi.yaml`, C5 `contracts/scene/scene-manifest.schema.json`, C7 `src/shared/booking-engine/booking-engine.gateway.ts`, C9 `contracts/analytics/events.schema.json`.
+Monólito modular NestJS (ADR-0001/0002). Contratos que esta API publica: C3 `contracts/api/guest.openapi.yaml`, C4 (1.0.0) `contracts/api/admin.openapi.yaml`, C5 `contracts/scene/scene-manifest.schema.json`, C7 `src/shared/booking-engine/booking-engine.gateway.ts`, C9 `contracts/analytics/events.schema.json`.
 
 ## Comandos (da raiz do monorepo)
 
@@ -90,3 +90,7 @@ Determinístico: mesmas datas e ocupação, mesmos quartos livres e preços. Pre
   - Exemplo: Superior Piscina, quinta 2027-01-07: `89000 × 11500 = 1023500000` → 102 350 centavos → **102 400** (R$ 1.024,00).
 - Total = soma das noites (já arredondadas; o total não é arredondado de novo). Implementação e tarifas: `src/shared/booking-engine/fake/fake-pricing.ts` e `src/seed/resort-*.ts`.
 - Cenários `down` (503), `invalid` (preço ausente/negativo → 502) e `slow` (→ 504 pelo tempo limite) nunca devolvem preço. Uma falha real do motor com cache ainda válido responde `stale: true`; cenários escolhidos pelo cabeçalho usam cache separado, então o erro nunca é mascarado.
+
+## Painel do gestor (C4, S5-BE)
+
+`/admin/v1/*`, contrato `contracts/api/admin.openapi.yaml` 1.0.0, decisões no ADR-0008. Token Bearer (JWT OIDC por JWKS em produção); em dev e testes, `ADMIN_AUTH_DEV=enabled` e `POST /admin/v1/dev/token {"tenant":"resort-demo","role":"manager"}` emitem tokens locais. O tenant vem do token. Teste do isolamento em toda operação: `test/helpers/admin-isolation.suite.ts` (roda em memória em `test/api/` e contra Postgres em `test/db/`). Upload com RustFS real: `test/storage/` (`TEST_STORAGE_ENDPOINT`, `TEST_STORAGE_ACCESS_KEY`, `TEST_STORAGE_SECRET_KEY`; `npm run test:integration` roda `test/db` e `test/storage`).

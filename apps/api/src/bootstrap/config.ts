@@ -14,6 +14,15 @@ export interface AppConfig {
   readonly cacheUrl: string | null;
   readonly bookingEngine: { readonly timeoutMs: number; readonly retries: number; readonly backoffMs: number };
   readonly availabilityCache: { readonly ttlMs: number; readonly staleTtlMs: number };
+  /** Panel authentication (C4): OIDC in production; the local token issuer only with ADMIN_AUTH_DEV=enabled. */
+  readonly admin: {
+    readonly devAuth: boolean;
+    readonly oidc: { readonly issuer: string; readonly audience: string; readonly jwksUrl: string | null } | null;
+  };
+  /** null = in-memory object storage (dev and tests only). */
+  readonly storage: StorageConfig | null;
+  /** Base64 of 32 bytes; null = integration credentials cannot be stored. */
+  readonly secretsEncryptionKey: string | null;
   readonly fakeEngine: {
     readonly latencyMs: number;
     readonly slowLatencyMs: number;
@@ -22,6 +31,20 @@ export interface AppConfig {
     /** Accept X-Fake-Engine-Scenario per request. Test profiles only. */
     readonly scenariosEnabled: boolean;
   };
+}
+
+export interface StorageConfig {
+  /** S3 endpoint the API itself talks to (inside the compose network). */
+  readonly endpoint: string;
+  /** S3 endpoint put in pre-signed URLs: the one the browser can reach. */
+  readonly uploadEndpoint: string;
+  readonly region: string;
+  readonly bucket: string;
+  readonly accessKeyId: string;
+  readonly secretAccessKey: string;
+  readonly forcePathStyle: boolean;
+  /** Public base of the bucket (anonymous read), e.g. http://localhost:8080/media. */
+  readonly publicBaseUrl: string;
 }
 
 type Env = Record<string, string | undefined>;
@@ -47,7 +70,41 @@ export function loadConfig(env: Env = process.env): AppConfig {
   if (cacheUrl && !/^rediss?:\/\//.test(cacheUrl)) throw new Error('CACHE_URL deve começar com redis:// ou rediss://.');
   const appPublicUrl = env.APP_PUBLIC_URL ? env.APP_PUBLIC_URL.replace(/\/+$/, '') : null;
   if (appPublicUrl && !/^https?:\/\/[^\s/?#]+$/.test(appPublicUrl)) throw new Error('APP_PUBLIC_URL deve ser uma origem http(s), sem caminho (ex.: https://app.exemplo.com).');
+  const devAuth = env.ADMIN_AUTH_DEV ?? 'disabled';
+  if (!['enabled', 'disabled'].includes(devAuth)) throw new Error('ADMIN_AUTH_DEV deve ser "enabled" ou "disabled".');
+  const issuer = env.ADMIN_OIDC_ISSUER || null;
+  if (devAuth === 'enabled' && issuer) throw new Error('ADMIN_AUTH_DEV=enabled não pode ser combinado com ADMIN_OIDC_ISSUER (emissor local só em dev e testes).');
+  if (issuer && !/^https?:\/\/\S+$/.test(issuer)) throw new Error('ADMIN_OIDC_ISSUER deve ser uma URL http(s).');
+  const audience = env.ADMIN_OIDC_AUDIENCE || null;
+  if (issuer && !audience) throw new Error('ADMIN_OIDC_AUDIENCE é obrigatória com ADMIN_OIDC_ISSUER.');
+  const jwksUrl = env.ADMIN_OIDC_JWKS_URL || null;
+  if (jwksUrl && !/^https?:\/\//.test(jwksUrl)) throw new Error('ADMIN_OIDC_JWKS_URL deve ser uma URL http(s).');
+  const secretsKey = env.SECRETS_ENCRYPTION_KEY || null;
+  if (secretsKey && Buffer.from(secretsKey, 'base64').length !== 32) throw new Error('SECRETS_ENCRYPTION_KEY deve ser 32 bytes em base64.');
+  const storageEndpoint = env.STORAGE_ENDPOINT ? env.STORAGE_ENDPOINT.replace(/\/+$/, '') : null;
+  let storage: StorageConfig | null = null;
+  if (storageEndpoint) {
+    const origin = /^https?:\/\/[^\s/]+$/;
+    if (!origin.test(storageEndpoint)) throw new Error('STORAGE_ENDPOINT deve ser uma origem http(s) sem caminho.');
+    if (!env.STORAGE_ACCESS_KEY_ID || !env.STORAGE_SECRET_ACCESS_KEY) throw new Error('STORAGE_ACCESS_KEY_ID e STORAGE_SECRET_ACCESS_KEY são obrigatórias com STORAGE_ENDPOINT.');
+    const uploadEndpoint = (env.STORAGE_UPLOAD_ENDPOINT || storageEndpoint).replace(/\/+$/, '');
+    if (!origin.test(uploadEndpoint)) throw new Error('STORAGE_UPLOAD_ENDPOINT deve ser uma origem http(s) sem caminho.');
+    const bucket = env.STORAGE_BUCKET || 'resort3d-assets';
+    storage = {
+      endpoint: storageEndpoint,
+      uploadEndpoint,
+      region: env.STORAGE_REGION || 'us-east-1',
+      bucket,
+      accessKeyId: env.STORAGE_ACCESS_KEY_ID,
+      secretAccessKey: env.STORAGE_SECRET_ACCESS_KEY,
+      forcePathStyle: (env.STORAGE_FORCE_PATH_STYLE ?? 'true') !== 'false',
+      publicBaseUrl: (env.STORAGE_PUBLIC_BASE_URL || `${storageEndpoint}/${bucket}`).replace(/\/+$/, ''),
+    };
+  }
   return {
+    admin: { devAuth: devAuth === 'enabled', oidc: issuer ? { issuer, audience: audience!, jwksUrl } : null },
+    storage,
+    secretsEncryptionKey: secretsKey,
     databaseUrl: env.DATABASE_URL || null,
     appPublicUrl,
     cacheUrl,

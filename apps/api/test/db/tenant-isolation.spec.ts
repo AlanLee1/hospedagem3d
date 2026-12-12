@@ -14,6 +14,8 @@ import { PostgresTenantRepository } from '../../src/modules/tenancy/index.js';
 import { seed } from '../../src/seed/index.js';
 import { Database } from '../../src/shared/db/postgres.js';
 import { tenantId } from '../../src/shared/kernel/index.js';
+import { adminCtx, type AdminCtx } from '../helpers/admin.js';
+import { defineAdminIsolation } from '../helpers/admin-isolation.suite.js';
 import { startTestApp, type TestApp } from '../helpers/app.js';
 
 const DATABASE_URL = process.env.TEST_DATABASE_URL;
@@ -23,6 +25,7 @@ const [demo, teste] = seed.resorts as [(typeof seed.resorts)[number], (typeof se
 const DEMO = tenantId(demo.tenantId);
 const TESTE = tenantId(teste.tenantId);
 const TABLES = ['tenants', 'resorts', 'buildings', 'floors', 'pois', 'categories', 'rooms', 'exact_room_policies', 'analytics_events'];
+const PANEL_TABLES = ['resort_drafts', 'scene_publications', 'model_assets', 'booking_engine_configs'];
 const owner = (table: string) => (table === 'tenants' ? 'id' : 'tenant_id');
 
 describe.skipIf(!DATABASE_URL)('PostgreSQL with RLS', () => {
@@ -63,7 +66,7 @@ describe.skipIf(!DATABASE_URL)('PostgreSQL with RLS', () => {
     }
   });
 
-  it.each(TABLES)('%s: nothing is visible without a tenant', async (table) => {
+  it.each([...TABLES, ...PANEL_TABLES])('%s: nothing is visible without a tenant', async (table) => {
     const { rows } = await db.withoutTenant((c) => c.query(`SELECT 1 FROM ${table}`));
     expect(rows).toEqual([]);
   });
@@ -118,7 +121,7 @@ describe.skipIf(!DATABASE_URL)('PostgreSQL with RLS', () => {
 
     it('is ready only with the database (and cache) answering', async () => {
       const res = await request(postgres.server).get('/health/ready');
-      expect(res.status).toBe(200);
+      expect(res.status, JSON.stringify(res.body)).toBe(200);
       expect(Object.keys(res.body.checks)).toEqual(['database', ...(CACHE_URL ? ['cache'] : []), 'booking-engine']);
     });
 
@@ -183,6 +186,58 @@ describe.skipIf(!DATABASE_URL)('PostgreSQL with RLS', () => {
       expect(res.body.rooms.every((r: { roomId: string }) => own.has(r.roomId))).toBe(true);
       expect((await request(postgres.server).get(`/v1/resorts/resort-teste/rooms/${demo.rooms[0]!.id}`)).status).toBe(404);
       expect((await request(postgres.server).get('/assets/resort-teste/plans/b-f1.svg')).status).toBe(404);
+    });
+  });
+
+  describe('panel API (C4) over Postgres with RLS', () => {
+    let panel: AdminCtx;
+    beforeAll(async () => {
+      panel = adminCtx(await startTestApp({ ADMIN_AUTH_DEV: 'enabled', DATABASE_URL: DATABASE_URL!, ...(CACHE_URL ? { CACHE_URL } : {}) }));
+    });
+    afterAll(async () => {
+      await panel.app.app.close();
+    });
+
+    // The suite fails when an operation of admin.openapi.yaml has no isolation case.
+    defineAdminIsolation(() => panel);
+
+    it('migration 002 is idempotent (running its SQL again changes nothing)', async () => {
+      const { readFile } = await import('node:fs/promises');
+      const sql = await readFile(new URL('../../src/shared/db/migrations/002_admin_panel.sql', import.meta.url), 'utf8');
+      const admin = new pg.Client({ connectionString: DATABASE_URL });
+      await admin.connect();
+      try {
+        await admin.query(sql);
+        await admin.query(sql);
+        const { rows } = await admin.query("SELECT count(*)::int AS n FROM pg_policies WHERE tablename IN ('resort_drafts', 'scene_publications', 'model_assets', 'booking_engine_configs')");
+        expect(rows[0].n).toBe(4);
+      } finally {
+        await admin.end();
+      }
+    });
+
+    it('publishing an unchanged draft reproduces the guest manifest byte for byte, and RLS holds for the new tables', async () => {
+      const token = panel.token('resort-demo', 'manager');
+      const manifest = async () => (await request(panel.app.server).get('/v1/resorts/resort-demo/scene-manifest')).text;
+      const before = await manifest();
+      const catalog = (await panel.call('get', '/admin/v1/catalog', token)).body;
+      expect((await panel.call('put', '/admin/v1/catalog', token, catalog)).status).toBe(200);
+      expect((await panel.call('get', '/admin/v1/resort', token)).body.hasUnpublishedChanges).toBe(true);
+      const published = await panel.call('post', '/admin/v1/scene-manifest/publication', token);
+      expect(published.status, JSON.stringify(published.body)).toBe(201);
+      expect(await manifest()).toBe(before);
+      expect((await request(panel.app.server).get('/v1/resorts/resort-demo/scene-manifest')).headers.etag).toBe(published.body.etag);
+      expect((await panel.call('get', '/admin/v1/resort', token)).body.hasUnpublishedChanges).toBe(false);
+      for (const table of PANEL_TABLES) {
+        for (const tenant of [DEMO, TESTE]) {
+          const { rows } = await db.withTenant(tenant, (c) => c.query(`SELECT DISTINCT tenant_id AS t FROM ${table}`));
+          expect(rows.every((r) => r.t === tenant), table).toBe(true);
+        }
+      }
+      // The application role still cannot rewrite catalog rows in place, nor touch another tenant's draft.
+      await expect(db.withTenant(DEMO, (c) => c.query('UPDATE rooms SET number = number'))).rejects.toThrow(/permission denied/);
+      await expect(db.withTenant(TESTE, (c) => c.query('DELETE FROM rooms WHERE tenant_id = $1', [DEMO]))).resolves.toMatchObject({ rowCount: 0 });
+      await expect(db.withTenant(TESTE, (c) => c.query('UPDATE tenants SET theme = theme WHERE id = $1', [DEMO]))).resolves.toMatchObject({ rowCount: 0 });
     });
   });
 });

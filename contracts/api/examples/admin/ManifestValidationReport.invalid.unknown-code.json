@@ -1,0 +1,1 @@
+{ "valid": true, "issues": [ { "code": "SOMETHING_ELSE", "severity": "warning", "message": "x" } ], "summary": { "rooms": 1, "mapped": 1, "unmapped": 0 }, "hasUnpublishedChanges": false }

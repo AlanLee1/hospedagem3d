@@ -1,0 +1,1 @@
+{ "valid": false, "issues": [ { "code": "ROOM_WITHOUT_NODE", "severity": "blocking", "roomNumber": "A-214", "roomId": "5a1f9e3c-0c4e-5b43-8b9e-6f1f0a1d2c3b", "message": "Quarto A-214 não está ligado a um nó 3D e a uma forma da planta 2D." } ], "summary": { "rooms": 120, "mapped": 119, "unmapped": 1 }, "hasUnpublishedChanges": true }

@@ -30,6 +30,15 @@ export interface ResortProps {
   readonly rooms: readonly Room[];
 }
 
+/** Fields of the resort that the panel edits directly (they do not affect the scene manifest). */
+export interface ResortSettings {
+  readonly name: string;
+  readonly location: { readonly city: string; readonly state: string; readonly country: string };
+  readonly timezone: string;
+  readonly defaultLanguage: Language;
+  readonly languages: readonly Language[];
+}
+
 function duplicates<T>(values: readonly T[]): T[] {
   const seen = new Set<T>();
   const dup = new Set<T>();
@@ -94,6 +103,16 @@ export class Resort {
     });
     issues.throwIfAny();
     return new Resort({ ...p, languages: [...p.languages], buildings: [...p.buildings], pois: [...p.pois], categories: [...p.categories], rooms: [...p.rooms] });
+  }
+
+  /** Plain data of the aggregate (to rebuild it with changes; `create` validates again). */
+  toProps(): ResortProps {
+    return { ...this.p, languages: [...this.p.languages], buildings: [...this.p.buildings], pois: [...this.p.pois], categories: [...this.p.categories], rooms: [...this.p.rooms] };
+  }
+
+  /** Same resort with new general settings (name, place, time zone, languages); invariants are checked again. */
+  withSettings(settings: ResortSettings): Resort {
+    return Resort.create({ ...this.toProps(), ...settings });
   }
 
   get id(): string { return this.p.id; }

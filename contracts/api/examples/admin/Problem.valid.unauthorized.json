@@ -1,0 +1,1 @@
+{ "type": "urn:resort3d:problem:unauthorized", "title": "Não autenticado", "status": 401, "detail": "Entre novamente para continuar.", "instance": "/admin/v1/resort" }

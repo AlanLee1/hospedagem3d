@@ -9,7 +9,7 @@ import { Room } from '../../../domain/room.js';
 import { SceneSetup, type SceneSetupProps } from '../../../domain/scene-setup.js';
 
 /** One round trip for the whole aggregate; `position` keeps the published order. */
-const SELECT_RESORT = `
+const SELECT_RESORT_BASE = `
 SELECT r.id, r.slug, r.name, r.location, r.timezone, r.default_language, r.languages, r.currency, r.scene,
   (SELECT coalesce(json_agg(b ORDER BY b.position), '[]') FROM buildings b WHERE b.resort_id = r.id) AS buildings,
   (SELECT coalesce(json_agg(f ORDER BY f.position), '[]') FROM floors f WHERE f.resort_id = r.id) AS floors,
@@ -17,9 +17,12 @@ SELECT r.id, r.slug, r.name, r.location, r.timezone, r.default_language, r.langu
   (SELECT coalesce(json_agg(c ORDER BY c.position), '[]') FROM categories c WHERE c.resort_id = r.id) AS categories,
   (SELECT coalesce(json_agg(m ORDER BY m.position), '[]') FROM rooms m WHERE m.resort_id = r.id) AS rooms
 FROM resorts r
-WHERE r.tenant_id = $1 AND r.slug = $2`;
+`;
+const SELECT_RESORT = `${SELECT_RESORT_BASE}WHERE r.tenant_id = $1 AND r.slug = $2`;
+/** The panel's resort: a tenant has one. */
+export const SELECT_RESORT_BY_TENANT = `${SELECT_RESORT_BASE}WHERE r.tenant_id = $1 ORDER BY r.slug LIMIT 1`;
 
-interface ResortRow {
+export interface ResortRow {
   id: string;
   slug: string;
   name: string;
@@ -42,7 +45,7 @@ interface ResortRow {
   }>;
 }
 
-function toResort(tenantId: TenantId, row: ResortRow): Resort {
+export function toResort(tenantId: TenantId, row: ResortRow): Resort {
   return Resort.create({
     id: row.id,
     tenantId,

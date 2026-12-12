@@ -34,6 +34,11 @@ export class Tenant {
     return new Tenant(id as TenantId, props.slug, props.name, props.status, [...props.hosts], props.theme);
   }
 
+  /** Same tenant with another theme (which must belong to it). */
+  withTheme(theme: Theme): Tenant {
+    return Tenant.create({ id: this.id, slug: this.slug, name: this.name, status: this.status, hosts: this.hosts, theme });
+  }
+
   get isActive(): boolean {
     return this.status === 'active';
   }

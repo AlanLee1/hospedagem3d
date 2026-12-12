@@ -154,7 +154,7 @@ Mapa completo e processo de mudança em `docs/prompts/06-contratos.md`. Contract
 | C1 | Design tokens + tema do tenant (W3C + JSON Schema) | `contracts/design-tokens/` |
 | C2 | Especificação de componentes e telas | `docs/design/` (`components.md`, `i18n-s1.md`) |
 | C3 | API pública do hóspede (OpenAPI 3.1) | `contracts/api/guest.openapi.yaml` |
-| C4 | API do painel do gestor (rascunho) | `contracts/api/admin.openapi.yaml` |
+| C4 | API do painel do gestor (OpenAPI 3.1, 1.0.0) | `contracts/api/admin.openapi.yaml` |
 | C5 | Manifesto de cena (3D + planta 2D ↔ domínio) | `contracts/scene/scene-manifest.schema.json` + `examples/` |
 | C6 | Porta `SceneController` | `contracts/scene/scene-controller.ts` |
 | C7 | Porta `BookingEngineGateway` | `apps/api/src/shared/booking-engine/booking-engine.gateway.ts` |
@@ -163,7 +163,7 @@ Mapa completo e processo de mudança em `docs/prompts/06-contratos.md`. Contract
 | C10 | Embed do widget | `contracts/embed.md` (ainda não criado) |
 | C11 | Parecer de qualidade do QA | `docs/qa/<ID-da-tarefa>.md` |
 
-Ao mudar um contrato: atualize o arquivo do contrato, regenere o que deriva dele (`generate` do api-client, `seed:manifest`, `mocks:record`, `generate` do i18n) e rode os testes de contrato (`apps/api/test/contract/`, `packages/api-client/test/contract.test.ts`, `apps/guest/test/contract.test.ts`). Contratos C1, C3, C5, C6, C7, C8 congelam em v1.0.0 no gate da F2.
+Ao mudar um contrato: atualize o arquivo do contrato, regenere o que deriva dele (`generate` do api-client, `seed:manifest`, `mocks:record`, `generate` do i18n) e rode os testes de contrato (`apps/api/test/contract/`, `packages/api-client/test/contract.test.ts`, `apps/guest/test/contract.test.ts`). Contratos C1, C3, C5, C6, C7, C8 congelam em v1.0.0 no gate da F2; o C4 congelou em 1.0.0 em S5-BE.
 
 ## Documentação e processo
 

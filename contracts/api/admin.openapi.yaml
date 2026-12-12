@@ -1,45 +1,93 @@
 openapi: 3.1.0
 info:
   title: Resort 3D · API do painel do gestor (C4)
-  version: 0.1.0-draft
-  summary: Rascunho F1. Nada aqui está implementado; implementação na fatia S5 (e S7 para quarto exato).
+  version: 1.0.0
+  summary: Login por token, dados do resort, catálogo, tema, upload do modelo 3D, mapeamento quarto ↔ nó 3D ↔ forma 2D, publicação do manifesto, motor de reservas, quarto exato e funil.
   description: |
-    Contrato C4 (rascunho). Dono: Agente de Backend.
+    Contrato C4, congelado em **1.0.0** (S5-BE). Dono: Agente de Backend. Mudança incompatível exige `2.0.0` e convivência
+    das duas versões; acréscimos compatíveis são `MINOR`.
 
-    - Autenticação: OIDC/OAuth2 (provedor A_DEFINIR), token Bearer. O `tenantId` vem **do token**
-      (claim `tenant_id`) ou do host; nunca do corpo nem do caminho.
-    - Papéis: `owner` (dono), `manager` (gestor), `operator` (operador), `internal` (equipe do SaaS).
-    - Toda rota responde 404 para recurso de outro tenant (não 403), para não revelar existência.
-    - Erros RFC 9457, preços em centavos, mesmas convenções do C3 (`guest.openapi.yaml`).
+    Convenções (as mesmas do C3, `guest.openapi.yaml`): erros em `application/problem+json` (RFC 9457), preços em centavos,
+    JSON em UTF-8, textos de erro seguem `Accept-Language`.
+
+    **Autenticação.** Token Bearer (JWT) de um emissor OIDC, validado por JWKS (RS256 ou ES256). O token traz:
+    `iss`/`aud` esperados pela API, `sub` (id opaco, nunca e-mail), `exp`, **`tenant_id`** (uuid do tenant) e **`role`**
+    (`owner`, `manager`, `operator` ou `internal`). O tenant sai **sempre do token**: nunca do corpo, da query ou do caminho
+    (`tenantId` enviado é ignorado). Em desenvolvimento e testes, com `ADMIN_AUTH_DEV=enabled`, `POST /admin/v1/dev/token`
+    emite tokens locais; essa rota não existe em produção (404).
+
+    **Papéis** (`x-roles` em cada operação; a API responde 403 ao papel fora da lista): `owner` (dono), `manager` (gestor),
+    `operator` (operador: só leitura e mapeamento/validação), `internal` (equipe do SaaS, atua no tenant do token).
+
+    **Isolamento.** Todo recurso de outro tenant responde **404**, nunca 403, para não revelar que existe. Nenhuma operação
+    devolve dado de outro tenant (Postgres com Row Level Security por tenant).
+
+    **Rascunho e publicação.** `PUT /catalog`, o mapeamento e a escolha do modelo 3D alteram só o **rascunho**; o app do
+    hóspede (C3/C5) continua vendo o catálogo publicado até `POST /scene-manifest/publication`. Dados do resort e tema
+    valem na hora. Campos desconhecidos nos corpos são ignorados.
+
+    **Sem dados pessoais.** O painel não lê nem grava dados de hóspedes. Segredos de integração são cifrados em repouso e
+    nunca devolvidos.
+
+    Changelog:
+    - 1.0.0 (S5-BE): congelado. Rascunho 0.1.0 + leituras (`me`, `catalog`, `theme`, `booking-engine`, `exact-room-policy`),
+      `PUT /scene-model` e `POST /assets/{assetId}/completion` (fecham o fluxo do upload), segurança `bearerAuth`, papéis,
+      respostas 409/503, catálogo completo (POI com nó e ponto de vista, quarto com mapeamento e distâncias), tema com
+      cores efetivas, rota de desenvolvimento `POST /dev/token`. `GetFunnelMetrics` incluída (contagem de sessões por etapa).
+    - 0.1.0: rascunho da F1.
   license:
     name: Proprietária
     identifier: LicenseRef-Proprietary
 servers:
   - url: http://localhost:3000
 security:
-  - oidc: []
+  - bearerAuth: []
 tags:
+  - name: session
+    description: Quem está autenticado
   - name: resort
     description: Dados gerais do resort
   - name: catalog
-    description: Blocos, andares, categorias, quartos e POIs
+    description: Blocos, andares, categorias, quartos e POIs (rascunho)
   - name: scene
-    description: Mapeamento 3D/2D e publicação do manifesto
+    description: Modelo 3D, mapeamento 3D/2D e publicação do manifesto
   - name: theme
     description: Tema do tenant (C1)
   - name: booking-engine
-    description: Conexão com o motor de reservas e quarto exato
+    description: Motor de reservas e quarto exato
   - name: metrics
     description: Funil de conversão
   - name: assets
-    description: Envio de modelos 3D
+    description: Envio do modelo 3D por URL pré-assinada
+  - name: dev
+    description: Só desenvolvimento e testes
 
 paths:
+  /admin/v1/me:
+    get:
+      operationId: adminGetSession
+      tags: [session]
+      summary: Quem sou eu (papel e tenant do token)
+      x-roles: [owner, manager, operator, internal]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminSession' }
+              examples:
+                manager:
+                  value: { role: manager, tenant: { id: 00000000-0000-4000-8000-000000000001, slug: resort-demo, name: Resort Demo } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
   /admin/v1/resort:
     get:
       operationId: adminGetResort
       tags: [resort]
-      summary: Dados do resort do tenant atual
+      summary: Dados do resort do tenant do token
       x-roles: [owner, manager, operator, internal]
       responses:
         '200':
@@ -48,16 +96,27 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ResortSettings' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
     put:
       operationId: adminUpdateResort
       tags: [resort]
-      summary: Atualiza nome, local, idiomas e fuso
+      summary: Atualiza nome, local, idiomas e fuso (vale na hora)
       x-roles: [owner, manager, internal]
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/ResortSettings' }
+            schema: { $ref: '#/components/schemas/ResortSettingsInput' }
+            examples:
+              valid:
+                value:
+                  name: Resort Demo
+                  location: { city: Foz do Iguaçu, state: PR, country: BR }
+                  timezone: America/Sao_Paulo
+                  defaultLanguage: pt-BR
+                  languages: [pt-BR, es, en]
       responses:
         '200':
           description: Atualizado.
@@ -67,13 +126,34 @@ paths:
         '400': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
   /admin/v1/catalog:
+    get:
+      operationId: adminGetCatalog
+      tags: [catalog]
+      summary: Catálogo do rascunho (ou o publicado, se não houver rascunho), com o mapeamento de cada quarto
+      x-roles: [owner, manager, operator, internal]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Catalog' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
     put:
       operationId: adminUpsertCatalog
       tags: [catalog]
-      summary: Substitui blocos, andares, categorias, quartos e POIs (UpsertResortCatalog)
-      description: Operação idempotente. Valida invariantes (número de quarto único, andar existente, categoria existente).
+      summary: Substitui blocos, andares, categorias, quartos e POIs do rascunho (UpsertResortCatalog)
+      description: |
+        Operação idempotente. Valida todas as invariantes antes de gravar (número de quarto único, andar e categoria
+        existentes, ids únicos, distâncias só para POIs existentes) e devolve todos os problemas de uma vez (400).
+        O quarto mantém `id` e mapeamento quando o número não muda; quarto novo recebe `id` gerado se não vier no corpo.
+        A planta 2D de cada andar é derivada (`/assets/<slug>/plans/<andar>.svg`). Não altera o que o hóspede vê.
       x-roles: [owner, manager, internal]
       requestBody:
         required: true
@@ -82,19 +162,22 @@ paths:
             schema: { $ref: '#/components/schemas/CatalogInput' }
       responses:
         '200':
-          description: Catálogo salvo.
+          description: Rascunho salvo.
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/CatalogInput' }
+              schema: { $ref: '#/components/schemas/Catalog' }
         '400': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
   /admin/v1/rooms/{roomId}/scene-mapping:
     put:
       operationId: adminMapRoomToSceneNode
       tags: [scene]
-      summary: Liga um quarto a um nó 3D e a uma forma da planta 2D (MapRoomToSceneNode)
+      summary: Liga um quarto do rascunho a um nó 3D e a uma forma da planta 2D (MapRoomToSceneNode)
+      description: O nome do nó e o da forma seguem o número do quarto (C5), por exemplo `A-214` → `ROOM_A_214` e `room-A-214`.
       x-roles: [owner, manager, operator, internal]
       parameters:
         - name: roomId
@@ -105,40 +188,83 @@ paths:
         required: true
         content:
           application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              required: [nodeName, plan2dShapeId]
-              properties:
-                nodeName: { type: string, pattern: '^ROOM_[A-Z0-9]+_[0-9]+$' }
-                plan2dShapeId: { type: string, pattern: '^room-[A-Z0-9]+-[0-9]+$' }
+            schema: { $ref: '#/components/schemas/SceneMapping' }
+            examples:
+              valid: { value: { nodeName: ROOM_A_214, plan2dShapeId: room-A-214 } }
       responses:
         '204': { description: Mapeado. }
         '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /admin/v1/scene-model:
+    put:
+      operationId: adminSelectSceneModel
+      tags: [scene]
+      summary: Escolhe o modelo 3D (já enviado e verificado) da próxima publicação
+      x-roles: [owner, manager, internal]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [assetId]
+              properties:
+                assetId: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Modelo escolhido para a próxima publicação.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [assetId]
+                properties:
+                  assetId: { type: string, format: uuid }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
   /admin/v1/scene-manifest/validation:
     post:
       operationId: adminValidateManifest
       tags: [scene]
-      summary: Valida o manifesto rascunho contra C5 e contra os nós do modelo enviado
+      summary: Valida o rascunho contra o C5 e contra os nós do modelo escolhido
+      description: Lista as pendências (quartos sem nó, nós que faltam no modelo, nós órfãos). Não altera nada.
       x-roles: [owner, manager, operator, internal]
       responses:
-        '401': { $ref: '#/components/responses/Unauthorized' }
         '200':
-          description: Relatório de validação (pendências de mapeamento, nós órfãos, quartos sem nó).
+          description: Relatório de validação. `valid` é falso se houver pendência `blocking`.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ManifestValidationReport' }
+              examples:
+                pending:
+                  value:
+                    valid: false
+                    issues:
+                      - { code: ROOM_WITHOUT_NODE, severity: blocking, roomNumber: A-214, roomId: 5a1f9e3c-0c4e-5b43-8b9e-6f1f0a1d2c3b, message: 'Quarto A-214 não está ligado a um nó 3D e a uma forma da planta 2D.' }
+                      - { code: MODEL_NODES_UNKNOWN, severity: warning, message: 'Os nós do modelo 3D publicado não são verificados; envie e escolha um modelo para conferir.' }
+                    summary: { rooms: 120, mapped: 119, unmapped: 1 }
+                    hasUnpublishedChanges: true
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
   /admin/v1/scene-manifest/publication:
     post:
       operationId: adminPublishManifest
       tags: [scene]
-      summary: Publica o manifesto (ValidateAndPublishManifest); falha se houver pendência bloqueante
+      summary: Publica o rascunho como catálogo e manifesto C5 (ValidateAndPublishManifest)
+      description: Falha com 409 `manifest-not-publishable` se houver pendência bloqueante, e com 409 `draft-changed` se o rascunho mudou durante a publicação. O `etag` é o mesmo que o C3 devolve em `GET /v1/resorts/{slug}/scene-manifest`.
       x-roles: [owner, manager, internal]
       responses:
-        '401': { $ref: '#/components/responses/Unauthorized' }
         '201':
           description: Publicado.
           content:
@@ -149,195 +275,343 @@ paths:
                 properties:
                   etag: { type: string }
                   publishedAt: { type: string, format: date-time }
-        '409':
-          description: Pendências bloqueantes.
-          content:
-            application/problem+json:
-              schema: { $ref: '#/components/schemas/Problem' }
+              examples:
+                published: { value: { etag: '"3f2a9c1d7b8e4a60"', publishedAt: '2026-12-12T15:00:00.000Z' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
   /admin/v1/theme:
+    get:
+      operationId: adminGetTheme
+      tags: [theme]
+      summary: Tema salvo, cores efetivas e avisos de contraste
+      x-roles: [owner, manager, operator, internal]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ThemeResult' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
     put:
       operationId: adminUpdateTheme
       tags: [theme]
-      summary: Salva o tema (C1) e devolve avisos de contraste (não bloqueia)
+      summary: Salva o tema (C1), devolve as cores efetivas e os avisos de contraste (não bloqueia)
+      description: |
+        Aplica a regra de contraste do C1 (`x-contrast-rule`): a cor original fica salva e as cores **efetivas** (as que o app usa)
+        são ajustadas até 4,5:1. `tenantId` e `version` não vêm no corpo: o tenant é o do token e a versão sobe a cada salvamento.
       x-roles: [owner, manager, internal]
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: '../design-tokens/tenant-theme.schema.json' }
+            schema: { $ref: '#/components/schemas/ThemeInput' }
+            examples:
+              bad-contrast:
+                value:
+                  brand: { primary: '#7FD1B9', accent: '#E9B949' }
+                  font: { display: Fraunces, body: Manrope }
+                  logo: { url: /assets/resort-teste/logo.svg, alt: Resort Teste }
+                  radius: { scale: 1.5 }
       responses:
         '200':
           description: Tema salvo, com cores efetivas e avisos.
           content:
             application/json:
-              schema:
-                type: object
-                required: [theme, warnings]
-                properties:
-                  theme: { $ref: '../design-tokens/tenant-theme.schema.json' }
-                  effective: { type: object, additionalProperties: { type: string } }
-                  warnings:
-                    type: array
-                    items:
-                      type: object
-                      required: [code, field, message]
-                      properties:
-                        code: { type: string, enum: [THEME_PRIMARY_CONTRAST, THEME_ACCENT_CONTRAST] }
-                        field: { type: string }
-                        message: { type: string }
+              schema: { $ref: '#/components/schemas/ThemeResult' }
+              examples:
+                bad-contrast:
+                  value:
+                    theme:
+                      tenantId: 00000000-0000-4000-8000-000000000002
+                      version: 2
+                      brand: { primary: '#7FD1B9', accent: '#E9B949' }
+                      font: { display: Fraunces, body: Manrope }
+                      logo: { url: /assets/resort-teste/logo.svg, alt: Resort Teste }
+                      radius: { scale: 1.5 }
+                    effective:
+                      color.brand.primary: '#227A64'
+                      color.action.primary: '#227A64'
+                      color.brand.accent: '#E9B949'
+                      color.action.cta: '#95710F'
+                      color.action.cta-hover: '#806009'
+                    status: fallback-applied
+                    warnings:
+                      - { code: THEME_PRIMARY_CONTRAST, field: brand.primary, message: 'A cor principal #7FD1B9 tem contraste 1.79:1 com texto branco e 1.56:1 sobre o fundo. Usaremos #227A64 (5.2:1 e 4.54:1).' }
+                      - { code: THEME_ACCENT_CONTRAST, field: brand.accent, message: 'A cor de destaque #E9B949 tem contraste 1.82:1 com texto branco. Os botões de ação usarão #95710F (4.51:1). A cor original segue em ilustrações.' }
         '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
   /admin/v1/booking-engine:
+    get:
+      operationId: adminGetBookingEngine
+      tags: [booking-engine]
+      summary: Motor de reservas em uso e suas capacidades (sem segredos)
+      x-roles: [owner, manager, operator, internal]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BookingEngine' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
     put:
       operationId: adminConfigureBookingEngine
       tags: [booking-engine]
-      summary: Configura o motor de reservas (ConfigureBookingEngine). Segredos são cifrados e nunca devolvidos.
+      summary: Configura o motor de reservas (ConfigureBookingEngine). Credenciais são cifradas e nunca devolvidas.
+      description: |
+        `credentials` omitido mantém as já salvas (mesmo provedor). Sem `SECRETS_ENCRYPTION_KEY` no servidor, enviar credenciais
+        devolve 503. Enquanto o adaptador real do provedor não existe, o status é `adapter-unavailable`: a configuração fica salva,
+        mas nada é vendido por ele.
       x-roles: [owner, internal]
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              required: [provider, settings]
-              properties:
-                provider: { type: string, enum: [fake, omnibees] }
-                settings: { type: object, description: Específico do provedor (A_DEFINIR após relatório de viabilidade). }
-                credentials: { type: object, writeOnly: true }
+            schema: { $ref: '#/components/schemas/BookingEngineInput' }
+            examples:
+              fake: { value: { provider: fake, settings: {} } }
       responses:
-        '401': { $ref: '#/components/responses/Unauthorized' }
         '200':
           description: Configurado; capacidades detectadas.
           content:
             application/json:
-              schema:
-                type: object
-                required: [provider, capabilities]
-                properties:
-                  provider: { type: string }
-                  capabilities:
-                    type: object
-                    required: [exactRoomSupported, childAgesSupported, boardTypesSupported]
-                    properties:
-                      exactRoomSupported: { type: boolean }
-                      childAgesSupported: { type: boolean }
-                      boardTypesSupported: { type: boolean }
+              schema: { $ref: '#/components/schemas/BookingEngine' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
   /admin/v1/exact-room-policy:
+    get:
+      operationId: adminGetExactRoomPolicy
+      tags: [booking-engine]
+      summary: Regra do quarto exato e se o motor atual consegue cumpri-la
+      x-roles: [owner, manager, operator, internal]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExactRoomPolicy' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
     put:
       operationId: adminSetExactRoomPolicy
       tags: [booking-engine]
-      summary: Liga/desliga o quarto exato e define a taxa (SetExactRoomPolicy, S7)
+      summary: Liga ou desliga o quarto exato e define a taxa (SetExactRoomPolicy)
       x-roles: [owner, manager, internal]
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              required: [active]
-              properties:
-                active: { type: boolean }
-                feeAmount: { type: integer, minimum: 0, description: Centavos por estadia. }
+            schema: { $ref: '#/components/schemas/ExactRoomPolicyInput' }
+            examples:
+              on: { value: { active: true, feeAmount: 15000 } }
+              off: { value: { active: false } }
       responses:
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '200': { description: Política salva. }
-        '409':
-          description: Motor sem exactRoomSupported; não é possível ativar.
+        '200':
+          description: Política salva.
           content:
-            application/problem+json:
-              schema: { $ref: '#/components/schemas/Problem' }
+            application/json:
+              schema: { $ref: '#/components/schemas/ExactRoomPolicy' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
   /admin/v1/assets/model-upload-url:
     post:
       operationId: adminCreateModelUploadUrl
       tags: [assets]
-      summary: URL pré-assinada para enviar o modelo glTF (MinIO/S3)
+      summary: URL pré-assinada (S3) para enviar o modelo glTF
+      description: |
+        O navegador envia o arquivo com `PUT` direto ao armazenamento; a API nunca recebe os bytes. A URL vale 15 minutos.
+        Depois do envio, chame `POST /assets/{assetId}/completion`.
       x-roles: [owner, manager, internal]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ModelUploadRequest' }
+            examples:
+              glb: { value: { fileName: resort.glb, bytes: 8388608, format: glTF-binary } }
+      responses:
+        '201':
+          description: URL criada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ModelUploadUrl' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /admin/v1/assets/{assetId}/completion:
+    post:
+      operationId: adminCompleteModelUpload
+      tags: [assets]
+      summary: Confirma o envio, confere o tamanho e lê os nomes dos nós do modelo
+      description: |
+        Confere que o objeto existe com o tamanho anunciado e lê só a descrição da cena do glTF (nomes dos nós e extensões de
+        compressão). Arquivo inválido ou de outro tamanho é descartado (400 ou 409). Idempotente para um modelo já pronto.
+      x-roles: [owner, manager, internal]
+      parameters:
+        - name: assetId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Modelo pronto.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ModelAsset' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /admin/v1/metrics/funnel:
+    get:
+      operationId: adminGetFunnelMetrics
+      tags: [metrics]
+      summary: 'Funil agregado (GetFunnelMetrics): sessões anônimas distintas por etapa'
+      description: Dias de `from` a `to` inclusive, em UTC; no máximo 366 dias. Só contagens, sem dados pessoais.
+      x-roles: [owner, manager, internal]
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: Contagens por etapa, na ordem do funil.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FunnelMetrics' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /admin/v1/dev/token:
+    post:
+      operationId: adminIssueDevToken
+      tags: [dev]
+      summary: Emite um token local de teste (só com ADMIN_AUTH_DEV=enabled; em produção a rota não existe)
+      x-dev-only: true
+      security: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              additionalProperties: false
-              required: [fileName, bytes, format]
+              required: [tenant, role]
               properties:
-                fileName: { type: string, pattern: '^[A-Za-z0-9._-]+\.(glb|gltf)$' }
-                bytes: { type: integer, minimum: 1, maximum: 52428800 }
-                format: { type: string, enum: [glTF-binary, glTF] }
+                tenant: { type: string, description: 'Slug do tenant do seed (resort-demo, resort-teste).' }
+                role: { $ref: '#/components/schemas/AdminRole' }
+            examples:
+              demo-manager: { value: { tenant: resort-demo, role: manager } }
       responses:
-        '401': { $ref: '#/components/responses/Unauthorized' }
         '201':
-          description: URL criada.
+          description: Token emitido (1 hora).
           content:
             application/json:
               schema:
                 type: object
-                required: [uploadUrl, expiresAt, assetId]
+                required: [token, tokenType, expiresAt]
                 properties:
-                  uploadUrl: { type: string, format: uri }
+                  token: { type: string }
+                  tokenType: { type: string, enum: [Bearer] }
                   expiresAt: { type: string, format: date-time }
-                  assetId: { type: string, format: uuid }
-
-  /admin/v1/metrics/funnel:
-    get:
-      operationId: adminGetFunnelMetrics
-      tags: [metrics]
-      summary: Funil agregado (GetFunnelMetrics, S6)
-      x-roles: [owner, manager, internal]
-      parameters:
-        - { name: from, in: query, required: true, schema: { type: string, format: date } }
-        - { name: to, in: query, required: true, schema: { type: string, format: date } }
-      responses:
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '200':
-          description: Contagens por etapa.
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [from, to, steps]
-                properties:
-                  from: { type: string, format: date }
-                  to: { type: string, format: date }
-                  steps:
-                    type: array
-                    items:
-                      type: object
-                      required: [event, sessions]
-                      properties:
-                        event: { type: string }
-                        sessions: { type: integer, minimum: 0 }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '404': { $ref: '#/components/responses/NotFound' }
 
 components:
   securitySchemes:
-    oidc:
-      type: openIdConnect
-      openIdConnectUrl: https://auth.example.invalid/.well-known/openid-configuration
-      description: Provedor A_DEFINIR. URL ilustrativa.
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        JWT do emissor OIDC (RS256 ou ES256) com `tenant_id` e `role`. O emissor, a audiência e o endereço do JWKS são
+        configuração do servidor (`ADMIN_OIDC_ISSUER`, `ADMIN_OIDC_AUDIENCE`, `ADMIN_OIDC_JWKS_URL`, contrato C8).
 
   responses:
     Unauthorized:
-      description: Sem token ou token inválido.
+      description: Sem token, token inválido ou expirado (`urn:resort3d:problem:unauthorized`).
+      headers:
+        WWW-Authenticate: { schema: { type: string }, description: Bearer }
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
+          examples:
+            expired: { value: { type: 'urn:resort3d:problem:unauthorized', title: Não autenticado, status: 401, detail: Entre novamente para continuar., instance: /admin/v1/resort, traceId: 4bf92f3577b34da6a3ce929d0e0e4736 } }
     Forbidden:
-      description: Papel sem permissão.
+      description: O papel do token não permite a operação (`urn:resort3d:problem:forbidden`).
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
+          examples:
+            operator: { value: { type: 'urn:resort3d:problem:forbidden', title: Sem permissão, status: 403, detail: Seu papel não permite esta operação., instance: /admin/v1/catalog } }
     NotFound:
-      description: Não encontrado (inclui recurso de outro tenant).
+      description: Não encontrado, inclusive recurso de outro tenant (nunca 403).
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
+          examples:
+            room: { value: { type: 'urn:resort3d:problem:not-found', title: Recurso não encontrado, status: 404, detail: Quarto "5a1f9e3c-0c4e-5b43-8b9e-6f1f0a1d2c3b" não encontrado., instance: /admin/v1/rooms/5a1f9e3c-0c4e-5b43-8b9e-6f1f0a1d2c3b/scene-mapping } }
     ValidationError:
-      description: Requisição inválida.
+      description: Requisição inválida; `errors[]` traz todos os problemas, com ponteiro JSON.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples:
+            mapping:
+              value:
+                type: 'urn:resort3d:problem:validation'
+                title: Requisição inválida
+                status: 400
+                detail: 'Nó 3D deve ser ROOM_A_214.'
+                instance: /admin/v1/rooms/5a1f9e3c-0c4e-5b43-8b9e-6f1f0a1d2c3b/scene-mapping
+                errors: [{ pointer: /nodeName, code: ROOM_NODE_MISMATCH, message: 'Nó 3D deve ser ROOM_A_214.' }]
+    Conflict:
+      description: Conflito com o estado atual. O `type` diz qual (`manifest-not-publishable`, `draft-changed`, `exact-room-not-supported`, `upload-missing`, `upload-size-mismatch`, `upload-rejected`).
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples:
+            not-publishable:
+              value:
+                type: 'urn:resort3d:problem:manifest-not-publishable'
+                title: Conflito com o estado atual
+                status: 409
+                detail: 'Há 1 pendência(s) bloqueante(s); corrija e valide de novo.'
+                instance: /admin/v1/scene-manifest/publication
+                errors: [{ pointer: '/rooms/5a1f9e3c-0c4e-5b43-8b9e-6f1f0a1d2c3b', code: ROOM_WITHOUT_NODE, message: 'Quarto A-214 não está ligado a um nó 3D e a uma forma da planta 2D.' }]
+    ServiceUnavailable:
+      description: Banco, armazenamento ou provedor de identidade indisponível (`urn:resort3d:problem:service-unavailable`).
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
@@ -346,7 +620,37 @@ components:
     Problem:
       $ref: './guest.openapi.yaml#/components/schemas/Problem'
 
-    ResortSettings:
+    AdminRole:
+      type: string
+      enum: [owner, manager, operator, internal]
+
+    Language:
+      type: string
+      enum: [pt-BR, es, en]
+
+    LocalizedText:
+      type: object
+      description: Texto nos idiomas do app; pt-BR é obrigatório e serve de reserva.
+      required: [pt-BR]
+      properties:
+        pt-BR: { type: string, minLength: 1 }
+        es: { type: string }
+        en: { type: string }
+
+    AdminSession:
+      type: object
+      required: [role, tenant]
+      properties:
+        role: { $ref: '#/components/schemas/AdminRole' }
+        tenant:
+          type: object
+          required: [id, slug, name]
+          properties:
+            id: { type: string, format: uuid }
+            slug: { type: string }
+            name: { type: string }
+
+    ResortSettingsInput:
       type: object
       required: [name, location, timezone, defaultLanguage, languages]
       properties:
@@ -357,69 +661,318 @@ components:
           properties:
             city: { type: string }
             state: { type: string }
-            country: { type: string, pattern: '^[A-Z]{2}$' }
+            country: { type: string, pattern: '^[A-Z]{2}$', description: ISO 3166-1 alfa-2. }
+        timezone: { type: string, description: 'Fuso IANA, por exemplo America/Sao_Paulo.' }
+        defaultLanguage: { $ref: '#/components/schemas/Language' }
+        languages: { type: array, minItems: 1, maxItems: 3, items: { $ref: '#/components/schemas/Language' } }
+
+    ResortSettings:
+      type: object
+      required: [id, slug, currency, name, location, timezone, defaultLanguage, languages, hasUnpublishedChanges, lastPublication]
+      properties:
+        id: { type: string, format: uuid }
+        slug: { type: string }
+        currency: { type: string, pattern: '^[A-Z]{3}$' }
+        name: { type: string }
+        location:
+          type: object
+          required: [city, state, country]
+          properties:
+            city: { type: string }
+            state: { type: string }
+            country: { type: string }
         timezone: { type: string }
-        defaultLanguage: { type: string, enum: [pt-BR, es, en] }
-        languages: { type: array, items: { type: string, enum: [pt-BR, es, en] } }
+        defaultLanguage: { $ref: '#/components/schemas/Language' }
+        languages: { type: array, items: { $ref: '#/components/schemas/Language' } }
+        hasUnpublishedChanges: { type: boolean, description: Existe rascunho do catálogo ainda não publicado. }
+        lastPublication:
+          oneOf:
+            - type: 'null'
+            - type: object
+              required: [etag, publishedAt]
+              properties:
+                etag: { type: string }
+                publishedAt: { type: string, format: date-time }
+
+    Vec3:
+      type: array
+      minItems: 3
+      maxItems: 3
+      items: { type: number }
+
+    CatalogBuilding:
+      type: object
+      required: [id, label, floors]
+      properties:
+        id: { type: string, pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$' }
+        label: { type: string, minLength: 1 }
+        nodeName: { type: string, pattern: '^BUILDING_[A-Za-z0-9_]+$' }
+        floors:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [id, level]
+            properties:
+              id: { type: string, pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$' }
+              level: { type: integer, minimum: 0, description: 'Ordinal do andar, como no C5 (0 = térreo).' }
+
+    CatalogCategory:
+      type: object
+      required: [id, code, name, description, areaM2, view, maxAdults, maxChildren, maxGuests, boardTypes, accessible]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string, pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$' }
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        description: { $ref: '#/components/schemas/LocalizedText' }
+        areaM2: { type: number, exclusiveMinimum: 0 }
+        view: { $ref: './guest.openapi.yaml#/components/schemas/ViewType' }
+        maxAdults: { type: integer, minimum: 1 }
+        maxChildren: { type: integer, minimum: 0 }
+        maxGuests: { type: integer, minimum: 1 }
+        boardTypes: { type: array, minItems: 1, items: { $ref: './guest.openapi.yaml#/components/schemas/BoardType' } }
+        accessible: { type: boolean }
+
+    CatalogPoi:
+      type: object
+      required: [id, type, label, nodeName, viewpoint]
+      properties:
+        id: { type: string, pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$' }
+        type: { type: string, enum: [reception, pool, water-park, thermal-baths, kids-club, restaurant, spa, elevator, other] }
+        label: { $ref: '#/components/schemas/LocalizedText' }
+        nodeName: { type: string, pattern: '^POI_[A-Za-z0-9_]+$' }
+        viewpoint:
+          type: object
+          required: [position, target]
+          properties:
+            position: { $ref: '#/components/schemas/Vec3' }
+            target: { $ref: '#/components/schemas/Vec3' }
+
+    CatalogRoomInput:
+      type: object
+      required: [number, categoryId, floorId, view]
+      properties:
+        id: { type: string, format: uuid, description: 'Opcional. Sem `id`, o quarto de mesmo número mantém o seu; quarto novo recebe um.' }
+        number: { type: string, pattern: '^[A-Z0-9]+-[0-9]+$', description: 'Por exemplo A-214.' }
+        categoryId: { type: string, format: uuid }
+        floorId: { type: string }
+        view: { $ref: './guest.openapi.yaml#/components/schemas/ViewType' }
+        accessible: { type: boolean, default: false }
+        petFriendly: { type: boolean, default: false }
+        walkingMinutes:
+          type: object
+          description: Minutos a pé até cada POI (chave = id do POI). Omitido mantém os já salvos.
+          additionalProperties: { type: number, minimum: 0 }
 
     CatalogInput:
       type: object
       required: [buildings, categories, rooms, pois]
       properties:
-        buildings:
-          type: array
-          items:
-            type: object
-            required: [id, label, floors]
-            properties:
-              id: { type: string }
-              label: { type: string }
-              floors:
-                type: array
-                items:
-                  type: object
-                  required: [id, level]
-                  properties:
-                    id: { type: string }
-                    level: { type: integer, minimum: 0, description: 'Ordinal do andar, como no C5 (0 = térreo).' }
-        categories:
-          type: array
-          items: { $ref: './guest.openapi.yaml#/components/schemas/RoomCategory' }
-        rooms:
-          type: array
-          items:
-            type: object
-            required: [number, categoryId, floorId]
-            properties:
-              id: { type: string, format: uuid }
-              number: { type: string }
-              categoryId: { type: string, format: uuid }
-              floorId: { type: string }
-              accessible: { type: boolean }
-              petFriendly: { type: boolean }
-              view: { $ref: './guest.openapi.yaml#/components/schemas/ViewType' }
-        pois:
-          type: array
-          items:
-            type: object
-            required: [id, type, label]
-            properties:
-              id: { type: string }
-              type: { type: string }
-              label: { type: object, additionalProperties: { type: string } }
+        buildings: { type: array, items: { $ref: '#/components/schemas/CatalogBuilding' } }
+        categories: { type: array, items: { $ref: '#/components/schemas/CatalogCategory' } }
+        rooms: { type: array, items: { $ref: '#/components/schemas/CatalogRoomInput' } }
+        pois: { type: array, items: { $ref: '#/components/schemas/CatalogPoi' } }
+
+    CatalogRoom:
+      type: object
+      required: [id, number, categoryId, floorId, view, accessible, petFriendly, walkingMinutes, scene]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string }
+        categoryId: { type: string, format: uuid }
+        floorId: { type: string }
+        view: { $ref: './guest.openapi.yaml#/components/schemas/ViewType' }
+        accessible: { type: boolean }
+        petFriendly: { type: boolean }
+        walkingMinutes: { type: object, additionalProperties: { type: number } }
+        scene:
+          description: Mapeamento 3D/2D do quarto; nulo enquanto não mapeado.
+          oneOf:
+            - type: 'null'
+            - { $ref: '#/components/schemas/SceneMapping' }
+
+    Catalog:
+      type: object
+      required: [buildings, categories, rooms, pois, modelAssetId, hasUnpublishedChanges]
+      properties:
+        buildings: { type: array, items: { $ref: '#/components/schemas/CatalogBuilding' } }
+        categories: { type: array, items: { $ref: '#/components/schemas/CatalogCategory' } }
+        rooms: { type: array, items: { $ref: '#/components/schemas/CatalogRoom' } }
+        pois: { type: array, items: { $ref: '#/components/schemas/CatalogPoi' } }
+        modelAssetId:
+          description: Modelo 3D escolhido para a próxima publicação; nulo mantém o publicado.
+          oneOf:
+            - type: 'null'
+            - { type: string, format: uuid }
+        hasUnpublishedChanges: { type: boolean }
+
+    SceneMapping:
+      type: object
+      required: [nodeName, plan2dShapeId]
+      properties:
+        nodeName: { type: string, pattern: '^ROOM_[A-Z0-9]+_[0-9]+$' }
+        plan2dShapeId: { type: string, pattern: '^room-[A-Z0-9]+-[0-9]+$' }
+
+    ManifestIssue:
+      type: object
+      required: [code, severity, message]
+      properties:
+        code:
+          type: string
+          enum: [ROOM_WITHOUT_NODE, ROOM_WITHOUT_SHAPE, ORPHAN_NODE, ORPHAN_SHAPE, DUPLICATE_NODE, UNKNOWN_POI, NODE_MISSING_IN_MODEL, NO_MODEL, MODEL_NODES_UNKNOWN, SCHEMA]
+        severity: { type: string, enum: [blocking, warning] }
+        message: { type: string }
+        roomNumber: { type: string }
+        roomId: { type: string, format: uuid }
+        nodeName: { type: string }
 
     ManifestValidationReport:
       type: object
-      required: [valid, issues]
+      required: [valid, issues, summary, hasUnpublishedChanges]
       properties:
         valid: { type: boolean }
-        issues:
+        issues: { type: array, items: { $ref: '#/components/schemas/ManifestIssue' } }
+        summary:
+          type: object
+          required: [rooms, mapped, unmapped]
+          properties:
+            rooms: { type: integer, minimum: 0 }
+            mapped: { type: integer, minimum: 0 }
+            unmapped: { type: integer, minimum: 0 }
+        hasUnpublishedChanges: { type: boolean }
+
+    ThemeInput:
+      type: object
+      required: [brand, font, logo]
+      properties:
+        brand: { $ref: '../design-tokens/tenant-theme.schema.json#/properties/brand' }
+        font: { $ref: '../design-tokens/tenant-theme.schema.json#/properties/font' }
+        logo: { $ref: '../design-tokens/tenant-theme.schema.json#/properties/logo' }
+        radius: { $ref: '../design-tokens/tenant-theme.schema.json#/properties/radius' }
+
+    ThemeWarning:
+      type: object
+      required: [code, field, message]
+      properties:
+        code: { type: string, enum: [THEME_PRIMARY_CONTRAST, THEME_ACCENT_CONTRAST] }
+        field: { type: string, enum: [brand.primary, brand.accent] }
+        message: { type: string }
+
+    ThemeResult:
+      type: object
+      required: [theme, effective, warnings, status]
+      properties:
+        theme: { $ref: '../design-tokens/tenant-theme.schema.json' }
+        effective:
+          type: object
+          description: Cores efetivas (C1), as que o app usa.
+          required: [color.brand.primary, color.action.primary, color.brand.accent, color.action.cta, color.action.cta-hover]
+          properties:
+            color.brand.primary: { type: string, pattern: '^#[0-9A-F]{6}$' }
+            color.action.primary: { type: string, pattern: '^#[0-9A-F]{6}$' }
+            color.brand.accent: { type: string, pattern: '^#[0-9A-F]{6}$' }
+            color.action.cta: { type: string, pattern: '^#[0-9A-F]{6}$' }
+            color.action.cta-hover: { type: string, pattern: '^#[0-9A-F]{6}$' }
+        warnings: { type: array, items: { $ref: '#/components/schemas/ThemeWarning' } }
+        status: { type: string, enum: [ok, fallback-applied] }
+
+    BookingEngineInput:
+      type: object
+      required: [provider, settings]
+      properties:
+        provider: { type: string, enum: [fake, omnibees] }
+        settings: { type: object, description: 'Específico do provedor; JSON simples de até 8 KB. Sem segredos aqui.' }
+        credentials:
+          type: object
+          writeOnly: true
+          description: Segredos do provedor (até 20 pares nome → texto). Cifrados em repouso e nunca devolvidos.
+          additionalProperties: { type: string, minLength: 1, maxLength: 2000 }
+
+    BookingEngine:
+      type: object
+      required: [provider, status, capabilities, hasCredentials, settings, updatedAt]
+      properties:
+        provider: { type: string, enum: [fake, omnibees] }
+        status: { type: string, enum: [active, adapter-unavailable] }
+        capabilities:
+          type: object
+          required: [exactRoomSupported, childAgesSupported, boardTypesSupported]
+          properties:
+            exactRoomSupported: { type: boolean }
+            childAgesSupported: { type: boolean }
+            boardTypesSupported: { type: boolean }
+        hasCredentials: { type: boolean }
+        settings: { type: object }
+        updatedAt:
+          oneOf:
+            - type: 'null'
+            - { type: string, format: date-time }
+
+    ExactRoomPolicyInput:
+      type: object
+      required: [active]
+      properties:
+        active: { type: boolean }
+        feeAmount: { type: integer, minimum: 0, description: 'Centavos por estadia; obrigatório (pode ser 0) quando `active` é verdadeiro.' }
+
+    ExactRoomPolicy:
+      type: object
+      required: [active, feeAmount, currency, engineSupportsExactRoom]
+      properties:
+        active: { type: boolean }
+        feeAmount:
+          oneOf:
+            - type: 'null'
+            - { type: integer, minimum: 0 }
+        currency: { type: string, pattern: '^[A-Z]{3}$' }
+        engineSupportsExactRoom: { type: boolean }
+
+    ModelUploadRequest:
+      type: object
+      required: [fileName, bytes, format]
+      properties:
+        fileName: { type: string, pattern: '^[A-Za-z0-9._-]+\.(glb|gltf)$' }
+        bytes: { type: integer, minimum: 1, maximum: 52428800 }
+        format: { type: string, enum: [glTF-binary, glTF], description: '`glTF-binary` para .glb.' }
+
+    ModelUploadUrl:
+      type: object
+      required: [uploadUrl, expiresAt, assetId]
+      properties:
+        uploadUrl: { type: string, format: uri, description: 'URL para `PUT` do arquivo (corpo = bytes do arquivo).' }
+        expiresAt: { type: string, format: date-time }
+        assetId: { type: string, format: uuid }
+
+    ModelAsset:
+      type: object
+      required: [assetId, status, fileName, bytes, format, compression, url, nodes]
+      properties:
+        assetId: { type: string, format: uuid }
+        status: { type: string, enum: [ready] }
+        fileName: { type: string }
+        bytes: { type: integer, minimum: 1 }
+        format: { type: string, enum: [glTF-binary, glTF] }
+        compression: { type: array, items: { type: string, enum: [meshopt, draco, ktx2] } }
+        url: { type: string, format: uri, description: URL pública de leitura do modelo. }
+        nodes:
+          type: object
+          required: [total, rooms, pois]
+          properties:
+            total: { type: integer, minimum: 0 }
+            rooms: { type: integer, minimum: 0, description: Nós ROOM_*. }
+            pois: { type: integer, minimum: 0, description: Nós POI_*. }
+
+    FunnelMetrics:
+      type: object
+      required: [from, to, steps]
+      properties:
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        steps:
           type: array
           items:
             type: object
-            required: [code, severity, message]
+            required: [event, sessions]
             properties:
-              code: { type: string, enum: [ROOM_WITHOUT_NODE, ROOM_WITHOUT_SHAPE, ORPHAN_NODE, ORPHAN_SHAPE, DUPLICATE_NODE, UNKNOWN_POI, SCHEMA] }
-              severity: { type: string, enum: [blocking, warning] }
-              roomNumber: { type: string }
-              message: { type: string }
+              event: { type: string }
+              sessions: { type: integer, minimum: 0 }

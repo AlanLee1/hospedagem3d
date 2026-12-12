@@ -1,5 +1,16 @@
-import { createHash } from 'node:crypto';
-import { InMemoryEventSink, IngestAnalyticsEvents, PostgresEventSink } from '../modules/analytics/index.js';
+import { createHash, randomUUID } from 'node:crypto';
+import { AdminMetricsController, GetFunnelMetrics, InMemoryEventSink, IngestAnalyticsEvents, PostgresEventSink } from '../modules/analytics/index.js';
+import {
+  AdminAssetsController,
+  CompleteModelUpload,
+  CreateModelUploadUrl,
+  FindReadyModel,
+  InMemoryModelAssetRepository,
+  InMemoryObjectStorage,
+  PostgresModelAssetRepository,
+  S3ObjectStorage,
+  type ObjectStorage,
+} from '../modules/assets/index.js';
 import {
   AvailabilityController,
   InMemoryAvailabilityCache,
@@ -8,6 +19,19 @@ import {
   type ExactRoomPolicyPort,
   type RoomInventoryPort,
 } from '../modules/availability/index.js';
+import {
+  AdminBookingController,
+  ConfigureBookingEngine,
+  GetBookingEngine,
+  GetExactRoomPolicyView,
+  InMemoryBookingEngineConfigRepository,
+  PostgresBookingEngineConfigRepository,
+  SetExactRoomPolicy,
+  type EngineCapabilitiesPort,
+  type ExactRoomPolicyStore,
+  type SecretSealer,
+  type TenantResortPort,
+} from '../modules/booking-handoff/index.js';
 import {
   CreateCheckoutHandoff,
   GetExactRoomPolicy,
@@ -18,6 +42,20 @@ import {
   type HandoffResortPort,
   type StayQuotePort,
 } from '../modules/booking-handoff/index.js';
+import {
+  AdminCatalogController,
+  GetCatalog,
+  GetResortSettings,
+  InMemoryResortAdminRepository,
+  MapRoomToSceneNode,
+  PostgresResortAdminRepository,
+  PublishManifest,
+  SelectSceneModel,
+  UpdateResortSettings,
+  UpsertResortCatalog,
+  ValidateManifest,
+  type SceneModelPort,
+} from '../modules/catalog/index.js';
 import {
   FloorPlansController,
   GetFloorPlan,
@@ -36,9 +74,24 @@ import {
   type ContentHasher,
   type TenantDirectory,
 } from '../modules/catalog/index.js';
-import { InMemoryTenantRepository, PostgresTenantRepository, ResolveTenant, tenantFromSeed } from '../modules/tenancy/index.js';
+import {
+  AdminDevAuthController,
+  AdminTenancyController,
+  GetAdminSession,
+  GetTheme,
+  InMemoryTenantRepository,
+  PostgresTenantRepository,
+  ResolveTenant,
+  UpdateTheme,
+  tenantFromSeed,
+} from '../modules/tenancy/index.js';
 import { seed as defaultSeed, type Seed } from '../seed/index.js';
 import { systemClock, type Clock } from '../shared/application/clock.js';
+import type { IdGenerator } from '../shared/application/errors.js';
+import type { AdminAuthenticator } from '../shared/auth/admin-auth.js';
+import { DevTokenIssuer } from '../shared/auth/dev-token-issuer.js';
+import { DisabledAdminAuthenticator, OidcJwksAuthenticator } from '../shared/auth/oidc-authenticator.js';
+import { AesGcmSecretCipher } from '../shared/crypto/secret-cipher.js';
 import type { BookingEngineGateway } from '../shared/booking-engine/booking-engine.gateway.js';
 import { CircuitBreakerBookingEngineGateway } from '../shared/booking-engine/circuit-breaker.js';
 import { FakeBookingEngine } from '../shared/booking-engine/fake/fake-booking-engine.js';
@@ -46,6 +99,7 @@ import { FakeEngineServer } from '../shared/booking-engine/fake/fake-engine-serv
 import { ResilientBookingEngineGateway } from '../shared/booking-engine/resilient-booking-engine.js';
 import { RedisCache } from '../shared/cache/redis.js';
 import { Database } from '../shared/db/postgres.js';
+import { ADMIN_AUTHENTICATOR } from '../shared/http/admin-guard.js';
 import { JsonLogger, type LogSink } from '../shared/http/json-logger.js';
 import { requestContext } from '../shared/http/request-context.js';
 import { tenantId } from '../shared/kernel/index.js';
@@ -60,6 +114,9 @@ export interface ContainerOverrides {
   readonly logSink?: LogSink;
   readonly seed?: Seed;
   readonly sleep?: (ms: number) => Promise<void>;
+  readonly ids?: IdGenerator;
+  /** Test double for the S3 bucket. */
+  readonly storage?: ObjectStorage;
 }
 
 export interface ReadinessCheck {
@@ -104,11 +161,11 @@ export function createContainer(config: AppConfig, overrides: ContainerOverrides
   const redis = config.cacheUrl ? new RedisCache(config.cacheUrl, warn('cache connection error')) : null;
 
   // Modules.
-  const resolveTenant = new ResolveTenant(
-    db ? new PostgresTenantRepository(db) : new InMemoryTenantRepository(data.tenants.map(tenantFromSeed)),
-  );
-  const resortRepository = db ? new PostgresResortRepository(db) : new InMemoryResortRepository(data.resorts.map(resortFromSeed));
-  const exactRoomPolicies = db
+  const tenantRepository = db ? new PostgresTenantRepository(db) : new InMemoryTenantRepository(data.tenants.map(tenantFromSeed));
+  const resolveTenant = new ResolveTenant(tenantRepository);
+  const memoryResorts = db ? null : new InMemoryResortRepository(data.resorts.map(resortFromSeed));
+  const resortRepository = db ? new PostgresResortRepository(db) : memoryResorts!;
+  const exactRoomPolicies: ExactRoomPolicyStore = db
     ? new PostgresExactRoomPolicyRepository(db)
     : new InMemoryExactRoomPolicyRepository(data.resorts.map(exactRoomPolicyFromSeed));
   const getExactRoomPolicy = new GetExactRoomPolicy(exactRoomPolicies);
@@ -170,8 +227,47 @@ export function createContainer(config: AppConfig, overrides: ContainerOverrides
   };
   const createCheckoutHandoff = new CreateCheckoutHandoff(handoffResort, stayQuote, exactRoomPolicies, engine, clock);
   const getSharePreview = new GetSharePreview(tenantDirectory, resortRepository);
-  const ingestAnalyticsEvents = new IngestAnalyticsEvents(db ? new PostgresEventSink(db) : new InMemoryEventSink());
+  const eventSink = db ? new PostgresEventSink(db) : new InMemoryEventSink();
+  const ingestAnalyticsEvents = new IngestAnalyticsEvents(eventSink);
   const getFloorPlan = new GetFloorPlan(tenantDirectory, resortRepository, hasher);
+
+  // Panel (S5 · C4): authentication, then one use case per operation. The tenant always comes from the token.
+  const ids: IdGenerator = overrides.ids ?? { next: () => randomUUID() };
+  const devTokens = config.admin.devAuth ? new DevTokenIssuer(() => clock.now()) : null;
+  const authenticator: AdminAuthenticator =
+    devTokens ??
+    (config.admin.oidc
+      ? new OidcJwksAuthenticator({ issuer: config.admin.oidc.issuer, audience: config.admin.oidc.audience, jwksUrl: config.admin.oidc.jwksUrl, now: () => clock.now() })
+      : new DisabledAdminAuthenticator());
+  if (devTokens) logger.write('warn', 'ADMIN_AUTH_DEV=enabled: local token issuer active (development and tests only)');
+  if (!devTokens && !config.admin.oidc) logger.write('warn', 'panel authentication not configured: /admin/v1 refuses every request (set ADMIN_OIDC_ISSUER)');
+
+  const storage: ObjectStorage =
+    overrides.storage ??
+    (config.storage ? new S3ObjectStorage({ ...config.storage, now: () => clock.now() }) : new InMemoryObjectStorage(undefined, () => clock.now()));
+  const modelAssets = db ? new PostgresModelAssetRepository(db) : new InMemoryModelAssetRepository();
+  const findReadyModel = new FindReadyModel(modelAssets, storage);
+  const sceneModels: SceneModelPort = { find: (tenant, assetId) => findReadyModel.execute(tenant, assetId) };
+
+  const resortAdmin = db ? new PostgresResortAdminRepository(db) : new InMemoryResortAdminRepository(memoryResorts!);
+  const getResortSettings = new GetResortSettings(resortAdmin);
+  const tenantResort: TenantResortPort = {
+    async forTenant(tenant) {
+      const resort = await getResortSettings.execute(tenant);
+      return { resortId: resort.id, slug: resort.slug, currency: resort.currency };
+    },
+  };
+  const capabilities: EngineCapabilitiesPort = {
+    forProvider: (provider, ref) =>
+      provider === 'fake'
+        ? { capabilities: engine.capabilities(ref), adapterAvailable: true }
+        : { capabilities: { exactRoomSupported: false, childAgesSupported: false, boardTypesSupported: false }, adapterAvailable: false },
+  };
+  const cipher = new AesGcmSecretCipher(config.secretsEncryptionKey);
+  const sealer: SecretSealer = { seal: (plain) => cipher.encrypt(plain) };
+  const engineConfigs = db ? new PostgresBookingEngineConfigRepository(db) : new InMemoryBookingEngineConfigRepository();
+  const getBookingEngine = new GetBookingEngine(engineConfigs, capabilities, tenantResort);
+  const getExactRoomPolicyView = new GetExactRoomPolicyView(exactRoomPolicies, getBookingEngine, tenantResort);
 
   const readiness: ReadinessCheck[] = [
     ...(db
@@ -202,10 +298,36 @@ export function createContainer(config: AppConfig, overrides: ContainerOverrides
       { provide: CreateCheckoutHandoff, useValue: createCheckoutHandoff },
       { provide: GetSharePreview, useValue: getSharePreview },
       { provide: SHARE_APP_ORIGIN, useValue: config.appPublicUrl },
+      // Panel
+      { provide: ADMIN_AUTHENTICATOR, useValue: authenticator },
+      { provide: ResolveTenant, useValue: resolveTenant },
+      ...(devTokens ? [{ provide: DevTokenIssuer, useValue: devTokens }] : []),
+      { provide: GetAdminSession, useValue: new GetAdminSession(tenantRepository) },
+      { provide: GetTheme, useValue: new GetTheme(tenantRepository) },
+      { provide: UpdateTheme, useValue: new UpdateTheme(tenantRepository) },
+      { provide: GetResortSettings, useValue: getResortSettings },
+      { provide: UpdateResortSettings, useValue: new UpdateResortSettings(resortAdmin) },
+      { provide: GetCatalog, useValue: new GetCatalog(resortAdmin) },
+      { provide: UpsertResortCatalog, useValue: new UpsertResortCatalog(resortAdmin, ids) },
+      { provide: MapRoomToSceneNode, useValue: new MapRoomToSceneNode(resortAdmin) },
+      { provide: SelectSceneModel, useValue: new SelectSceneModel(resortAdmin, sceneModels) },
+      { provide: ValidateManifest, useValue: new ValidateManifest(resortAdmin, sceneModels) },
+      { provide: PublishManifest, useValue: new PublishManifest(resortAdmin, sceneModels, hasher, clock) },
+      { provide: CreateModelUploadUrl, useValue: new CreateModelUploadUrl(modelAssets, storage, ids, clock) },
+      { provide: CompleteModelUpload, useValue: new CompleteModelUpload(modelAssets, storage) },
+      { provide: GetBookingEngine, useValue: getBookingEngine },
+      { provide: ConfigureBookingEngine, useValue: new ConfigureBookingEngine(engineConfigs, sealer, tenantResort, clock, getBookingEngine) },
+      { provide: GetExactRoomPolicyView, useValue: getExactRoomPolicyView },
+      { provide: SetExactRoomPolicy, useValue: new SetExactRoomPolicy(exactRoomPolicies, getBookingEngine, tenantResort, getExactRoomPolicyView) },
+      { provide: GetFunnelMetrics, useValue: new GetFunnelMetrics(eventSink) },
     ],
-    controllers: [ResortsController, AvailabilityController, FloorPlansController, HandoffController, ShareController],
+    controllers: [
+      ResortsController, AvailabilityController, FloorPlansController, HandoffController, ShareController,
+      AdminTenancyController, AdminCatalogController, AdminAssetsController, AdminBookingController, AdminMetricsController,
+      ...(devTokens ? [AdminDevAuthController] : []),
+    ],
     // Exposed for tests and scripts.
-    services: { getSceneManifest, getPublicResort, searchAvailability, availabilityCache },
+    services: { getSceneManifest, getPublicResort, searchAvailability, availabilityCache, devTokens, storage, eventSink },
   };
 }
 

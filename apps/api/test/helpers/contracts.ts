@@ -52,3 +52,53 @@ export function responseValidator(ajv: Ajv2020, method: string, pathTemplate: st
   if (!response.content?.[mediaType]) throw new Error(`Media type ${mediaType} não documentado para ${status} em ${method} ${pathTemplate}.`);
   return ajv.compile({ $ref: `${GUEST_ID}#${pointer}/content/${escape(mediaType)}/schema` });
 }
+
+// ---- C4 (admin.openapi.yaml) ----
+const ADMIN_ID = `${BASE}api/admin.openapi.yaml`;
+export const adminOpenApi = (): any => parse(readFileSync(contractPath('api/admin.openapi.yaml'), 'utf8'));
+
+export interface AdminOperation {
+  operationId: string;
+  method: 'get' | 'put' | 'post' | 'delete';
+  path: string;
+  roles: string[];
+  devOnly: boolean;
+}
+
+/** Every operation of C4 with its `x-roles`: the isolation and role suites are generated from this list. */
+export function adminOperations(): AdminOperation[] {
+  const doc = adminOpenApi();
+  const ops: AdminOperation[] = [];
+  for (const [path, item] of Object.entries<any>(doc.paths)) {
+    for (const method of ['get', 'put', 'post', 'delete'] as const) {
+      const op = item[method];
+      if (op) ops.push({ operationId: op.operationId, method, path, roles: op['x-roles'] ?? [], devOnly: op['x-dev-only'] === true });
+    }
+  }
+  return ops;
+}
+
+/** Ajv with every contract plus C4 registered (C4 refs C3 and C1 by relative path). */
+export function createAdminAjv(): Ajv2020 {
+  const ajv = createContractsAjv();
+  ajv.addSchema({ ...adminOpenApi(), $id: ADMIN_ID });
+  return ajv;
+}
+
+export const adminSchemaRef = (name: string) => ({ $ref: `${ADMIN_ID}#/components/schemas/${name}` });
+
+/** Validator of a documented C4 response (`$ref` to components/responses followed). */
+export function adminResponseValidator(ajv: Ajv2020, method: string, pathTemplate: string, status: number, mediaType: string): ValidateFunction {
+  const doc = adminOpenApi();
+  const operation = doc.paths?.[pathTemplate]?.[method.toLowerCase()];
+  if (!operation) throw new Error(`Operação ${method} ${pathTemplate} não documentada no C4.`);
+  if (!(String(status) in operation.responses)) throw new Error(`Status ${status} não documentado em ${method} ${pathTemplate}.`);
+  let pointer = `/paths/${escape(pathTemplate)}/${method.toLowerCase()}/responses/${status}`;
+  let response = operation.responses[String(status)];
+  if (response.$ref) {
+    pointer = (response.$ref as string).slice(1);
+    response = pointer.split('/').slice(1).reduce((node: any, part: string) => node[part.replace(/~1/g, '/').replace(/~0/g, '~')], doc);
+  }
+  if (!response.content?.[mediaType]) throw new Error(`Media type ${mediaType} não documentado para ${status} em ${method} ${pathTemplate}.`);
+  return ajv.compile({ $ref: `${ADMIN_ID}#${pointer}/content/${escape(mediaType)}/schema` });
+}

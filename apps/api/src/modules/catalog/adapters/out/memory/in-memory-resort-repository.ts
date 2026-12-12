@@ -31,10 +31,19 @@ export function resortFromSeed(s: SeedResort): Resort {
 
 /** In-memory stand-in for the Postgres repository; same tenant scoping contract. */
 export class InMemoryResortRepository implements ResortRepository {
-  private readonly resorts: readonly Resort[];
+  private resorts: Resort[];
 
   constructor(resorts: readonly Resort[]) {
     this.resorts = [...resorts];
+  }
+
+  /** Replaces the resort with the same id (what a publication does in Postgres). */
+  save(resort: Resort): void {
+    this.resorts = this.resorts.map((r) => (r.id === resort.id ? resort : r));
+  }
+
+  findByTenant(tenant: TenantId): Resort | null {
+    return this.resorts.find((r) => r.tenantId === tenant) ?? null;
   }
 
   async findBySlug(tenant: TenantId, slug: string): Promise<Resort | null> {

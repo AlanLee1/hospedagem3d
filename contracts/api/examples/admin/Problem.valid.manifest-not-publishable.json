@@ -1,0 +1,1 @@
+{ "type": "urn:resort3d:problem:manifest-not-publishable", "title": "Conflito com o estado atual", "status": 409, "detail": "Há 1 pendência(s) bloqueante(s); corrija e valide de novo.", "errors": [ { "pointer": "/rooms/5a1f9e3c-0c4e-5b43-8b9e-6f1f0a1d2c3b", "code": "ROOM_WITHOUT_NODE", "message": "Quarto A-214 não está ligado a um nó 3D e a uma forma da planta 2D." } ] }

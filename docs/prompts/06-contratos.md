@@ -7,7 +7,7 @@
 
 ## Estado na F2 (2026-12-09)
 
-Congelados em **v1.0.0**: C1, C2 (S1), C3, C5, C6, C7, C8. Rascunhos: C4, C9, C10. As versões vigentes e o changelog ficam nos próprios arquivos em `contracts/`; onde os esqueletos abaixo divergirem, **vale o arquivo versionado**.
+Congelados em **v1.0.0**: C1, C2 (S1), C3, C5, C6, C7, C8. C4 congelado em 1.0.0 (S5-BE). Rascunhos: C9, C10. As versões vigentes e o changelog ficam nos próprios arquivos em `contracts/`; onde os esqueletos abaixo divergirem, **vale o arquivo versionado**.
 
 ## Mapa de contratos
 

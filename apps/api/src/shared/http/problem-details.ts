@@ -1,5 +1,5 @@
 import { BookingEngineError } from '../booking-engine/booking-engine.gateway.js';
-import { DependencyUnavailableError, NotFoundError, SelectionConflictError } from '../application/errors.js';
+import { AuthenticationError, ConflictError, DependencyUnavailableError, ForbiddenError, NotFoundError, SelectionConflictError } from '../application/errors.js';
 import { DEFAULT_LANGUAGE, DomainValidationError, isSlug, type Language } from '../kernel/index.js';
 import { PROBLEM_MESSAGES } from './problem-messages.js';
 
@@ -43,6 +43,21 @@ export function toProblem(error: unknown, language: Language = DEFAULT_LANGUAGE)
     // Never echo free text typed into the URL (F1-BE-D02): only well-formed slugs.
     const identifier = isSlug(error.identifier) ? error.identifier : undefined;
     return { type: urn('not-found'), title: text.notFoundTitle, status: 404, detail: text.notFoundDetail(error.resource, identifier) };
+  }
+  if (error instanceof AuthenticationError) {
+    return { type: urn('unauthorized'), status: 401, ...text.unauthorized };
+  }
+  if (error instanceof ForbiddenError) {
+    return { type: urn('forbidden'), status: 403, ...text.forbidden };
+  }
+  if (error instanceof ConflictError) {
+    return {
+      type: urn(error.code),
+      title: text.conflictTitle,
+      status: 409,
+      detail: error.message,
+      ...(error.issues.length > 0 ? { errors: error.issues.map((i) => ({ ...i })) } : {}),
+    };
   }
   if (error instanceof SelectionConflictError) {
     return {

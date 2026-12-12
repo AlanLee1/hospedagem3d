@@ -1,6 +1,6 @@
 # C8 · Contrato de runtime
 
-- Dono: DevOps · Versão: **1.2.0** (base 1.0.0 congelada no gate da F2) · 2026-12-12
+- Dono: DevOps · Versão: **1.3.0** (base 1.0.0 congelada no gate da F2) · 2026-12-12
 - Consumidores: Backend (`apps/api`), Frontend (`apps/guest`, futuros `apps/admin` e widget), QA.
 - Alvos: **dev e CI** = `docker compose` (`compose.yaml`); **produção** = Vercel (front estático + API em Vercel Functions) com **PostgreSQL gerenciado** padrão (provedor a definir, ADR-0006) acessível por `DATABASE_URL` e armazenamento **S3-compatível** (provedor a definir). Fontes: ADR-0004, ADR-0006, `CLAUDE.md`.
 
@@ -47,12 +47,18 @@ Legenda da coluna **Lida hoje**: ✔ a API já lê; **S1** = reservada, o Backen
 | `DATABASE_URL` | ✔ | — | `postgres://…@db:5432/resort3d` (montada pelo compose) | PostgreSQL gerenciado, via pooler em modo transação; TLS obrigatório (`sslmode=require`) |
 | `MIGRATE_DATABASE_URL` | ✔ | `DATABASE_URL` | igual a `DATABASE_URL` | conexão **direta** (sem pooler) para DDL; usada só pelo job de migração |
 | `CACHE_URL` | ✔ | — (sem valor = cache em memória, só dev/teste) | `redis://:…@cache:6379/0` | a definir (ADR-0006): Redis HTTP serverless ou cache em tabela do Postgres |
-| `STORAGE_ENDPOINT` | S1 | — | `http://storage:9000` | endpoint S3 do provedor a definir |
-| `STORAGE_REGION` | S1 | `us-east-1` | `us-east-1` | do provedor |
-| `STORAGE_BUCKET` | S1 | `resort3d-assets` | `resort3d-assets` | do provedor |
-| `STORAGE_ACCESS_KEY_ID` / `STORAGE_SECRET_ACCESS_KEY` | S1 | — | gerados pelo `init-env.sh` | segredos da Vercel |
-| `STORAGE_FORCE_PATH_STYLE` | S1 | `true` | `true` | conforme o provedor |
-| `STORAGE_PUBLIC_BASE_URL` | S1 | — | `http://localhost:8080/media` | CDN/URL pública dos assets |
+| `STORAGE_ENDPOINT` | ✔ | — | `http://storage:9000` | endpoint S3 do provedor a definir |
+| `STORAGE_REGION` | ✔ | `us-east-1` | `us-east-1` | do provedor |
+| `STORAGE_BUCKET` | ✔ | `resort3d-assets` | `resort3d-assets` | do provedor |
+| `STORAGE_ACCESS_KEY_ID` / `STORAGE_SECRET_ACCESS_KEY` | ✔ | — | gerados pelo `init-env.sh` | segredos da Vercel |
+| `STORAGE_FORCE_PATH_STYLE` | ✔ | `true` | `true` | conforme o provedor |
+| `STORAGE_PUBLIC_BASE_URL` | ✔ | — | `http://localhost:8080/media` | CDN/URL pública dos assets |
+| `STORAGE_UPLOAD_ENDPOINT` | ✔ | = `STORAGE_ENDPOINT` | vazio (a API assina para `STORAGE_ENDPOINT`; o S5-OPS publica um endpoint do navegador com CORS e preenche esta variável) | origem S3 que o **navegador** alcança, usada nas URLs pré-assinadas de upload (C4) |
+| `ADMIN_AUTH_DEV` | ✔ | `disabled` | `disabled`; `enabled` só em dev/testes: liga o emissor local de tokens e `POST /admin/v1/dev/token` | **sempre `disabled`** (com `enabled` e `ADMIN_OIDC_ISSUER` juntos a API não sobe) |
+| `ADMIN_OIDC_ISSUER` | ✔ | vazio (sem ele e sem `ADMIN_AUTH_DEV`, `/admin/v1` recusa tudo com 401) | vazio | URL do emissor OIDC do painel (provedor a definir); a API valida o JWT por JWKS |
+| `ADMIN_OIDC_AUDIENCE` | ✔ | vazio (obrigatória com o emissor) | vazio | audiência (`aud`) esperada nos tokens |
+| `ADMIN_OIDC_JWKS_URL` | ✔ | vazio (descoberta por `<emissor>/.well-known/openid-configuration`) | vazio | URL do JWKS, se o emissor não publicar a descoberta |
+| `SECRETS_ENCRYPTION_KEY` | ✔ | vazio (sem ela, credenciais de integração não são aceitas: 503) | vazio ou 32 bytes em base64 | 32 bytes aleatórios em base64 (`openssl rand -base64 32`); segredo da Vercel |
 | `OTEL_SERVICE_NAME` | S1 | `resort3d-api` | `resort3d-api` | `resort3d-api` |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | S1 | vazio | vazio ou `http://observability:4318` | coletor OTLP a definir |
 
@@ -148,6 +154,7 @@ Versão semântica. Mudança só por pedido ao Orquestrador (`docs/prompts/06-co
 
 ## Changelog
 
+- 1.3.0 (2026-12-12, S5-BE): novas variáveis opcionais da API do painel (C4), todas com padrão que mantém o comportamento anterior: `ADMIN_AUTH_DEV`, `ADMIN_OIDC_ISSUER`, `ADMIN_OIDC_AUDIENCE`, `ADMIN_OIDC_JWKS_URL`, `SECRETS_ENCRYPTION_KEY` e `STORAGE_UPLOAD_ENDPOINT`. As `STORAGE_*` já reservadas passam a ser lidas (a API usa o S3 para o upload do modelo 3D por URL pré-assinada); `/health/ready` continua sem verificar o storage. Nova migração `002_admin_panel.sql` (tabelas do painel com RLS). Pendência para o S5-OPS: endpoint S3 público com CORS para o PUT do navegador (`STORAGE_UPLOAD_ENDPOINT`) e proxy `/admin`. Compatível (MINOR).
 - 1.2.0 (2026-12-12, S4-OPS): `APP_PUBLIC_URL` (opcional, vazia por padrão) para o link compartilhável `GET /v1/resorts/{slug}/share`; o proxy já encaminha `/v1/*` à API (sem mudança de rota) e o roteamento na Vercel está em `infra/vercel/README.md`. Compatível (MINOR).
 - 1.1.0 (2026-12-09, S1-OPS): `DATABASE_URL`, `MIGRATE_DATABASE_URL` e `CACHE_URL` passam a ser lidas; `migrate` executa as migrações reais; `api` depende de `db` e `cache`; proxy encaminha as plantas SVG para a API. Nenhuma variável, rota de health ou formato de log mudou (compatível).
 - 1.0.0 (2026-12-09): congelado no gate da F2 (F2-OPS). Seções 6 (validação) e 7 (versionamento); teste automático de `.env.example` contra o contrato; R6 delimitado aos serviços da aplicação e log do job `migrate` corrigido (`msg` → `message`); redação do banco de produção alinhada ao ADR-0006 (PostgreSQL gerenciado). Nenhuma variável, rota ou serviço mudou em relação à 0.1.1.
