@@ -30,9 +30,11 @@ const TEXT: Record<Language, { room: (number: string, category: string) => strin
 /**
  * Minimal HTML for link-preview crawlers (WhatsApp, Slack…) and for people: Open Graph tags plus
  * a meta refresh to the app. No script and no external resource, so it works under a locked CSP.
- * Every dynamic value is escaped; `appUrl` is built by the caller from validated parts only.
+ * Every dynamic value is escaped. `pageUrl` (og:url, canonical) names the resort or the room and carries
+ * no stay data (dates, ages); only `appUrl` (refresh + link) carries the validated search. Both are built
+ * by the caller from validated parts only.
  */
-export function renderSharePage(preview: SharePreviewDto, appUrl: string): string {
+export function renderSharePage(preview: SharePreviewDto, pageUrl: string, appUrl: string): string {
   const t = TEXT[preview.language];
   const place = [preview.location.city, preview.location.state].join(', ');
   const title = preview.room ? `${preview.resortName} · ${t.room(preview.room.number, preview.room.categoryName)}` : preview.resortName;
@@ -49,14 +51,14 @@ export function renderSharePage(preview: SharePreviewDto, appUrl: string): strin
 <meta property="og:site_name" content="${e(preview.resortName)}">
 <meta property="og:title" content="${e(title)}">
 <meta property="og:description" content="${e(description)}">
-<meta property="og:url" content="${e(appUrl)}">
+<meta property="og:url" content="${e(pageUrl)}">
 <meta property="og:locale" content="${LOCALE[preview.language]}">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="${e(title)}">
 <meta name="twitter:description" content="${e(description)}">
 <meta name="robots" content="noindex">
 <meta http-equiv="refresh" content="0; url=${e(appUrl)}">
-<link rel="canonical" href="${e(appUrl)}">
+<link rel="canonical" href="${e(pageUrl)}">
 </head>
 <body>
 <p>${e(t.redirecting)} <a href="${e(appUrl)}">${e(t.open)}</a></p>

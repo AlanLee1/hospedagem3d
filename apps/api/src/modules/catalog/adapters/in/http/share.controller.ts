@@ -58,7 +58,10 @@ export class ShareController {
     const preview = await this.getSharePreview.execute(slug, explicit ?? negotiateLanguage(acceptLanguage), room && ROOM_NUMBER.test(room) ? room : null);
     const params = appQuery(query, explicit);
     const qs = params.toString();
-    const appUrl = `${this.origin(req)}/${encodeURIComponent(preview.slug)}${qs ? `?${qs}` : ''}`;
+    const base = `${this.origin(req)}/${encodeURIComponent(preview.slug)}`;
+    const appUrl = `${base}${qs ? `?${qs}` : ''}`;
+    // Canonical/og:url: the resort, or the room; never the stay (dates, ages).
+    const pageUrl = params.has('room') ? `${base}?room=${encodeURIComponent(params.get('room')!)}` : base;
     res
       .status(200)
       .type('text/html; charset=utf-8')
@@ -70,7 +73,7 @@ export class ShareController {
         'X-Content-Type-Options': 'nosniff',
         'Referrer-Policy': 'no-referrer',
       })
-      .send(renderSharePage(preview, appUrl));
+      .send(renderSharePage(preview, pageUrl, appUrl));
   }
 
   /** APP_PUBLIC_URL when set; otherwise the request's own origin (API and app share one in the compose). */

@@ -106,12 +106,12 @@ describe('C5 1.1.0 · rooms[].view', () => {
   });
 });
 
-describe('C3 1.3.0 · conformance examples', () => {
+describe('C3 1.3.1 · conformance examples', () => {
   const cases = conformanceCases('api/examples/guest');
   const component = (name: string) => ajv.compile(schemaRef(`api/guest.openapi.yaml#/components/schemas/${name}`));
 
-  it('is at 1.3.0 with valid and invalid examples', () => {
-    expect(guestOpenApi().info.version).toBe('1.3.0');
+  it('is at 1.3.1 with valid and invalid examples', () => {
+    expect(guestOpenApi().info.version).toBe('1.3.1');
     for (const subject of new Set(cases.map((c) => c.subject))) {
       expect(cases.filter((c) => c.subject === subject).map((c) => c.valid), subject).toEqual(expect.arrayContaining([true, false]));
     }

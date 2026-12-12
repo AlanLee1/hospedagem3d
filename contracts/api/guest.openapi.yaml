@@ -1,14 +1,17 @@
 openapi: 3.1.0
 info:
   title: Resort 3D · API pública do hóspede (C3)
-  version: 1.3.0
+  version: 1.3.1
   summary: Dados públicos do resort, manifesto de cena, busca de disponibilidade, handoff ao checkout e link compartilhável.
   description: |
-    Contrato C3, congelado em 1.0.0 (F2); versão atual **1.3.0**. Dono: Agente de Backend. Mudança incompatível exige `2.0.0`
+    Contrato C3, congelado em 1.0.0 (F2); versão atual **1.3.1**. Dono: Agente de Backend. Mudança incompatível exige `2.0.0`
     e convivência das duas versões; acréscimos compatíveis são `MINOR`.
     O corpo de `POST /v1/events` segue o C9, que continua rascunho e fica fora deste congelamento.
 
     Changelog:
+    - 1.3.1 (S4 ciclo 2, compatível): `GET /v1/resorts/{slug}/share`: `og:url` e `canonical` apontam para o resort (ou
+      o quarto, `?room=`), sem datas nem idades; só o redirecionamento (`meta refresh` e o link) leva a busca.
+      Nenhum schema mudou.
     - 1.3.0 (S4, compatível): `POST /v1/resorts/{slug}/handoff` implementado (201 `CheckoutLink`; 400, 404, 409
       `selection-unavailable`, 502, 503, 504) com exemplos; novo `GET /v1/resorts/{slug}/share` (HTML mínimo com
       Open Graph e redirecionamento ao app, sem dados pessoais). Nenhum schema existente mudou; o evento
@@ -255,7 +258,8 @@ paths:
       summary: Página de link compartilhável (WhatsApp) com Open Graph (S4)
       description: |
         HTML mínimo para o rastreador de prévia (WhatsApp, Slack…) e para quem abre o link: tags Open Graph do
-        resort (e do quarto, quando `room` existe **neste** resort) e redirecionamento ao app com a mesma busca.
+        resort (e do quarto, quando `room` existe **neste** resort) e redirecionamento ao app com a mesma busca. `og:url` e `canonical` apontam só para o resort (ou o quarto), sem
+        datas nem idades; a busca vai apenas no `meta refresh` e no link do corpo.
         Sem script, sem recurso externo e sem dados pessoais; todo texto dinâmico é escapado. Só estes parâmetros
         chegam ao app, cada um validado: `checkIn`+`checkOut` (com `adults`, `childrenAges`), `room`, `lang`.
         Os demais são descartados. Número de quarto que não existe no resort é ignorado (prévia do resort),

@@ -48,9 +48,17 @@ describe('GET /v1/resorts/{slug}/share', () => {
     const res = await share('resort-demo/share?room=A-101&checkIn=2027-01-10&checkOut=2027-01-14&adults=2&childrenAges=4,9&lang=en');
     expect(res.headers['content-language']).toBe('en');
     expect(meta(res.text, 'og:title')).toBe(`${demo.name} · Room A-101 · ${demo.categories.find((c) => c.id === demo.rooms.find((r) => r.number === 'A-101')!.categoryId)!.name.en ?? nameOf(demo, 'A-101')}`);
-    const url = new URL(meta(res.text, 'og:url')!.replace(/&amp;/g, '&'));
-    expect(url.pathname).toBe('/resort-demo');
-    expect(Object.fromEntries(url.searchParams)).toEqual({ checkIn: '2027-01-10', checkOut: '2027-01-14', adults: '2', childrenAges: '4,9', room: 'A-101', lang: 'en' });
+    const og = new URL(meta(res.text, 'og:url')!.replace(/&amp;/g, '&'));
+    expect(og.pathname).toBe('/resort-demo');
+    expect(Object.fromEntries(og.searchParams)).toEqual({ room: 'A-101' });
+    expect(res.text).toMatch(/<link rel="canonical" href="[^"?]*\/resort-demo\?room=A-101">/);
+    // Only the redirect (meta refresh + link) carries the search.
+    const refresh = /http-equiv="refresh" content="0; url=([^"]*)"/.exec(res.text)![1]!.replace(/&amp;/g, '&');
+    expect(Object.fromEntries(new URL(refresh).searchParams)).toEqual({ checkIn: '2027-01-10', checkOut: '2027-01-14', adults: '2', childrenAges: '4,9', room: 'A-101', lang: 'en' });
+    expect(res.text).toContain(`<a href="${refresh.replace(/&/g, '&amp;')}">`);
+    const outsideRedirect = res.text.replace(/<meta http-equiv="refresh"[^>]*>|<a href="[^"]*">/g, '');
+    expect(outsideRedirect).not.toMatch(/checkIn|checkOut|childrenAges|2027-01/);
+    expect(res.text).not.toContain('og:image');
   });
 
   it('uses Accept-Language when there is no lang, and APP_PUBLIC_URL when configured', async () => {
@@ -74,11 +82,13 @@ describe('GET /v1/resorts/{slug}/share', () => {
   it('escapes every dynamic text (renderSharePage)', () => {
     const html = renderSharePage(
       { slug: 'x', language: 'en', resortName: `<b>"Evil" & 'Co'</b>`, location: { city: '<i>c</i>', state: 'S"', country: 'BR' }, room: { number: 'A-1', categoryName: '</title><script>1</script>' } },
+      'https://a.test/x?q="1"',
       'https://a.test/x?y=1&z="2"',
     );
     expect(html).not.toMatch(/<script|<b>|<i>|<\/title><script/);
     expect(html).toContain('&lt;b&gt;&quot;Evil&quot; &amp; &#39;Co&#39;&lt;/b&gt;');
     expect(html).toContain('y=1&amp;z=&quot;2&quot;');
+    expect(html).toContain('q=&quot;1&quot;');
   });
 
   it('tenant isolation: a room number only counts in its own resort', async () => {
