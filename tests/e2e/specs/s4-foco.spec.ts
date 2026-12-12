@@ -150,7 +150,6 @@ for (const width of WIDTHS) {
 // D19 (C2 v1.3.0): o chip de lugar focado fica 100% à mostra na fileira.
 for (const width of FULL ? [360, 390, 430] : [390]) {
   test(`D19 chip de lugar focado inteiro ${width}px`, async ({ page }) => {
-    test.fail(true, "S3-QA-D19 ainda aberto: o chip focado não rola para ficar inteiro (C2 v1.3.0). Remover esta marca quando corrigir.");
     await page.setViewportSize({ width, height: 844 });
     await page.goto(resortUrl(DS01, { view: 'plan' }));
     const nav = page.locator('nav.r3d-chips').first();
@@ -177,7 +176,6 @@ for (const width of FULL ? [360, 390, 430] : [390]) {
 // D20 (C2 v1.3.0): a bandeja não cobre "Próximo quarto disponível" no 3D (1024 × 768 e 1280 × 720).
 for (const [width, height] of [[1024, 768], [1280, 720]] as const) {
   test(`D20 bandeja não cobre os controles do 3D ${width}x${height}`, async ({ page }) => {
-    test.fail(width === 1024, "S3-QA-D20 aberto a 1024: a bandeja ainda quebra em 2 linhas (C2 v1.3.0). Remover quando corrigir.");
     await page.setViewportSize({ width, height });
     await page.goto(resortUrl(DS01, { view: '3d', compare: [ROOMS['A-403'], ROOMS['A-408'], ROOMS['C-303']].join(',') }));
     const next = page.getByRole('button', { name: 'Próximo quarto disponível →' });
@@ -210,7 +208,6 @@ test('medição detecta controle coberto (quebra proposital)', async ({ page }) 
 
 // S4-QA-D03: com o resumo reaberto pela volta (link vencido), ao fechar o foco deve ir ao card; no compose ele cai no <body>.
 test('após fechar o resumo reaberto na volta o foco fica no card', async ({ page }) => {
-  test.fail(!!process.env.E2E_BASE_URL, 'S4-QA-D03: no compose o foco cai no body (corrida entre o foco do card e a abertura do resumo)');
   await page.setViewportSize({ width: 390, height: 800 });
   await seedMarker(page, -60_000);
   await page.goto(resortUrl(DS01, { ...ROOM }));

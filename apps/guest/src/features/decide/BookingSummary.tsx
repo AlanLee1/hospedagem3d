@@ -48,6 +48,8 @@ export function BookingSummary(props: {
   /** Back from the checkout with an expired link: the summary reopens in the expired state. */
   startExpired?: boolean;
   onClose: () => void;
+  onRefreshPrices?: () => void;
+  restoreFocus?: () => HTMLElement | null;
   onSeeOtherRooms: () => void;
   onChangeSearch: () => void;
 }) {
@@ -101,7 +103,7 @@ export function BookingSummary(props: {
   };
 
   const start = async () => {
-    if (!offer || soldOut) return;
+    if (!offer || soldOut || availability.stale) return;
     track('handoff_started', lang, {
       categoryId: room.categoryId,
       ...(exact ? { roomId: room.roomId } : {}),
@@ -149,7 +151,7 @@ export function BookingSummary(props: {
     ...(offer && !soldOut
       ? ([
           [t('summary.board'), boardName(i18n, offer.boardType)],
-          [t('summary.total'), money(offer.total)],
+          [t('summary.total'), availability.stale ? `${money(offer.total)} ${t('state.offline.priceMayChange')}` : money(offer.total)],
         ] as [string, string][])
       : []),
   ];
@@ -167,7 +169,9 @@ export function BookingSummary(props: {
   );
   switch (phase.kind) {
     case 'default':
-      primary = offer && !soldOut ? <Button variant="cta" onClick={() => void start()}>{t('summary.continue')}</Button> : null;
+      primary = availability.stale ? (
+        props.onRefreshPrices ? <Button variant="cta" onClick={props.onRefreshPrices}>{t('state.stale.retry')}</Button> : null
+      ) : offer && !soldOut ? <Button variant="cta" onClick={() => void start()}>{t('summary.continue')}</Button> : null;
       break;
     case 'busy':
       primary = <Button variant="cta" loading aria-disabled="true">{t('summary.continueBusy')}</Button>;
@@ -230,6 +234,7 @@ export function BookingSummary(props: {
       closeLabel={t('roomCard.close')}
       variant={props.variant}
       onClose={cancelAndClose}
+      restoreFocus={props.restoreFocus}
       testId="booking-summary"
       footer={
         <>

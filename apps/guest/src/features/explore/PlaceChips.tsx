@@ -20,6 +20,7 @@ export function PlaceChips(props: { manifest: SceneManifest; active: Place; onSe
       aria-pressed={isActive(p)}
       aria-label={text.length > 22 ? text : undefined}
       data-testid={testId}
+      onFocus={(e) => e.currentTarget.scrollIntoView({ inline: 'nearest', block: 'nearest' })}
       onClick={() => props.onSelect(p)}
     >
       {p.kind === 'home' ? <span aria-hidden="true">⌂ </span> : null}

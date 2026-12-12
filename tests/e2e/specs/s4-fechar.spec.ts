@@ -166,7 +166,6 @@ test.describe('S4 · estados do resumo (BookingSummary)', () => {
   });
 
   test('preço stale não gera link', async ({ page }) => {
-    test.fail(true, 'S4-QA-D01: com stale o resumo ainda oferece "Continuar no site do resort" (C2: botão oculto)');
     await stub(page, { availability: 'stale' });
     await openSummary(page);
     // C2: com `stale` o botão do checkout fica oculto e vale state.stale.text.

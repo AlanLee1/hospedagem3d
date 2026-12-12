@@ -790,6 +790,8 @@ function ResortContent(props: {
           board={booking!.board}
           variant={desktop ? 'modal' : 'sheet'}
           onClose={() => setBooking(null)}
+          onRefreshPrices={() => void availabilityQuery.refetch()}
+          restoreFocus={() => document.querySelector<HTMLElement>('[data-testid="room-card"] h2')}
         />
       ) : null}
       {shareOpen ? (

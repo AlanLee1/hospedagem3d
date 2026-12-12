@@ -12,14 +12,18 @@ export interface DialogProps {
   footer?: ReactNode;
   children: ReactNode;
   testId?: string;
+  /** Where the focus goes on close when no real opener existed (focus was on the body at mount). */
+  restoreFocus?: () => HTMLElement | null;
 }
 
 const FOCUSABLE = 'button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])';
 
 /** Modal dialog (C2 StaySearchForm/FilterPanel): focus trapped, Esc closes, focus returns to the opener. */
-export function Dialog({ title, onClose, closeLabel, variant, footer, children, testId, closeText = false, onKeyDown }: DialogProps) {
+export function Dialog({ title, onClose, closeLabel, variant, footer, children, testId, closeText = false, onKeyDown, restoreFocus }: DialogProps) {
   const titleId = useId();
   const root = useRef<HTMLDivElement>(null);
+  const restore = useRef(restoreFocus);
+  restore.current = restoreFocus;
   const [opener] = useState(() => (typeof document === 'undefined' ? null : (document.activeElement as HTMLElement | null)));
   useEffect(() => {
     const node = root.current!;
@@ -30,7 +34,9 @@ export function Dialog({ title, onClose, closeLabel, variant, footer, children, 
       document.body.style.overflow = overflow;
       // After React finishes removing the dialog.
       queueMicrotask(() => {
-        if (opener?.isConnected && !node.isConnected) opener.focus();
+        if (node.isConnected) return;
+        if (opener && opener !== document.body && opener.isConnected) opener.focus();
+        else restore.current?.()?.focus();
       });
     };
   }, [opener, closeText]);

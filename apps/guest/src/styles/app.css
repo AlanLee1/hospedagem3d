@@ -41,8 +41,8 @@ html { --r3d-clear-top: 0px; --r3d-clear-bottom: 0px; --r3d-clear-foot: 0px; scr
 .r3d-ring circle + circle { stroke: var(--color-feedback-focus-ring); }
 .r3d-ring--indeterminate { animation: r3d-spin 800ms linear infinite; }
 
-.r3d-chips { display: flex; gap: var(--space-2); overflow-x: auto; scroll-snap-type: x mandatory; padding: 3px 3px var(--space-1); margin: -3px -3px 0; scroll-padding-inline: 3px; }
-.r3d-chip { flex: none; scroll-snap-align: start; min-height: var(--size-touch-min); padding: 0 var(--space-4); border-radius: var(--radius-pill); border: 0; box-shadow: inset 0 0 0 1px var(--color-border-control); background: var(--color-surface-raised); color: var(--color-text-primary); font: inherit; font-weight: 600; font-size: var(--typography-label-font-size); cursor: pointer; white-space: nowrap; }
+.r3d-chips { display: flex; gap: var(--space-2); overflow-x: auto; padding: 3px 3px var(--space-1); margin: -3px -3px 0; scroll-padding-inline: 3px; }
+.r3d-chip { flex: none; min-height: var(--size-touch-min); padding: 0 var(--space-4); border-radius: var(--radius-pill); border: 0; box-shadow: inset 0 0 0 1px var(--color-border-control); background: var(--color-surface-raised); color: var(--color-text-primary); font: inherit; font-weight: 600; font-size: var(--typography-label-font-size); cursor: pointer; white-space: nowrap; }
 .r3d-chip[aria-pressed='true'] { background: var(--color-action-primary); color: var(--color-text-on-dark); box-shadow: none; }
 .r3d-chip:focus-visible { box-shadow: var(--shadow-focus); }
 /* C2 PlaceChips `onScene`: a dark band attached to the top of the 3D viewport. */
@@ -253,7 +253,9 @@ html { --r3d-clear-top: 0px; --r3d-clear-bottom: 0px; --r3d-clear-foot: 0px; scr
 }
 @media (min-width: 1024px) {
   .r3d-tray { position: sticky; bottom: 0; z-index: 5; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-md); }
-  .r3d-tray ul { width: auto; }
+  .r3d-tray { flex-wrap: nowrap; }
+  .r3d-tray ul { width: auto; flex-wrap: nowrap; min-width: 0; }
+  .r3d-tray p, .r3d-tray .r3d-btn { white-space: nowrap; }
   .r3d-active-filters { flex-wrap: nowrap; }
   /* lg: the card is fixed on the right and the page keeps that strip free for it, so it never covers a control
      (S3-QA-D17); xl: it sits in a grid column. */

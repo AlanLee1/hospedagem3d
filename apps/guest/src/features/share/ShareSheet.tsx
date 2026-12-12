@@ -18,10 +18,24 @@ export function ShareSheet(props: { resortName: string; url: string; room: strin
   }, [copy]);
   const message = t(props.room ? 'share.message' : 'share.messageSearch', { place: props.resortName });
   const created = (channel: 'whatsapp' | 'copy') => track('share_link_created', lang, { channel });
+  const legacyCopy = () => {
+    const input = field.current;
+    if (!input) return false;
+    try {
+      input.focus();
+      input.select();
+      return document.execCommand('copy');
+    } catch {
+      return false;
+    }
+  };
   const doCopy = async () => {
     created('copy');
+    // Insecure context (http, e.g. CI proxy): no Clipboard API, so use the selected field with execCommand.
+    // A rejected writeText (permission denied) is a real failure.
     try {
-      await navigator.clipboard.writeText(props.url);
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(props.url);
+      else if (!legacyCopy()) throw new Error('copy unavailable');
       setCopy('copied');
       announce(t('share.copied'));
     } catch {
