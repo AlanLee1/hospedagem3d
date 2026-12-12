@@ -1,5 +1,7 @@
-# C2 · Componentes das fatias S1, S2 e S3
+# C2 · Componentes das fatias S1 a S4
 
+> Changelog v1.3.0 (S4, compatível): BookingSummary ativado (handoff, estados gerando/lento/expirado/indisponível/erro do motor/redirecionando); novos ShareSheet, ReturnBanner e prévia Open Graph; S3-QA-D19 e D20 resolvidos no C2 (PlaceChips e CompareTray); AppHeader: "Compartilhar" abre o ShareSheet.
+>
 > Changelog v1.2.2 (patch): S3 · layout do painel do quarto: de 1024 a 1439 px a página reserva 360 px para o painel (não sobrepõe o conteúdo); abaixo de 1280 px o FilterPanel fica oculto com o card aberto (chips de ActiveFilters seguem); Esc fecha o card e devolve o foco a quem o abriu; sem datas, o toque no quarto (planta ou 3D) abre o card.
 >
 > Changelog v1.2.1 (patch): na URL, `room` é o número do quarto (ex.: A-101) e `compare` usa `roomId` (S3-QA-D07); o texto de `room={roomId}` foi corrigido.
@@ -9,7 +11,7 @@
 > Estados comuns a todo controle (não repetidos abaixo, salvo exceção): **hover** = fundo um passo mais escuro ou sublinhado (só com ponteiro fino); **focus** = `shadow.focus` (`shadow.focus-on-dark` sobre `color.surface.scene` ou `brand.primary`), só com `:focus-visible`; **pressed** = mesmo visual do hover + `motion.fast`; **disabled** = `aria-disabled="true"`, texto `color.text.secondary`, sem opacidade abaixo de 4,5:1 e com motivo explicado (tooltip/descrição); **loading** = spinner 20 px no lugar do ícone, rótulo mantido, `aria-busy="true"`; **error** = descrito por componente.
 > Com `prefers-reduced-motion`, toda transição usa `motion.reduced` / `motion.reduced-fade`.
 
-Índice: [Button](#button) · [AppHeader](#appheader) · [LanguageSwitcher](#languageswitcher) · [SearchSummary](#searchsummary) · [ViewModeSwitch](#viewmodeswitch) · [PlaceChips](#placechips) · [FloorSelector](#floorselector) · [FloorPlan2D](#floorplan2d) · [RoomMarker](#roommarker) · [SceneViewport](#sceneviewport) · [SceneControls](#scenecontrols) · [RoomStateLegend](#roomstatelegend) · [SelectionActionBar](#selectionactionbar) · [CategoryListItem](#categorylistitem) · [StatusBanner](#statusbanner) · [StateView](#stateview) · [Skeleton e LoadProgress](#skeleton-e-loadprogress) · S2: [StaySearchForm](#staysearchform) · [GuestPicker](#guestpicker) · [FilterPanel](#filterpanel) · [ActiveFilters](#activefilters) · [Estados da busca](#estados-da-busca) · S3: [RoomCard](#roomcard) · [RoomTour](#roomtour) · [CompareTray](#comparetray) · [CompareView](#compareview) · [Lista equivalente](#lista-equivalente) · [BookingSummary](#bookingsummary)
+Índice: [Button](#button) · [AppHeader](#appheader) · [LanguageSwitcher](#languageswitcher) · [SearchSummary](#searchsummary) · [ViewModeSwitch](#viewmodeswitch) · [PlaceChips](#placechips) · [FloorSelector](#floorselector) · [FloorPlan2D](#floorplan2d) · [RoomMarker](#roommarker) · [SceneViewport](#sceneviewport) · [SceneControls](#scenecontrols) · [RoomStateLegend](#roomstatelegend) · [SelectionActionBar](#selectionactionbar) · [CategoryListItem](#categorylistitem) · [StatusBanner](#statusbanner) · [StateView](#stateview) · [Skeleton e LoadProgress](#skeleton-e-loadprogress) · S2: [StaySearchForm](#staysearchform) · [GuestPicker](#guestpicker) · [FilterPanel](#filterpanel) · [ActiveFilters](#activefilters) · [Estados da busca](#estados-da-busca) · S4: [BookingSummary](#bookingsummary) · [ShareSheet](#sharesheet) · [ReturnBanner](#returnbanner) · [Prévia Open Graph](#prévia-open-graph) · S3: [RoomCard](#roomcard) · [RoomTour](#roomtour) · [CompareTray](#comparetray) · [CompareView](#compareview) · [Lista equivalente](#lista-equivalente) · [BookingSummary](#bookingsummary)
 
 ---
 
@@ -317,7 +319,52 @@
 Complementa o CategoryListItem: cada categoria ganha botão `list.showRooms` (`aria-expanded`) com `<ul>` dos quartos: número, andar, vista, minutos ao POI mais próximo, preço por noite e total, estado em texto (`legend.*`), "Detalhes" (abre RoomCard) e "Comparar". Tudo que se faz no 3D ou na planta (ver, comparar, tour, reservar) se faz aqui. Com `room` na URL e `view=list`, a categoria abre expandida.
 
 ## BookingSummary
-- Objetivo: conferir o que vai para o checkout do resort. O envio (`POST /handoff`) é ativado na S4; na S3 o `cta` final fica `aria-disabled` com `summary.soon`.
-- Anatomia: datas e noites, hóspedes (com idades), categoria, número do quarto, regime, total, aviso `summary.paymentNotice`, `cta` `summary.continue`, "Voltar". Com `exactRoomSelectable`, linha do quarto exato e taxa (`summary.exactRoomFee`, se `fee`); sem isso, `summary.roomNotGuaranteed`.
-- Variantes: folha (sm/md) ou dialog 480 px (lg+). Estados: `stale` (`state.stale.text`), esgotado (`roomCard.soldOut`). Tokens: os do RoomCard. Acessibilidade: dialog, dados em `<dl>`, foco no título.
+- Objetivo: conferir o que vai para o checkout do resort e sair com confiança. Ativo na S4 (`POST /v1/resorts/{slug}/handoff`).
+- Anatomia: datas e noites, hóspedes (com idades), categoria, número do quarto, regime, total, aviso `summary.paymentNotice` (sempre visível, acima do `cta`), `cta` `summary.continue`, "Voltar". Com `exactRoomSelectable`, linha do quarto exato e taxa (`summary.exactRoomFee`, se `fee`); sem isso, `summary.roomNotGuaranteed`. **O que vai ao checkout** = categoria, regime, `roomId` (só com quarto exato), datas e ocupação da busca; nenhum dado pessoal sai daqui e o resumo não pede nenhum.
+- Variantes: folha (sm/md) ou dialog 480 px (lg+).
+- Estados (a área do `cta` e uma região `role="status"` mudam; os dados da seleção ficam sempre visíveis):
+  | Estado | Quando | Tela |
+  |---|---|---|
+  | default | seleção válida | `cta` `summary.continue` |
+  | gerando | POST em andamento | `cta` em loading com `summary.continueBusy`, `aria-disabled`; "Voltar" segue ativo e cancela (ignora a resposta) |
+  | lento | > 4 s sem resposta | acrescenta `summary.slow` no `role="status"`; sem timeout visual até o do cliente |
+  | redirecionando | 201 recebido | `summary.redirecting` + `summary.redirectingHelp`; abre `checkoutUrl` (mesma aba no celular, nova aba no desktop: decisão do Frontend; se bloqueada, fica o botão `summary.openManually`, que é um `<a href>`). O estado volta a "default" se a página reaparecer (voltar do navegador) |
+  | expirado | `now > expiresAt` ao clicar de novo em "Abrir" ou ao voltar com a folha aberta | StatusBanner `warn` `summary.expired.*`; ação `summary.expired.retry` gera outro link; `expiresAt` não é mostrado como contagem regressiva |
+  | indisponível | 409 | StateView `summary.unavailable.*`; ação `summary.unavailable.action` fecha o resumo e abre a lista; "Próximo quarto disponível" continua no 3D |
+  | validação | 400 | `summary.invalid.text` e "Voltar" (levando à busca) |
+  | erro do motor | 503 `booking-engine-unavailable` ou `service-unavailable` | StateView `summary.engineDown.*` com "Tentar de novo"; `summary.engineDown.whatsapp` só se o tenant tiver número; `code` do Problem em `small` |
+  | `stale` / esgotado | preço antigo / sem oferta | `state.stale.text`; `roomCard.soldOut` e `cta` oculto |
+- Tokens: os do RoomCard + `color.feedback.warn-*` (via StatusBanner/StateView).
+- Acessibilidade: dialog, dados em `<dl>`, foco no título ao abrir; ao mudar de estado o foco vai ao título do novo bloco (erros) ou fica no `cta` (gerando); anúncios em `role="status"` (`aria-live="polite"`), erros em `role="alert"`; `rel="noopener noreferrer"` em links externos.
+- Conteúdo: `summary.*`. `summary.soon` está obsoleta.
+- Interação com o 3D: nenhuma (a cena fica como estava; a seleção persiste).
+- Evento C9: `handoff_started` ao clicar em `cta` (o Frontend envia; sem dados pessoais).
+
+## ShareSheet
+- Objetivo: compartilhar a busca ou o quarto aberto sem sair do app.
+- Anatomia: título `share.title`, escopo (`share.scopeSearch` ou `share.scopeRoom` com `room` na URL; um só, nunca escolha), campo somente leitura `share.linkLabel` com a URL, botões `share.whatsapp` e `share.copy`, aviso `share.priceNotice`. Em aparelhos com `navigator.share`, "Compartilhar" no cabeçalho pode chamar a folha nativa direto e esta folha fica para o fallback.
+- Variantes: folha (sm/md), popover ancorado ao botão do cabeçalho (lg+).
+- Estados: default; preparando (`share.creating`, só se o link depender de chamada); copiado (botão vira `share.copied` por 3 s e anuncia em `role="status"`); erro (`share.error` com "Tentar de novo"); falha ao copiar (`share.copyFailed` e o campo vem selecionado). `share.whatsapp` abre `https://wa.me/?text=` com `share.message` (ou `share.messageSearch`) em nova aba; o texto leva só nome do resort e URL; é um link (`<a>`), sem número de destinatário (o hóspede escolhe quem). Não depende do número de WhatsApp do resort.
+- A URL é a do `GET /share` do resort (HTML com Open Graph que redireciona ao app), com `room` e a busca; sem PII. Evento C9: `share_link_created` ao copiar ou abrir o WhatsApp.
+- Tokens: `color.surface.raised`, `color.border.subtle`, `shadow.sheet`, `radius.lg`, `size.touch-min`, `color.feedback.success` para o "copiado" (com ícone e texto).
+- Acessibilidade: dialog (sm/md) ou popover com foco preso e Esc; o campo tem rótulo e é selecionável; foco volta ao botão do cabeçalho.
+- Conteúdo: `share.*`, `header.share`, `header.linkCopied`.
 - Interação com o 3D: nenhuma.
+
+## ReturnBanner
+- Objetivo: ao voltar do checkout (botão voltar do navegador ou nova visita pelo mesmo link), mostrar que nada se perdeu.
+- Anatomia: StatusBanner `info` com `return.title` e `return.text`, ação `return.refresh` (refaz a busca; os preços mostram `state.offline.priceMayChange` até chegar) e dispensar `return.dismiss`.
+- Regra: a restauração vem só da URL (`room`, `compare`, busca, filtros); o banner aparece quando a página é restaurada depois de um handoff nesta sessão (marca em `sessionStorage`, sem dado pessoal). Com `expiresAt` vencido o BookingSummary reabre no estado expirado se estava aberto. O foco vai ao `<h2>` do card ou ao topo da página, não ao banner.
+- Estados: visível, dispensado (some até o próximo handoff). Tokens: os do StatusBanner (`info`). Acessibilidade: `role="status"`, não rouba o foco, dispensável por teclado.
+- Conteúdo: `return.*`. Interação com o 3D: nenhuma; o card reabre com `selected` e `focus` já da S3.
+
+## Prévia Open Graph
+- Objetivo: o link colado no WhatsApp mostra o resort, o quarto e o preço de referência sem expor dado pessoal.
+- Tags (HTML do `/share`): `og:title` = `share.og.title` (quarto) ou `share.og.titleSearch`; `og:description` = `share.og.description` ou `share.og.descriptionSearch`; `og:image` = imagem do tenant em 1200 × 630 (foto do quarto/categoria ou logo sobre `brand.primary`; no resort fictício `[A_PREENCHER]`, nunca imagem inventada); `og:type` = `website`; `og:locale` do idioma do link; `og:url`; `twitter:card` = `summary_large_image`. Idioma: o do parâmetro `lang` do link, senão o do tenant.
+- Layout de referência (cartão 1200 × 630): imagem ocupa o cartão, faixa inferior `brand.primary` com nome do resort e `og:title`; texto do preço só se vier do C3. Preço = menor oferta pública do quarto/categoria, "a partir de", sem datas. Sem preço, usa a variante `*Search`.
+- Limites: título ≤ 60, descrição ≤ 110 caracteres (cortar na palavra, sem reticências no meio de número). Sem nome de hóspede, datas, idades de crianças, e-mail ou telefone no HTML.
+- Acessibilidade: `og:image:alt` com o título.
+
+## Correções de backlog (S3-QA-D19, D20)
+- **PlaceChips (D19):** o chip focado ou selecionado rola para ficar inteiramente visível (`scrollIntoView({ inline: 'center' })`, ou `scroll-margin-inline: 24px` na fileira); nenhum chip fica com menos de 100% à mostra após o foco; com `prefers-reduced-motion` a rolagem é instantânea.
+- **CompareTray (D20):** a bandeja não pode cobrir controles do 3D. Abaixo de 1440 px a bandeja é uma linha única (selos 1–3 compactos, `compare.count` e `compare.open`, sem quebra); os controles do 3D ("Próximo quarto disponível", legenda) sobem acima dela (`bottom` = altura da bandeja + `space.2`) e a altura útil da cena desconta a bandeja. A 1024 × 768 o botão não pode ficar coberto nem com card aberto (com card, a legenda recolhe).

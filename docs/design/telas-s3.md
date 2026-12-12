@@ -55,3 +55,38 @@
   O pagamento é feito no site do resort.
   (Voltar)   [ Continuar no site do resort ]
 ```
+
+## T13 · Resumo: estados da S4
+
+```
+gerando:       [ ( ... ) Gerando o link…  ] (Voltar ativo)
+redirecionando: Abrindo o site do resort… / Se nada abrir, use o botão abaixo.  [ Abrir o site do resort ]
+expirado:      (!) O link expirou  ......  [ Gerar novo link ]
+indisponível:  Esta opção não está mais disponível  [ Ver outros quartos ]
+erro do motor: Não conseguimos abrir o site do resort agora  [ Tentar de novo ] [ Reservar pelo WhatsApp do resort* ]
+               (* só com número cadastrado) · código: [code]
+```
+
+## T14 · Compartilhar (390: folha · 1440: popover)
+
+```
+[ Compartilhar                      (x) ]
+  Link do quarto [n]
+  [ https://[resort]/share?... ]
+  [ Enviar pelo WhatsApp ] [ Copiar link ]
+  Os preços podem mudar; confirme no site do resort.
+```
+
+## T15 · Volta do checkout
+
+```
+(i) Bem-vindo de volta. Mantivemos sua busca e o quarto que você escolheu.  [Atualizar preços] [Fechar aviso]
+[ ... card do quarto reaberto pela URL ... ]
+```
+
+## T16 · Prévia Open Graph (1200 × 630)
+
+```
+[ imagem do quarto/categoria [A_PREENCHER] ]
+[ Quarto [n] · [resort]  |  [categoria], a partir de [preço] por noite ]
+```

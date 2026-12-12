@@ -1,6 +1,6 @@
-# Design · C2 · Fundações e fatias S1 a S3
+# Design · C2 · Fundações e fatias S1 a S4
 
-> Dono: Agente de Design · **C2 v1.2.0** (S3) sobre a v1.0.0 congelada na F2; C1 continua v1.0.0 (S2 e S3 não criam tokens) · 2026-12-09
+> Dono: Agente de Design · **C2 v1.3.0** (S4: handoff e compartilhar; antes, v1.2.0 da S3) sobre a v1.0.0 congelada na F2; C1 continua v1.0.0 (S2 e S3 não criam tokens) · 2026-12-09
 > Mudanças só por pedido de mudança (`06-contratos.md`). O congelamento vale para o escopo de S1; telas e componentes de S2 em diante entram em versões novas.
 > Fonte das telas: `../../../design/canvas/project/*.dc.html` (prévias em `../../../design/canvas/shots/`). O FigCraft é cópia. **A fonte de verdade dos tokens é `contracts/design-tokens/base.tokens.json` (C1).**
 
