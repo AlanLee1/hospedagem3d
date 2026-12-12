@@ -21,6 +21,8 @@ COPY Caddyfile /etc/caddy/Caddyfile
 # apk upgrade: correções de segurança do Alpine publicadas depois da imagem base.
 # validate provisiona a CA interna (tls internal): roda num diretório temporário para não deixar chave na imagem.
 # setcap -r: o binário do builder traz cap_net_bind_service=ep, que o exec recusa com cap_drop ALL (portas 8080/8443 não precisam).
+# DL3018 (versões não fixadas no apk add) é intencional: o apk upgrade acima já traz as correções mais recentes do Alpine, e pinar versão de pacote quebraria o build quando ela saísse do índice.
+# hadolint ignore=DL3018
 RUN apk upgrade --no-cache \
  && apk add --no-cache --virtual .cap libcap-setcap \
  && setcap -r /usr/bin/caddy \
