@@ -294,7 +294,7 @@ services:
     # Runner do QA (Playwright oficial, mesma versão do lockfile). Usa o checkout montado e o
     # node_modules Linux do host (CI). No Windows, rode a suíte no host com E2E_BASE_URL (README).
     profiles: [e2e]
-    image: mcr.microsoft.com/playwright:v1.65.2-noble
+    image: mcr.microsoft.com/playwright:v1.66.0-noble
     restart: "no"
     working_dir: /work
     user: "${E2E_UID:-1001}:${E2E_GID:-1001}"
