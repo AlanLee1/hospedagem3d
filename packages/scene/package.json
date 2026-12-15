@@ -22,7 +22,7 @@
     "@resort3d/tooling": "*",
     "@types/three": "^0.187.0",
     "@vitest/coverage-v8": "^5.1.2",
-    "eslint": "^10.16.0",
+    "eslint": "^10.17.0",
     "jsdom": "^31.0.1",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
